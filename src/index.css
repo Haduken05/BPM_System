@@ -1,0 +1,509 @@
+/* =========================================================
+   Suki System styles
+   Rules: no gradients, small corners (4px), no left-line borders
+   Change the colors in the :root block below
+   ========================================================= */
+
+:root {
+  /* colors */
+  --green-900: #1f4d2b; /* sidebar */
+  --green-700: #2e6b3d; /* buttons */
+  --green-100: #e6f0e3; /* light green fills */
+  --cream: #faf8f2; /* page background */
+  --white: #ffffff;
+  --ink: #1d2a1f; /* main text */
+  --muted: #55645a; /* small text */
+  --line: #c9d3c5; /* borders */
+  --yellow: #f2c230; /* main accent */
+  --red: #b3261e;
+
+  /* sizes */
+  --radius: 4px;
+  --tap: 48px; /* minimum height of buttons and inputs */
+}
+
+/* ---------- base ---------- */
+html {
+  font-size: 18px;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+h1 {
+  font-size: 2rem;
+  margin: 0 0 16px;
+}
+
+h2 {
+  font-size: 1.4rem;
+  margin: 0 0 12px;
+}
+
+h3 {
+  font-size: 1.15rem;
+  margin: 0 0 8px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+a {
+  color: var(--green-700);
+}
+
+/* ---------- page layout: sidebar + main ---------- */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 260px;
+  flex: none;
+  box-sizing: border-box;
+  padding: 20px 16px;
+  background: var(--green-900);
+  color: var(--white);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h2 {
+  margin-bottom: 20px;
+}
+
+.sidebar nav a {
+  display: block;
+  padding: 12px 16px;
+  margin-bottom: 4px;
+  color: var(--white);
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: var(--radius);
+}
+
+.sidebar nav a:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.sidebar nav a.active {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* the big + New Order link */
+.sidebar a.new-order {
+  display: block;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--ink);
+  background: var(--yellow);
+  border-radius: var(--radius);
+}
+
+.sidebar a.new-order:hover {
+  background: #e4b41f;
+}
+
+/* who is logged in (bottom of sidebar) */
+.sidebar .box {
+  margin-top: auto;
+  margin-bottom: 0;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: var(--white);
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+.sidebar .box button {
+  margin-top: 8px;
+  width: 100%;
+  background: transparent;
+  color: var(--white);
+  border-color: var(--white);
+}
+
+.sidebar .box button:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 24px 32px 48px;
+}
+
+/* ---------- boxes ---------- */
+.box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+/* box inside a box */
+.box .box {
+  background: var(--cream);
+}
+
+/* two columns */
+.split {
+  display: flex;
+  gap: 16px;
+}
+
+.split > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- buttons ---------- */
+button {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 20px;
+  margin: 4px 8px 4px 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--green-700);
+  border: 2px solid var(--green-700);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--green-900);
+  border-color: var(--green-900);
+}
+
+button:disabled {
+  background: #d6ddd3;
+  border-color: #d6ddd3;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* small buttons inside tables are outlined */
+table button {
+  min-height: 40px;
+  padding: 0 14px;
+  margin: 0;
+  color: var(--green-700);
+  background: var(--white);
+}
+
+table button:hover {
+  color: var(--white);
+  background: var(--green-700);
+}
+
+/* ---------- inputs ---------- */
+input,
+select,
+textarea {
+  box-sizing: border-box;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  margin: 4px 8px 4px 0;
+  font: inherit;
+  color: var(--ink);
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+
+input:not([type='checkbox']):not([type='number']):not([type='date']) {
+  width: min(100%, 360px);
+}
+
+input[type='number'] {
+  width: 120px;
+}
+
+input[type='checkbox'] {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  margin: 0 8px 0 0;
+  vertical-align: middle;
+  accent-color: var(--green-700);
+}
+
+textarea {
+  width: 100%;
+}
+
+label {
+  font-weight: 600;
+}
+
+input:disabled {
+  background: #eef0ec;
+}
+
+/* clear outline when using the keyboard */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--green-700);
+}
+
+/* ---------- tables ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+}
+
+th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--green-100);
+  border-bottom: 2px solid var(--line);
+}
+
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---------- login page ---------- */
+.login {
+  max-width: 360px;
+  margin: 80px auto;
+}
+
+.login input {
+  width: 100%;
+}
+
+.login button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* ---------- veggie grid (settings) ---------- */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.veggie-box {
+  box-sizing: border-box;
+  width: 160px;
+  min-height: 100px;
+  padding: 12px;
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--ink);
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+
+button.veggie-box:hover {
+  color: var(--ink);
+  background: var(--green-100);
+  border-color: var(--green-700);
+}
+
+.veggie-box.selected {
+  background: var(--green-100);
+  border-color: var(--green-700);
+}
+
+.veggie-box input {
+  width: 100%;
+  margin: 0 0 8px;
+}
+
+.veggie-box button {
+  min-width: 0;
+  padding: 0 12px;
+  margin: 0 4px 0 0;
+}
+
+/* ---------- hidden things look grey ---------- */
+.hidden-item {
+  color: var(--muted);
+  background: #eef0ec;
+}
+
+/* ---------- freshness labels ---------- */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--green-100);
+}
+
+.badge.fresh {
+  background: var(--green-100);
+  border-color: var(--green-700);
+}
+
+.badge.prioritize {
+  background: #fff1b8;
+  border-color: #b8900a;
+}
+
+.badge.near {
+  background: #ffd9b0;
+  border-color: #c0600a;
+}
+
+.badge.expired {
+  background: #f6c9c5;
+  border-color: var(--red);
+}
+
+/* ---------- poster (also saved as a picture) ---------- */
+.poster {
+  background: var(--white);
+  border: 2px solid var(--green-700);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 12px;
+}
+
+/* ---------- public tracker page ---------- */
+.track {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.track input {
+  width: 100%;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 800px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: auto;
+    height: auto;
+    position: static;
+  }
+
+  .sidebar .box {
+    margin-top: 16px;
+  }
+
+  .main {
+    padding: 16px;
+  }
+
+  .split {
+    flex-direction: column;
+  }
+}
+
+/* ---------- pop-up (Tuesday question) ---------- */
+.modal-bg {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(29, 42, 31, 0.6);
+}
+
+.modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 24px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* ---------- cycle box in the sidebar ---------- */
+.cycle-status {
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+
+.cycle-status h3 {
+  font-size: 1rem;
+  margin: 0 0 4px;
+}
+
+.cycle-status .dates {
+  font-weight: 700;
+}
+
+.cycle-status button {
+  width: 100%;
+  margin: 8px 0 0;
+  color: var(--green-900);
+  background: var(--white);
+  border-color: var(--white);
+}
+
+.cycle-status button:hover {
+  background: var(--green-100);
+  border-color: var(--green-100);
+}
+
+/* the cycle needs attention */
+.cycle-status.warn {
+  color: var(--ink);
+  background: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.cycle-status.warn button {
+  color: var(--white);
+  background: var(--green-900);
+  border-color: var(--green-900);
+}
+
+.cycle-status.warn button:hover {
+  background: #163a20;
+  border-color: #163a20;
+}

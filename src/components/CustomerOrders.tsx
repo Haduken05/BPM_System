@@ -1,0 +1,74 @@
+import { useQuery } from '@tanstack/react-query'
+import { getDb, useCycle } from '../lib/queries'
+import { STATUS_LABELS } from '../lib/status'
+
+type OrderRow = {
+  id: string
+  code: string
+  status: string
+  is_pahabol: boolean
+  order_items: { ordered_qty: number; packed_qty: number | null; unit_price: number }[]
+}
+
+// orders of one customer in the current weekly cycle
+export default function CustomerOrders({ sukiId }: { sukiId: string }) {
+  const cycleQuery = useCycle()
+  const cycleId = cycleQuery.data?.id
+
+  // get orders of this week
+  const ordersQuery = useQuery({
+    queryKey: ['customerOrders', sukiId, cycleId],
+    enabled: !!cycleId,
+    queryFn: async () => {
+      const { data, error } = await getDb()
+        .from('orders')
+        .select('id, code, status, is_pahabol, order_items(ordered_qty, packed_qty, unit_price)')
+        .eq('suki_id', sukiId)
+        .eq('cycle_id', cycleId!)
+        .order('created_at')
+      if (error) throw error
+      return data as OrderRow[]
+    },
+  })
+  const orders = ordersQuery.data ?? []
+
+  // bill = packed weight if packed, else ordered weight, times price
+  function getBill(order: OrderRow) {
+    return order.order_items.reduce(
+      (sum, i) => sum + (i.packed_qty ?? i.ordered_qty) * i.unit_price,
+      0
+    )
+  }
+
+  const total = orders.reduce((sum, o) => sum + getBill(o), 0)
+
+  if (cycleQuery.isLoading || ordersQuery.isLoading) return <p>Loading orders...</p>
+  if (ordersQuery.error) return <p>{ordersQuery.error.message}</p>
+  if (orders.length === 0) return <p>No orders this week.</p>
+
+  return (
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Status</th>
+            <th>Bill</th>
+          </tr>
+        </thead>
+        <tbody>
+          {orders.map((o) => (
+            <tr key={o.id}>
+              <td>
+                {o.code} {o.is_pahabol && '(Pahabol)'}
+              </td>
+              <td>{STATUS_LABELS[o.status]}</td>
+              <td>₱{getBill(o).toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <strong>Running bill: ₱{total.toFixed(2)}</strong>
+    </div>
+  )
+}

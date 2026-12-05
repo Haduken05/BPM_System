@@ -1,0 +1,199 @@
+-- =====================================================
+-- Suki System: tables, security rules, tracker function
+-- Paste this whole file in Supabase > SQL Editor > Run
+-- =====================================================
+
+-- ---------- 1. TABLES ----------
+
+-- staff accounts (one row per login user)
+create table profiles (
+  id uuid primary key references auth.users on delete cascade,
+  full_name text,
+  role text not null default 'staff' check (role in ('staff', 'admin'))
+);
+
+-- customers (suki)
+create table suki (
+  id uuid primary key default gen_random_uuid(),
+  full_name text not null,
+  messenger_name text,          -- name shown in Messenger
+  address text,
+  contact text,
+  delivery_notes text,
+  active boolean not null default true,   -- false = hidden (added by changes/002)
+  created_at timestamptz not null default now()
+);
+
+-- vegetables (Carrot, Pechay...)
+create table vegetables (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,
+  shelf_life_days int not null default 5,
+  active boolean not null default true
+);
+
+-- price per vegetable variant (size + quality + unit)
+create table variants (
+  id uuid primary key default gen_random_uuid(),
+  vegetable_id uuid not null references vegetables on delete cascade,
+  size text check (size in ('small', 'medium', 'large')),
+  quality text check (quality in ('young', 'regular', 'mature')),
+  unit text not null default '1 kg',   -- '1 kg', '0.5 kg', '1 bundle'
+  price numeric(10,2) not null check (price >= 0),
+  active boolean not null default true
+);
+
+-- weekly cycle
+create table cycles (
+  id uuid primary key default gen_random_uuid(),
+  week_start date not null,            -- the day the cycle started
+  status text not null default 'open' check (status in ('open', 'closed')),
+  closed_at timestamptz
+);
+
+-- only ONE open cycle at a time (added by changes/003)
+create unique index one_open_cycle on cycles (status) where status = 'open';
+
+-- customer orders
+create table orders (
+  id uuid primary key default gen_random_uuid(),
+  cycle_id uuid not null references cycles,
+  suki_id uuid not null references suki,
+  code text not null unique,            -- tracking code, set by trigger
+  status text not null default 'confirmed'
+    check (status in ('confirmed', 'sourcing', 'packed', 'out_for_delivery', 'delivered')),
+  is_pahabol boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+-- lines inside an order
+create table order_items (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references orders on delete cascade,
+  variant_id uuid not null references variants,
+  ordered_qty numeric(8,2) not null check (ordered_qty > 0),
+  packed_qty numeric(8,2),              -- filled in on Sunday when weighed
+  unit_price numeric(10,2) not null     -- price saved at order time, old bills never change
+);
+
+-- what farmers actually harvested (supplier intake)
+create table supplier_intake (
+  id uuid primary key default gen_random_uuid(),
+  cycle_id uuid not null references cycles,
+  source text not null,                 -- 'Farm Staff GC', 'Dasma Kadiwa', 'TJ'...
+  variant_id uuid not null references variants,
+  qty numeric(8,2) not null check (qty > 0),
+  cost numeric(10,2) not null check (cost >= 0),   -- total cost paid
+  intake_date date not null default current_date
+);
+
+-- ---------- 2. TRACKING CODE ----------
+
+-- make a code like SUKI-K7M4 (no 0, O, 1, I so it is easy to read)
+create function make_order_code() returns trigger
+language plpgsql as $$
+declare
+  letters text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  new_code text;
+begin
+  loop
+    new_code := 'SUKI-';
+    for i in 1..4 loop
+      new_code := new_code || substr(letters, 1 + floor(random() * length(letters))::int, 1);
+    end loop;
+    exit when not exists (select 1 from orders where code = new_code);
+  end loop;
+  new.code := new_code;
+  return new;
+end $$;
+
+create trigger orders_make_code
+  before insert on orders
+  for each row execute function make_order_code();
+
+-- ---------- 3. AUTO PROFILE ON SIGN UP ----------
+
+create function handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into profiles (id, full_name) values (new.id, new.raw_user_meta_data ->> 'full_name');
+  return new;
+end $$;
+
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function handle_new_user();
+
+-- ---------- 4. SECURITY (RLS) ----------
+
+-- helper: is the logged-in user an admin?
+create function is_admin() returns boolean
+language sql security definer set search_path = public stable as $$
+  select exists (select 1 from profiles where id = auth.uid() and role = 'admin');
+$$;
+
+alter table profiles enable row level security;
+alter table suki enable row level security;
+alter table vegetables enable row level security;
+alter table variants enable row level security;
+alter table cycles enable row level security;
+alter table orders enable row level security;
+alter table order_items enable row level security;
+alter table supplier_intake enable row level security;
+
+-- ASSUMPTION: any logged-in user is a manager (staff) and can work on everything below.
+-- Analytics is hidden in the app for non-admins. (business question 20: roles not decided yet)
+create policy "staff all" on suki             for all to authenticated using (true) with check (true);
+create policy "staff all" on vegetables       for all to authenticated using (true) with check (true);
+create policy "staff all" on variants         for all to authenticated using (true) with check (true);
+create policy "staff all" on cycles           for all to authenticated using (true) with check (true);
+create policy "staff all" on orders           for all to authenticated using (true) with check (true);
+create policy "staff all" on order_items      for all to authenticated using (true) with check (true);
+create policy "staff all" on supplier_intake  for all to authenticated using (true) with check (true);
+
+-- profiles: everyone logged in can read, only admin can change roles
+create policy "read profiles"   on profiles for select to authenticated using (true);
+create policy "admin profiles"  on profiles for update to authenticated using (is_admin());
+
+-- anonymous visitors (not logged in) get NO table access at all.
+
+-- ---------- 5. PUBLIC TRACKER FUNCTION ----------
+
+-- the /track page calls this. It returns only ONE order, found by code.
+create function get_order_by_code(order_code text) returns jsonb
+language sql security definer set search_path = public stable as $$
+  select jsonb_build_object(
+    'code', o.code,
+    'status', o.status,
+    'is_pahabol', o.is_pahabol,
+    'items', coalesce(jsonb_agg(jsonb_build_object(
+        'name', v.name,
+        'unit', va.unit,
+        'qty', coalesce(i.packed_qty, i.ordered_qty),   -- ASSUMPTION: bill uses packed weight
+        'price', i.unit_price
+    )) filter (where i.id is not null), '[]'::jsonb),
+    'total', coalesce(sum(coalesce(i.packed_qty, i.ordered_qty) * i.unit_price), 0)
+  )
+  from orders o
+  left join order_items i on i.order_id = o.id
+  left join variants va on va.id = i.variant_id
+  left join vegetables v on v.id = va.vegetable_id
+  where o.code = upper(trim(order_code))
+  group by o.id;
+$$;
+
+grant execute on function get_order_by_code(text) to anon, authenticated;
+
+-- ---------- 6. TABLE ACCESS (GRANTS) ----------
+-- logged-in users can use the tables, RLS above decides which rows
+-- (added from changes/001_grants.sql)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to authenticated;
+
+-- ---------- 7. SYSTEM SETTINGS AND AUTOMATIC START ----------
+-- the full SQL is in changes/004_system_settings.sql (table, starting values, auto_start_cycle function)
+-- the scheduler that calls it every minute is in changes/005_auto_start_cron.sql
+-- also: only ONE open cycle at a time, see changes/003_cycles.sql
