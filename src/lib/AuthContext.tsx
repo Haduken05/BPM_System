@@ -7,6 +7,7 @@ type AuthValue = {
   session: Session | null
   loading: boolean
   role: string | null
+  profileStatus: 'loading' | 'ready' | 'error' // reading the role: loading, done, or could not read it
   firstName: string
   lastName: string
   displayName: string // "First Last", or the email when no name is saved yet
@@ -18,6 +19,7 @@ const AuthContext = createContext<AuthValue>({
   session: null,
   loading: true,
   role: null,
+  profileStatus: 'loading',
   firstName: '',
   lastName: '',
   displayName: '',
@@ -29,6 +31,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
   const [role, setRole] = useState<string | null>(null)
+  const [profileStatus, setProfileStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [profileTick, setProfileTick] = useState(0) // change it to load the profile again
@@ -60,6 +63,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLastName('')
       return
     }
+    setProfileStatus('loading')
     supabase
       .from('profiles')
       .select('role, first_name, last_name')
@@ -71,6 +75,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setRole(data?.role ?? null)
         setFirstName(data?.first_name ?? '')
         setLastName(data?.last_name ?? '')
+        // no role (a problem or no profile row) = we can not tell what this person may see
+        setProfileStatus(error || !data?.role ? 'error' : 'ready')
       })
   }, [session, profileTick])
 
@@ -90,6 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         session,
         loading,
         role,
+        profileStatus,
         firstName,
         lastName,
         displayName,

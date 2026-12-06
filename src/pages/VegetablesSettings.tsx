@@ -6,6 +6,7 @@ import VeggiePanel from '../components/VeggiePanel'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import EmptyState from '../components/ui/EmptyState'
+import PageSkeleton from '../components/ui/Skeleton'
 import VeggieTile from '../components/VeggieTile'
 
 export default function VegetablesSettings() {
@@ -59,7 +60,7 @@ export default function VegetablesSettings() {
         </label>
       </div>
       {message && <p>{message}</p>}
-      {veggiesQuery.isLoading && <p>Loading...</p>}
+      {veggiesQuery.isLoading && <PageSkeleton kind="tiles" />}
 
       {/* search (not shown while a veggie is chosen) */}
       {!selected && (

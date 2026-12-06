@@ -5,6 +5,86 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Suki Prototype</title>
+    <!-- the styles of the first loading screen are here (not in index.css), because index.css
+         is not loaded yet when this screen shows (especially in npm run dev) -->
+    <style>
+      body {
+        margin: 0;
+        background: #faf8f2;
+      }
+      .loading.fullscreen {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px 40px;
+        background: #faf8f2;
+        color: #1f4d2b;
+        font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+        text-align: center;
+      }
+      .loading-cat {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+        width: 100%;
+      }
+      .loading-cat img {
+        width: min(60vmin, 420px);
+        height: min(60vmin, 420px);
+        object-fit: contain;
+      }
+      .loading-text {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+      .loading-dots i {
+        display: inline-block;
+        font-style: normal;
+        margin-left: 2px;
+        animation: first-dot 1.2s ease-in-out infinite;
+      }
+      .loading-dots i:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .loading-dots i:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      .loading.late {
+        opacity: 0;
+        animation: first-late 0.25s ease-out 0.5s forwards;
+      }
+      @keyframes first-late {
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes first-dot {
+        0%,
+        60%,
+        100% {
+          transform: translateY(0);
+          opacity: 0.35;
+        }
+        30% {
+          transform: translateY(-8px);
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .loading-dots i {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
     <!-- hand-drawn wobble for borders (used in index.css) -->
@@ -18,7 +98,14 @@
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="2" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </svg>
-    <div id="root"></div>
+    <!-- React replaces what is inside #root. Until then the loading cat shows (same as components/ui/Loading.tsx).
+         It only appears if loading takes longer than half a second (class "late"). -->
+    <div id="root">
+      <div class="loading fullscreen late" role="status">
+        <div class="loading-cat"><img src="/src/assets/loading_cat.gif" alt="" /></div>
+        <p class="loading-text">Loading the System<span class="loading-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

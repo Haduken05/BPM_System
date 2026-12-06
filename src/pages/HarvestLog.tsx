@@ -8,6 +8,7 @@ import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import EmptyState from '../components/ui/EmptyState'
 import Pagination from '../components/ui/Pagination'
+import PageSkeleton from '../components/ui/Skeleton'
 import NoCycle from '../components/NoCycle'
 
 // records on one page
@@ -79,7 +80,7 @@ export default function HarvestLog() {
   const onPage = shown.slice(current * PER_PAGE, current * PER_PAGE + PER_PAGE)
 
   if (cycleQuery.isLoading || intakeQuery.isLoading || veggiesQuery.isLoading) {
-    return <p>Loading...</p>
+    return <PageSkeleton kind="form" title />
   }
 
   const loadError = cycleQuery.error ?? intakeQuery.error ?? veggiesQuery.error

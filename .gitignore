@@ -29,4 +29,5 @@ dist-ssr
 
 # kept private (not published)
 hidden_stuff/
+.claude/
 

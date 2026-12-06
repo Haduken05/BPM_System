@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getDb, useCycle } from '../lib/queries'
 import { STATUS_LABELS } from '../lib/status'
+import PageSkeleton from './ui/Skeleton'
 import { money } from '../lib/format'
 
 type OrderRow = {
@@ -43,7 +44,7 @@ export default function CustomerOrders({ sukiId }: { sukiId: string }) {
 
   const total = orders.reduce((sum, o) => sum + getBill(o), 0)
 
-  if (cycleQuery.isLoading || ordersQuery.isLoading) return <p>Loading orders...</p>
+  if (cycleQuery.isLoading || ordersQuery.isLoading) return <PageSkeleton kind="lines" />
   if (ordersQuery.error) return <p>{ordersQuery.error.message}</p>
   if (orders.length === 0) return <p>No orders this week.</p>
 

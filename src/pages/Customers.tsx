@@ -7,6 +7,7 @@ import type { CustomerValues } from '../components/CustomerForm'
 import CustomerOrders from '../components/CustomerOrders'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
+import PageSkeleton from '../components/ui/Skeleton'
 import EmptyState from '../components/ui/EmptyState'
 
 export default function Customers() {
@@ -116,7 +117,7 @@ export default function Customers() {
         </label>
       </div>
       {message && <p>{message}</p>}
-      {customersQuery.isLoading && <p>Loading...</p>}
+      {customersQuery.isLoading && <PageSkeleton kind="list" />}
 
       {/* search takes the whole row, Add Customer on its right */}
       <Card className="search-row">

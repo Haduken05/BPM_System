@@ -14,6 +14,7 @@ import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import EmptyState from '../components/ui/EmptyState'
 import Stat from '../components/ui/Stat'
+import PageSkeleton from '../components/ui/Skeleton'
 import ToggleButton from '../components/ui/ToggleButton'
 
 export default function Orders() {
@@ -96,7 +97,7 @@ export default function Orders() {
 
   const weekTotal = orders.reduce((sum, o) => sum + orderTotal(o), 0)
 
-  if (cycleQuery.isLoading || ordersQuery.isLoading) return <p>Loading...</p>
+  if (cycleQuery.isLoading || ordersQuery.isLoading) return <PageSkeleton kind="orders" title />
 
   const loadError = cycleQuery.error ?? ordersQuery.error
   if (loadError) return <p>{loadError.message}</p>

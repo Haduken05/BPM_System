@@ -15,6 +15,7 @@ import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import Icon from '../components/ui/Icon'
+import PageSkeleton from '../components/ui/Skeleton'
 import ConfirmModal from '../components/ui/ConfirmModal'
 
 export default function NewOrder() {
@@ -271,7 +272,7 @@ export default function NewOrder() {
     )
   }
 
-  if (loading) return <p>Loading...</p>
+  if (loading) return <PageSkeleton kind="form" title />
 
   const loadError = cycleQuery.error ?? customersQuery.error ?? veggiesQuery.error
   if (loadError) return <p>{loadError.message}</p>

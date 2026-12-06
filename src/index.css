@@ -3657,3 +3657,357 @@ button:disabled:not(.lock-btn) {
   color: var(--white);
   background: rgba(255, 255, 255, 0.12);
 }
+
+/* =========================================================
+   Motion: small, quick animations (switched off for people who set
+   "reduce motion" on their device)
+   ========================================================= */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.667rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes tick-pop {
+    0% {
+      transform: scale(0.5);
+    }
+    70% {
+      transform: scale(1.2);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* a page slides up a little when you open it */
+  .main > div,
+  .track > * {
+    animation: rise-in 0.3s ease-out both;
+  }
+
+  /* the track page steps and the order summary lines come in one after another */
+  .track-progress .step {
+    animation: rise-in 0.35s ease-out both;
+  }
+
+  .track-progress .step:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+
+  .track-progress .step:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+
+  .track-progress .step:nth-child(4) {
+    animation-delay: 0.18s;
+  }
+
+  .track-progress .step:nth-child(5) {
+    animation-delay: 0.24s;
+  }
+
+  /* a step that just became done pops its number circle */
+  .step.done .step-no {
+    animation: tick-pop 0.4s ease-out;
+  }
+
+  /* windows and pop-ups */
+  .modal-bg {
+    animation: fade-in 0.2s ease-out both;
+  }
+
+  .modal {
+    animation: pop-in 0.22s ease-out both;
+  }
+
+  .date-pop {
+    animation: pop-in 0.18s ease-out both;
+  }
+
+  .tooltip {
+    animation: fade-in 0.15s ease-out both;
+  }
+
+  /* the new veggie card and the harvest pickers slide in */
+  .add-veggie-card,
+  .harvest-chosen,
+  .hidden-section,
+  .locked-box {
+    animation: rise-in 0.25s ease-out both;
+  }
+
+  /* the sidebar opens: its texts fade in (the width changes at once, so nothing is squeezed while it moves) */
+  .sidebar {
+    overflow-x: hidden;
+  }
+
+  .sidebar .nav-label,
+  .sidebar .side-head h2,
+  .sidebar .account,
+  .sidebar .cycle-status {
+    animation: fade-in 0.25s ease-out both;
+  }
+
+  /* the phone menu slides down */
+
+  .sidebar.open nav,
+  .sidebar.open a.new-order,
+  .sidebar.open .cycle-status {
+    animation: rise-in 0.25s ease-out both;
+  }
+
+  /* things you can press move a little when you hover and press them */
+  button,
+  .veggie-tile,
+  .badge,
+  .step {
+    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  button:not(:disabled):not(.set-dot):hover,
+  .veggie-tile:not(:disabled):hover {
+    transform: translateY(-0.111rem);
+  }
+
+  button:not(:disabled):active,
+  .veggie-tile:not(:disabled):active {
+    transform: translateY(0) scale(0.97);
+  }
+
+  /* the circles under sliding pages grow when they are the current page */
+  .set-dot {
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+
+  .set-dot.on {
+    transform: scale(1.3);
+  }
+
+  /* the bars of Needed the Most grow from the left */
+  .demand-fill {
+    transform-origin: left;
+    animation: grow-bar 0.6s ease-out both;
+  }
+
+  @keyframes grow-bar {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* ---------- loading screen (shared component: Loading, the loading cat) ---------- */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.444rem;
+  padding: 1.5rem 1rem;
+  color: var(--green-900);
+  text-align: center;
+}
+
+/* loading the system: the cat in the middle of the whole screen, the text at the bottom */
+.loading.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  box-sizing: border-box;
+  justify-content: space-between;
+  padding: 0 1rem 2.5rem;
+  background: var(--cream);
+}
+
+.loading-cat {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.loading-cat img {
+  width: min(60vmin, 26rem);
+  height: min(60vmin, 26rem);
+  object-fit: contain;
+}
+
+.loading.compact .loading-cat img {
+  width: 6rem;
+  height: 6rem;
+}
+
+/* the same font as the whole system */
+.loading-text {
+  margin: 0;
+  font-family: inherit;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.05rem;
+}
+
+/* three dots that jump one after another */
+.loading-dots i {
+  display: inline-block;
+  font-style: normal;
+  margin-left: 0.1rem;
+}
+
+/* it only shows if the loading takes longer than half a second */
+.loading.late {
+  opacity: 0;
+  animation: loading-late 0.25s ease-out 0.5s forwards;
+}
+
+@keyframes loading-late {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes loading-dot {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.35;
+    }
+    30% {
+      transform: translateY(-0.45rem);
+      opacity: 1;
+    }
+  }
+
+  .loading-dots i {
+    animation: loading-dot 1.2s ease-in-out infinite;
+  }
+
+  .loading-dots i:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .loading-dots i:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+}
+
+/* the sidebar while it is only a skeleton */
+.sidebar-skeleton {
+  gap: 0.778rem;
+}
+
+.sidebar-skeleton .skeleton {
+  flex: none;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- skeleton loading (shared component: Skeleton) ---------- */
+.skeleton {
+  background: #e3e8df;
+  border-radius: var(--radius);
+}
+
+.skeleton-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.667rem;
+}
+
+.sk-row .grow {
+  flex: 1;
+}
+
+.sk-title {
+  margin-bottom: 0.444rem;
+}
+
+.sk-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.778rem;
+  margin: 0;
+}
+
+.sk-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.778rem;
+}
+
+.sk-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.sk-grid.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sk-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sk-grid.tiles {
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+}
+
+@media (max-width: 800px) {
+  .sk-grid.two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* it pulses (no gradient); still when the device is set to "reduce motion" */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sk-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  .skeleton {
+    animation: sk-pulse 1.3s ease-in-out infinite;
+  }
+}

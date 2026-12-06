@@ -10,6 +10,7 @@ import Pagination from '../components/ui/Pagination'
 import Amount from '../components/Amount'
 import PosterBox from '../components/PosterBox'
 import NoCycle from '../components/NoCycle'
+import PageSkeleton from '../components/ui/Skeleton'
 import type { PosterItem } from '../components/PosterBox'
 
 // records on one page of a table
@@ -156,7 +157,7 @@ export default function Stock() {
     orderedQuery.isLoading ||
     veggiesQuery.isLoading
   ) {
-    return <p>Loading...</p>
+    return <PageSkeleton kind="tables" title />
   }
 
   const loadError = cycleQuery.error ?? supplyQuery.error ?? orderedQuery.error ?? veggiesQuery.error

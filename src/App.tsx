@@ -15,7 +15,6 @@ import HarvestLog from './pages/HarvestLog'
 import Stock from './pages/Stock'
 import Analytics from './pages/Analytics'
 import Track from './pages/Track'
-import TestConnection from './pages/TestConnection'
 
 const SKETCH_UI = true 
 document.documentElement.classList.toggle('sketch', SKETCH_UI)
@@ -47,7 +46,6 @@ export default function App() {
             {/* public pages */}
             <Route path="/track" element={<Track />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/test" element={<TestConnection />} />
 
             {/* pages for logged in staff only */}
             <Route

@@ -7,6 +7,7 @@ import type { TableFilter } from './PagedTable'
 import Icon from './ui/Icon'
 import Tooltip from './ui/Tooltip'
 import { formatCycle } from '../lib/cycleDates'
+import PageSkeleton from './ui/Skeleton'
 import type { AnalyticsIntake, AnalyticsOrder } from '../types'
 
 // money of one order line: packed weight if packed, else ordered
@@ -68,7 +69,7 @@ export default function AnalyticsView() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
 
-  if (analyticsQuery.isLoading) return <p>Loading...</p>
+  if (analyticsQuery.isLoading) return <PageSkeleton kind="analytics" />
   if (analyticsQuery.error) return <p>{analyticsQuery.error.message}</p>
   if (cycles.length === 0) return <p>No weekly cycles yet.</p>
 
