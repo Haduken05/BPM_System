@@ -1,5 +1,6 @@
 import SystemSettings from '../components/SystemSettings'
 import NameForm from '../components/NameForm'
+import PasswordForm from '../components/PasswordForm'
 
 export default function Settings() {
   return (
@@ -8,6 +9,7 @@ export default function Settings() {
         <h1>Settings</h1>
       </div>
       <NameForm />
+      <PasswordForm />
       <SystemSettings />
     </div>
   )
