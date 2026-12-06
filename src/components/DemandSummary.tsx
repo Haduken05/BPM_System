@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { OrderFull } from '../types'
+import Amount from './Amount'
 import Card from './ui/Card'
 import Pagination from './ui/Pagination'
 
@@ -11,20 +12,21 @@ export default function DemandSummary({ orders }: { orders: OrderFull[] }) {
   const [page, setPage] = useState(0)
 
   // add up the ordered amount per veggie and unit
-  const totals: Record<string, { name: string; unit: string; qty: number }> = {}
+  const totals: Record<string, { name: string; unit: string; qty: number; kg: number }> = {}
   orders.forEach((o) =>
     o.order_items.forEach((i) => {
       const name = i.variants.vegetables.name
       const unit = i.variants.unit
       const key = name + '|' + unit
-      if (!totals[key]) totals[key] = { name, unit, qty: 0 }
+      if (!totals[key]) totals[key] = { name, unit, qty: 0, kg: 0 }
       totals[key].qty += i.ordered_qty
+      totals[key].kg += i.ordered_qty * (parseFloat(unit) || 1) // the real kg (20 x 0.5kg is 10kg)
     })
   )
 
   // biggest first
-  const list = Object.values(totals).sort((a, b) => b.qty - a.qty)
-  const biggest = list.length > 0 ? list[0].qty : 1
+  const list = Object.values(totals).sort((a, b) => b.kg - a.kg)
+  const biggest = list.length > 0 ? list[0].kg : 1
 
   // the veggies of the current page (the rank keeps counting on the next pages)
   const pageCount = Math.ceil(list.length / PER_PAGE)
@@ -54,10 +56,10 @@ export default function DemandSummary({ orders }: { orders: OrderFull[] }) {
                 {t.name}
               </strong>
               <div className="demand-bar">
-                <div className="demand-fill" style={{ width: (t.qty / biggest) * 100 + '%' }} />
+                <div className="demand-fill" style={{ width: (t.kg / biggest) * 100 + '%' }} />
               </div>
               <span className="demand-qty">
-                {t.qty} x {t.unit}
+                <Amount qty={t.qty} unit={t.unit} />
               </span>
             </div>
           )

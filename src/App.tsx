@@ -17,9 +17,7 @@ import Analytics from './pages/Analytics'
 import Track from './pages/Track'
 import TestConnection from './pages/TestConnection'
 
-// drawing look (wobbly pencil borders): true = on, false = clean look
-// the sketch rules live in src/sketch.css and only work when <html> has the class "sketch"
-const SKETCH_UI = false
+const SKETCH_UI = true 
 document.documentElement.classList.toggle('sketch', SKETCH_UI)
 
 const ONE_DAY = 1000 * 60 * 60 * 24

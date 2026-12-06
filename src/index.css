@@ -1,6 +1,6 @@
 /* =========================================================
    Suki System styles
-   Rules: no gradients, small corners (4px), no left-line borders
+   Rules: no gradients, small corners (0.222rem), no left-line borders
    Change the colors in the :root block below
    ========================================================= */
 
@@ -18,13 +18,13 @@
   --red: #b3261e;
 
   /* sizes */
-  --radius: 4px;
-  --tap: 48px; /* minimum height of buttons and inputs */
+  --radius: 0.222rem;
+  --tap: 2.667rem; /* minimum height of buttons and inputs */
 }
 
 /* ---------- base ---------- */
 html {
-  font-size: 18px;
+  font-size: 1rem;
 }
 
 body {
@@ -37,21 +37,21 @@ body {
 
 h1 {
   font-size: 2rem;
-  margin: 0 0 16px;
+  margin: 0 0 0.889rem;
 }
 
 h2 {
   font-size: 1.4rem;
-  margin: 0 0 12px;
+  margin: 0 0 0.667rem;
 }
 
 h3 {
   font-size: 1.15rem;
-  margin: 0 0 8px;
+  margin: 0 0 0.444rem;
 }
 
 p {
-  margin: 0 0 12px;
+  margin: 0 0 0.667rem;
 }
 
 a {
@@ -65,10 +65,10 @@ a {
 }
 
 .sidebar {
-  width: 320px;
+  width: 17.778rem;
   flex: none;
   box-sizing: border-box;
-  padding: 20px 16px;
+  padding: 1.111rem 0.889rem;
   background: var(--green-900);
   color: var(--white);
   position: sticky;
@@ -80,13 +80,13 @@ a {
 }
 
 .sidebar h2 {
-  margin-bottom: 20px;
+  margin-bottom: 1.111rem;
 }
 
 .sidebar nav a {
   display: block;
-  padding: 12px 16px;
-  margin-bottom: 4px;
+  padding: 0.667rem 0.889rem;
+  margin-bottom: 0.222rem;
   color: var(--white);
   text-decoration: none;
   font-weight: 600;
@@ -104,8 +104,8 @@ a {
 /* the big + New Order link */
 .sidebar a.new-order {
   display: block;
-  margin-bottom: 20px;
-  padding: 14px 16px;
+  margin-bottom: 1.111rem;
+  padding: 0.778rem 0.889rem;
   text-align: center;
   text-decoration: none;
   font-weight: 700;
@@ -133,7 +133,7 @@ a {
 .main {
   flex: 1;
   min-width: 0;
-  padding: 24px 32px 48px;
+  padding: 1.333rem 1.778rem 2.667rem;
 }
 
 /* ---------- boxes ---------- */
@@ -141,8 +141,8 @@ a {
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 20px;
-  margin-bottom: 16px;
+  padding: 1.111rem;
+  margin-bottom: 0.889rem;
 }
 
 /* box inside a box */
@@ -153,7 +153,7 @@ a {
 /* two columns */
 .split {
   display: flex;
-  gap: 16px;
+  gap: 0.889rem;
 }
 
 .split > div {
@@ -165,8 +165,8 @@ a {
 button {
   min-height: var(--tap);
   min-width: var(--tap);
-  padding: 0 20px;
-  margin: 4px 8px 4px 0;
+  padding: 0 1.111rem;
+  margin: 0.222rem 0.444rem 0.222rem 0;
   font: inherit;
   font-weight: 700;
   color: var(--white);
@@ -190,8 +190,8 @@ button:disabled {
 
 /* small buttons inside tables are outlined */
 table button {
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: 2.222rem;
+  padding: 0 0.778rem;
   margin: 0;
   color: var(--green-700);
   background: var(--white);
@@ -208,8 +208,8 @@ select,
 textarea {
   box-sizing: border-box;
   min-height: var(--tap);
-  padding: 8px 12px;
-  margin: 4px 8px 4px 0;
+  padding: 0.444rem 0.667rem;
+  margin: 0.222rem 0.444rem 0.222rem 0;
   font: inherit;
   color: var(--ink);
   background: var(--white);
@@ -218,18 +218,18 @@ textarea {
 }
 
 input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
-  width: min(100%, 360px);
+  width: min(100%, 20rem);
 }
 
 input[type='number'] {
-  width: 120px;
+  width: 6.667rem;
 }
 
 input[type='checkbox'] {
-  width: 24px;
-  height: 24px;
+  width: 1.333rem;
+  height: 1.333rem;
   min-height: 0;
-  margin: 0 8px 0 0;
+  margin: 0 0.444rem 0 0;
   vertical-align: middle;
   accent-color: var(--green-700);
 }
@@ -266,25 +266,25 @@ textarea:focus {
 table {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: 12px;
+  margin-bottom: 0.667rem;
 }
 
 th {
   text-align: left;
-  padding: 10px 12px;
+  padding: 0.556rem 0.667rem;
   background: var(--green-100);
   border-bottom: 2px solid var(--line);
 }
 
 td {
-  padding: 10px 12px;
+  padding: 0.556rem 0.667rem;
   border-bottom: 1px solid var(--line);
 }
 
 /* ---------- login page ---------- */
 .login {
-  max-width: 360px;
-  margin: 80px auto;
+  max-width: 20rem;
+  margin: 4.444rem auto;
 }
 
 .login input {
@@ -293,22 +293,22 @@ td {
 
 .login button {
   width: 100%;
-  margin-top: 12px;
+  margin-top: 0.667rem;
 }
 
 /* ---------- veggie grid (settings) ---------- */
 .grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 0.667rem;
+  margin-bottom: 0.889rem;
 }
 
 .veggie-box {
   box-sizing: border-box;
-  width: 160px;
-  min-height: 100px;
-  padding: 12px;
+  width: 8.889rem;
+  min-height: 5.556rem;
+  padding: 0.667rem;
   margin: 0;
   font-size: 1.1rem;
   color: var(--ink);
@@ -330,13 +330,13 @@ button.veggie-box:hover {
 
 .veggie-box input {
   width: 100%;
-  margin: 0 0 8px;
+  margin: 0 0 0.444rem;
 }
 
 .veggie-box button {
   min-width: 0;
-  padding: 0 12px;
-  margin: 0 4px 0 0;
+  padding: 0 0.667rem;
+  margin: 0 0.222rem 0 0;
 }
 
 /* ---------- hidden things look grey ---------- */
@@ -348,7 +348,7 @@ button.veggie-box:hover {
 /* ---------- freshness labels ---------- */
 .badge {
   display: inline-block;
-  padding: 2px 10px;
+  padding: 2px 0.556rem;
   font-weight: 700;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -380,15 +380,15 @@ button.veggie-box:hover {
   background: var(--white);
   border: 2px solid var(--green-700);
   border-radius: var(--radius);
-  padding: 24px;
-  margin-bottom: 12px;
+  padding: 1.333rem;
+  margin-bottom: 0.667rem;
 }
 
 /* ---------- public tracker page ---------- */
 .track {
-  max-width: 480px;
+  max-width: 26.667rem;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 1.333rem 0.889rem;
 }
 
 .track input {
@@ -408,11 +408,11 @@ button.veggie-box:hover {
   }
 
   .sidebar .box {
-    margin-top: 16px;
+    margin-top: 0.889rem;
   }
 
   .main {
-    padding: 16px;
+    padding: 0.889rem;
   }
 
   .split {
@@ -431,17 +431,17 @@ button.veggie-box:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 0.889rem;
   background: rgba(29, 42, 31, 0.6);
 }
 
 .modal {
   width: 100%;
-  max-width: 520px;
+  max-width: 28.889rem;
   max-height: 90vh;
   overflow-y: auto;
   box-sizing: border-box;
-  padding: 24px;
+  padding: 1.333rem;
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -450,7 +450,7 @@ button.veggie-box:hover {
 /* ---------- cycle box in the sidebar ---------- */
 .cycle-status {
   margin-bottom: 0;
-  padding: 12px;
+  padding: 0.667rem;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: var(--radius);
   font-size: 0.9rem;
@@ -458,7 +458,7 @@ button.veggie-box:hover {
 
 .cycle-status h3 {
   font-size: 1rem;
-  margin: 0 0 4px;
+  margin: 0 0 0.222rem;
 }
 
 .cycle-status .dates {
@@ -467,7 +467,7 @@ button.veggie-box:hover {
 
 .cycle-status button {
   width: 100%;
-  margin: 8px 0 0;
+  margin: 0.444rem 0 0;
   color: var(--green-900);
   background: var(--white);
   border-color: var(--white);
@@ -502,11 +502,11 @@ button.veggie-box:hover {
 
 /* page title and the small line under it */
 .page-head {
-  margin-bottom: 16px;
+  margin-bottom: 0.889rem;
 }
 
 .page-head h1 {
-  margin-bottom: 4px;
+  margin-bottom: 0.222rem;
 }
 
 .hint {
@@ -517,15 +517,15 @@ button.veggie-box:hover {
 .stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 0.889rem;
+  margin-bottom: 0.889rem;
 }
 
 .stat {
   flex: 1;
-  min-width: 180px;
+  min-width: 10rem;
   box-sizing: border-box;
-  padding: 16px 20px;
+  padding: 0.889rem 1.111rem;
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -549,7 +549,7 @@ button.veggie-box:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 0.444rem;
 }
 
 .toolbar input,
@@ -559,28 +559,28 @@ button.veggie-box:hover {
 
 .toolbar input:not([type='checkbox']) {
   flex: 1;
-  min-width: 220px;
+  min-width: 12.222rem;
 }
 
 .toolbar label {
   display: flex;
   align-items: center;
-  margin-left: 8px;
+  margin-left: 0.444rem;
 }
 
 /* cycle steps in a row */
 .steps {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 0.444rem;
+  margin-bottom: 0.667rem;
 }
 
 .step {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
+  gap: 0.444rem;
+  padding: 0.444rem 0.778rem;
   color: var(--muted);
   background: var(--cream);
   border: 1px solid var(--line);
@@ -591,8 +591,8 @@ button.veggie-box:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 1.444rem;
+  height: 1.444rem;
   font-size: 0.85rem;
   font-weight: 700;
   background: var(--white);
@@ -617,18 +617,18 @@ button.veggie-box:hover {
 .demand-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 6px 0;
+  gap: 0.667rem;
+  padding: 0.333rem 0;
 }
 
 .demand-name {
-  width: 140px;
+  width: 7.778rem;
   flex: none;
 }
 
 .demand-bar {
   flex: 1;
-  height: 18px;
+  height: 1rem;
   background: var(--green-100);
   border-radius: 2px;
 }
@@ -640,7 +640,7 @@ button.veggie-box:hover {
 }
 
 .demand-qty {
-  width: 120px;
+  width: 6.667rem;
   flex: none;
   text-align: right;
   font-weight: 600;
@@ -649,8 +649,8 @@ button.veggie-box:hover {
 /* order cards side by side */
 .order-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(22.222rem, 1fr));
+  gap: 0.889rem;
   align-items: start;
 }
 
@@ -662,8 +662,8 @@ button.veggie-box:hover {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 0.444rem;
+  margin-bottom: 0.667rem;
 }
 
 .order-head h3 {
@@ -679,7 +679,7 @@ button.veggie-box:hover {
 }
 
 .order-line {
-  padding: 6px 0;
+  padding: 0.333rem 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -687,7 +687,7 @@ button.veggie-box:hover {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 0;
+  padding: 0.667rem 0;
   font-size: 1.3rem;
 }
 
@@ -730,9 +730,9 @@ button.veggie-box:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 12px;
-  margin-bottom: 16px;
+  gap: 0.444rem;
+  padding: 0.667rem;
+  margin-bottom: 0.889rem;
   word-break: normal;
   overflow-wrap: anywhere;
 }
@@ -741,7 +741,7 @@ button.veggie-box:hover {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 0.333rem;
   min-width: 0;
 }
 
@@ -752,9 +752,9 @@ button.veggie-box:hover {
 /* round-free square button with only a picture */
 .icon-btn {
   flex: none;
-  width: 44px;
-  min-width: 44px;
-  min-height: 44px;
+  width: 2.444rem;
+  min-width: 2.444rem;
+  min-height: 2.444rem;
   padding: 0;
   margin: 0;
   display: inline-flex;
@@ -780,7 +780,7 @@ button.veggie-box:hover {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 0.444rem;
 }
 
 /* ---------- Current Cycle box ---------- */
@@ -798,8 +798,8 @@ button.veggie-box:hover {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 0.444rem;
+  margin-bottom: 0.444rem;
 }
 
 /* pill with only an outline: same color as the box behind it */
@@ -815,8 +815,8 @@ button.veggie-box:hover {
 /* ---------- Orders page: top area in two columns ---------- */
 .orders-top {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.6fr);
-  gap: 16px;
+  grid-template-columns: minmax(14.444rem, 1fr) minmax(0, 1.6fr);
+  gap: 0.889rem;
   align-items: start;
 }
 
@@ -842,8 +842,8 @@ button.veggie-box:hover {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-bottom: 12px;
+  gap: 0.222rem 0.667rem;
+  margin-bottom: 0.667rem;
 }
 
 .cycle-head h2 {
@@ -857,7 +857,7 @@ button.veggie-box:hover {
 
 /* steps up to 5: a line joins one step to the next (under the number circle) */
 .orders-top .steps {
-  gap: 16px;
+  gap: 0.889rem;
 }
 
 .orders-top .step {
@@ -868,9 +868,9 @@ button.veggie-box:hover {
   content: '';
   position: absolute;
   top: 100%;
-  left: 26px;
+  left: 1.444rem;
   width: 2px;
-  height: 16px;
+  height: 0.889rem;
   background: var(--line);
 }
 
@@ -884,11 +884,11 @@ button.veggie-box:hover {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0.444rem;
 }
 
 .cycle-foot button {
-  margin: 4px 0;
+  margin: 0.222rem 0;
 }
 
 /* dates at the right end of the This Cycle title row */
@@ -902,11 +902,11 @@ button.veggie-box:hover {
   grid-template-columns: 1fr 1fr;
   grid-template-rows: repeat(5, auto);
   grid-auto-flow: column;
-  gap: 4px 24px;
+  gap: 0.222rem 1.333rem;
 }
 
 .demand-rank {
-  width: 26px;
+  width: 1.444rem;
   flex: none;
   color: var(--muted);
   font-weight: 700;
@@ -914,18 +914,18 @@ button.veggie-box:hover {
 }
 
 .demand-name {
-  width: 90px;
+  width: 5rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .demand-bar {
-  min-width: 30px;
+  min-width: 1.667rem;
 }
 
 .demand-qty {
-  width: 84px;
+  width: 4.667rem;
   font-size: 0.9rem;
 }
 
@@ -943,8 +943,8 @@ button.veggie-box:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  margin-top: 12px;
+  gap: 0.889rem;
+  margin-top: 0.667rem;
 }
 
 .pagination button {
@@ -954,7 +954,7 @@ button.veggie-box:hover {
 /* ---------- Orders top area: equal height, cards fill the space ---------- */
 .orders-top {
   align-items: stretch;
-  margin-bottom: 32px;
+  margin-bottom: 1.778rem;
 }
 
 .orders-top > div {
@@ -982,7 +982,7 @@ button.veggie-box:hover {
 
 .demand-row {
   box-sizing: border-box;
-  padding: 4px 10px;
+  padding: 0.222rem 0.556rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--cream);
@@ -998,7 +998,7 @@ button.veggie-box:hover {
 /* bottom line of the card */
 .pagination {
   justify-content: space-between;
-  margin-top: 12px;
+  margin-top: 0.667rem;
 }
 
 .pagination-summary {
@@ -1008,7 +1008,7 @@ button.veggie-box:hover {
 .pagination-buttons {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.667rem;
 }
 
 .pagination-buttons button {
@@ -1024,19 +1024,19 @@ button.veggie-box:hover {
 /* ---------- dropdowns: our own arrow, centered ---------- */
 select {
   appearance: none;
-  padding-right: 42px;
+  padding-right: 2.333rem;
   cursor: pointer;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1 1.5l6 6 6-6' stroke='%2326332a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 14px center;
-  background-size: 14px 9px;
+  background-position: right 0.778rem center;
+  background-size: 0.778rem 0.5rem;
 }
 
 /* ---------- toggle button: green when on, red when off ---------- */
 .toggle {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.444rem;
   margin: 0;
 }
 
@@ -1057,7 +1057,7 @@ select {
 .order-lines {
   display: grid;
   grid-template-columns: auto auto auto 1fr auto auto auto;
-  column-gap: 8px;
+  column-gap: 0.444rem;
   align-items: center;
 }
 
@@ -1066,7 +1066,7 @@ select {
 }
 
 .order-line > * {
-  padding: 6px 0;
+  padding: 0.333rem 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -1095,7 +1095,7 @@ select {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 0.444rem;
 }
 
 .order-actions select,
@@ -1105,7 +1105,7 @@ select {
 
 .order-actions select {
   flex: 1;
-  min-width: 170px;
+  min-width: 9.444rem;
 }
 
 /* ---------- order card: one straight line between rows ---------- */
@@ -1115,7 +1115,7 @@ select {
 }
 
 .order-line > * {
-  padding: 8px 5px;
+  padding: 0.444rem 0.278rem;
 }
 
 .order-line > :first-child {
@@ -1163,7 +1163,7 @@ select {
 .order-actions.editing {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+  gap: 0.444rem;
   align-items: center;
 }
 
@@ -1208,8 +1208,8 @@ select {
 .order-pair.editing {
   display: grid;
   grid-column: span 2;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(15.556rem, 1fr));
+  gap: 0.889rem;
   align-items: start;
 }
 
@@ -1232,7 +1232,7 @@ select {
 
 /* every cell has the line under it, so the line is one straight line */
 .packed-line > * {
-  padding: 8px 5px;
+  padding: 0.444rem 0.278rem;
   border-bottom: 1px solid var(--line);
 }
 
@@ -1241,8 +1241,8 @@ select {
 }
 
 .packed-box input {
-  width: 76px;
-  min-height: 40px;
+  width: 4.222rem;
+  min-height: 2.222rem;
   margin: 0;
 }
 
@@ -1255,9 +1255,9 @@ select {
 
 /* quantity input (NumberInput): text box without arrows */
 .number-input {
-  width: 84px;
-  padding-left: 8px;
-  padding-right: 8px;
+  width: 4.667rem;
+  padding-left: 0.444rem;
+  padding-right: 0.444rem;
 }
 
 /* ---------- check icon in front of each order line ---------- */
@@ -1288,9 +1288,9 @@ select {
 
 /* ---------- packing weights: smaller boxes ---------- */
 .packed-box input {
-  width: 72px;
-  min-height: 36px;
-  padding: 2px 6px;
+  width: 4rem;
+  min-height: 2rem;
+  padding: 2px 0.333rem;
   font-size: 0.9rem;
 }
 
@@ -1315,7 +1315,7 @@ select {
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  min-height: 56px; /* the same row height in the order card and the packing card */
+  min-height: 3.111rem; /* the same row height in the order card and the packing card */
 }
 
 .col-qty {
@@ -1369,7 +1369,7 @@ select {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 0.667rem;
 }
 
 .packing-bar button {
@@ -1395,20 +1395,20 @@ select {
 .stepper {
   display: flex;
   align-items: stretch;
-  gap: 8px;
+  gap: 0.444rem;
 }
 
 .stepper .icon-btn {
   align-self: stretch;
   height: auto;
-  min-height: 56px;
+  min-height: 3.111rem;
 }
 
 .stepper-card {
   flex: 1;
   min-width: 0;
   margin: 0;
-  padding: 8px 12px;
+  padding: 0.444rem 0.667rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1444,8 +1444,8 @@ select {
 /* buttons of the pop-up */
 .modal-actions {
   display: flex;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 0.444rem;
+  margin-top: 0.667rem;
 }
 
 .order-actions.editing .stepper {
@@ -1455,8 +1455,8 @@ select {
 /* ---------- stepper fix: the arrow buttons stay square (the action row made every button 100% wide) ---------- */
 .order-actions .stepper .icon-btn,
 .order-actions.editing .stepper .icon-btn {
-  width: 48px;
-  min-width: 48px;
+  width: 2.667rem;
+  min-width: 2.667rem;
   flex: none;
 }
 
@@ -1491,9 +1491,9 @@ select {
   position: fixed;
   z-index: 100;
   width: max-content;
-  max-width: 300px;
+  max-width: 16.667rem;
   box-sizing: border-box;
-  padding: 12px 16px;
+  padding: 0.667rem 0.889rem;
   font-size: 1.1rem; /* large so it is easy to read */
   line-height: 1.4;
   color: var(--ink);
@@ -1506,8 +1506,8 @@ select {
 .tip-row {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 4px;
+  gap: 0.889rem;
+  margin-top: 0.222rem;
 }
 
 .tip-row span:first-child {
@@ -1517,14 +1517,14 @@ select {
 /* line between the title of a tip and its rows */
 .tip-title {
   font-weight: 700;
-  padding-bottom: 8px;
-  margin-bottom: 4px;
+  padding-bottom: 0.444rem;
+  margin-bottom: 0.222rem;
   border-bottom: 2px solid var(--ink);
 }
 
 /* a warning inside a pop-up */
 .warning {
-  padding: 10px 12px;
+  padding: 0.556rem 0.667rem;
   color: #8a1c15;
   background: #f6c9c5;
   border: 1px solid var(--red);
@@ -1546,12 +1546,12 @@ select {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 48px 16px;
+  padding: 2.667rem 0.889rem;
   color: var(--muted);
 }
 
 .empty-state h2 {
-  margin: 16px 0 4px;
+  margin: 0.889rem 0 0.222rem;
   font-size: 2rem;
   color: var(--ink);
 }
@@ -1564,7 +1564,7 @@ select {
 /* ---------- New Order: customer picker ---------- */
 .picker-search {
   display: flex;
-  gap: 8px;
+  gap: 0.444rem;
   align-items: center;
 }
 
@@ -1581,8 +1581,8 @@ select {
 .picker-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 12px 0;
+  gap: 0.444rem;
+  margin: 0.667rem 0;
 }
 
 .picker-list button {
@@ -1626,7 +1626,7 @@ select {
 /* quick add: inputs and buttons in one row */
 .quick-row {
   display: flex;
-  gap: 8px;
+  gap: 0.444rem;
   align-items: center;
 }
 
@@ -1646,7 +1646,7 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0.667rem;
   font-size: 1.1rem;
 }
 
@@ -1656,7 +1656,7 @@ select {
 
 /* the selected customer name, big so it has focus */
 .badge.customer {
-  padding: 4px 16px;
+  padding: 0.222rem 0.889rem;
   font-size: 1.2rem;
   background: var(--green-100);
   border: 2px solid var(--green-700);
@@ -1666,8 +1666,8 @@ select {
 .veggie-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 12px;
+  gap: 0.667rem;
+  margin-top: 0.667rem;
 }
 
 .veggie-card {
@@ -1676,7 +1676,7 @@ select {
 }
 
 .veggie-card h3 {
-  margin: 4px 0 8px;
+  margin: 0.222rem 0 0.444rem;
 }
 
 .veggie-icon {
@@ -1702,13 +1702,13 @@ select {
 
 .veggie-card select {
   width: 100%;
-  margin: 0 0 8px;
+  margin: 0 0 0.444rem;
 }
 
 /* ---------- produce card: amount row and quick amounts ---------- */
 .qty-row {
   display: flex;
-  gap: 8px;
+  gap: 0.444rem;
   align-items: center;
 }
 
@@ -1726,8 +1726,8 @@ select {
 
 .qty-presets {
   display: flex;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 0.444rem;
+  margin-top: 0.444rem;
 }
 
 /* quick amounts: border only, no background, dark label */
@@ -1750,7 +1750,7 @@ select {
 /* inner card holding the amount and quick amounts */
 .qty-card {
   margin: 0;
-  padding: 10px;
+  padding: 0.556rem;
 }
 
 /* number box with a fixed label inside on the right */
@@ -1764,13 +1764,13 @@ select {
 .number-box .number-input {
   width: 100%;
   margin: 0;
-  padding-right: 44px;
+  padding-right: 2.444rem;
 }
 
 .number-suffix {
   position: absolute;
   top: 0;
-  right: 12px;
+  right: 0.667rem;
   bottom: 0;
   display: flex;
   align-items: center;
@@ -1792,9 +1792,9 @@ select {
 /* row under the quick amounts: price and selected on the left, lock on the right */
 .qty-foot {
   display: flex;
-  gap: 8px;
+  gap: 0.444rem;
   align-items: stretch;
-  margin-top: 8px;
+  margin-top: 0.444rem;
 }
 
 .qty-summary {
@@ -1803,7 +1803,7 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 10px;
+  padding: 0 0.556rem;
   font-weight: 700;
   background: var(--white);
   border: 2px solid var(--line);
@@ -1814,7 +1814,7 @@ select {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 0.333rem;
   margin: 0;
   color: var(--green-900);
   background: transparent;
@@ -1843,9 +1843,9 @@ select {
 /* veggie top: icon left, size and quality buttons right in 2 columns */
 .veggie-top {
   display: flex;
-  gap: 12px;
+  gap: 0.667rem;
   align-items: flex-start;
-  margin-bottom: 10px;
+  margin-bottom: 0.556rem;
   text-align: left;
 }
 
@@ -1860,21 +1860,21 @@ select {
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 0.444rem;
 }
 
 .variant-col {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0.333rem;
 }
 
 /* size and quality buttons: selected = filled, others = border only */
 .variant-btn {
   width: 100%;
-  min-height: 40px;
+  min-height: 2.222rem;
   margin: 0;
-  padding: 0 6px;
+  padding: 0 0.333rem;
 }
 
 .variant-btn.btn-outline {
@@ -1893,8 +1893,8 @@ select {
 
 /* the price card now fills the bottom of the amount card */
 .qty-summary {
-  margin-top: 8px;
-  min-height: 40px;
+  margin-top: 0.444rem;
+  min-height: 2.222rem;
 }
 
 /* inside the foot row the price card has no extra top space */
@@ -1909,20 +1909,20 @@ select {
 
 /* card around the amount, Clear and quick amounts */
 .qty-card {
-  margin: 0 0 8px;
-  padding: 10px;
+  margin: 0 0 0.444rem;
+  padding: 0.556rem;
   background: var(--green-100);
 }
 
 /* more space under the amount card */
 .qty-card {
-  margin-bottom: 20px;
+  margin-bottom: 1.111rem;
 }
 
 /* icon and name card */
 .veggie-top .veggie-left {
   margin: 0;
-  padding: 10px 8px;
+  padding: 0.556rem 0.444rem;
   align-self: stretch;
   display: flex;
   flex-direction: column;
@@ -1931,7 +1931,7 @@ select {
 }
 
 .veggie-left h3 {
-  margin: 4px 0 0;
+  margin: 0.222rem 0 0;
 }
 
 /* quick amounts: orange background */
@@ -1977,14 +1977,14 @@ select {
 .paste-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 12px;
+  gap: 0.778rem;
+  margin-top: 0.667rem;
 }
 
 .paste-line label {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.556rem;
 }
 
 .paste-line input[type='checkbox'] {
@@ -2001,8 +2001,8 @@ select {
 
 /* locked veggie: what is selected */
 .lock-lines {
-  margin-top: 8px;
-  padding: 8px 10px;
+  margin-top: 0.444rem;
+  padding: 0.444rem 0.556rem;
   text-align: left;
   background: var(--white);
   border: 2px solid var(--line);
@@ -2012,13 +2012,13 @@ select {
 .lock-lines > div {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0.667rem;
 }
 
 /* Continue button under the messenger pad */
 .continue-btn {
   width: 100%;
-  margin: 12px 0 0;
+  margin: 0.667rem 0 0;
 }
 
 /* hidden parts really disappear (a class with display would show them) */
@@ -2031,7 +2031,7 @@ select {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 0.667rem;
 }
 
 .summary-head h2 {
@@ -2041,7 +2041,7 @@ select {
 .summary-head label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.444rem;
   font-weight: 700;
 }
 
@@ -2060,8 +2060,8 @@ select {
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  min-height: 48px;
-  padding: 8px 6px;
+  min-height: 2.667rem;
+  padding: 0.444rem 0.333rem;
   border-bottom: 1px solid var(--line);
 }
 
@@ -2083,7 +2083,7 @@ select {
 .summary-customer {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.444rem;
 }
 
 .summary-customer .badge.customer {
@@ -2100,8 +2100,8 @@ select {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  margin-top: 16px;
+  gap: 0.667rem;
+  margin-top: 0.889rem;
 }
 
 .summary-total {
@@ -2115,7 +2115,7 @@ select {
 
 /* more space above the customer name line */
 .summary-customer {
-  margin-top: 24px;
+  margin-top: 1.333rem;
 }
 
 /* messenger name sits right under the customer name */
@@ -2163,9 +2163,9 @@ select {
 
 .paste-card textarea {
   flex: none;
-  height: 140px;
+  height: 7.778rem;
   resize: none;
-  margin: 0 0 12px;
+  margin: 0 0 0.667rem;
   width: 100%;
 }
 
@@ -2181,20 +2181,20 @@ select {
 }
 
 .continue-block {
-  margin-top: 16px;
+  margin-top: 0.889rem;
 }
 
 .continue-block.side {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0.667rem;
 }
 
 /* under both cards: locked veggies below produce, Continue below the pad */
 .continue-block.bottom {
   display: grid;
   grid-template-columns: 7fr 3fr;
-  gap: 16px;
+  gap: 0.889rem;
   align-items: start;
 }
 
@@ -2209,22 +2209,22 @@ select {
 .locked-card h3 {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
+  gap: 0.444rem;
+  margin: 0 0 0.444rem;
 }
 
 .locked-row {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  padding: 6px 0;
+  gap: 0.667rem;
+  padding: 0.333rem 0;
   border-top: 1px solid var(--line);
 }
 
 .locked-line {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: 0.889rem;
 }
 
 @media (max-width: 800px) {
@@ -2251,7 +2251,7 @@ select {
 .locked-footer {
   display: flex;
   justify-content: flex-end;
-  margin-top: 12px;
+  margin-top: 0.667rem;
 }
 
 .locked-footer .continue-btn {
@@ -2263,7 +2263,7 @@ select {
 .locked-grid {
   display: grid;
   grid-template-columns: 1fr auto auto auto;
-  column-gap: 12px;
+  column-gap: 0.667rem;
 }
 
 .locked-grid .locked-line {
@@ -2271,7 +2271,7 @@ select {
 }
 
 .locked-grid .locked-line > * {
-  padding: 6px 0;
+  padding: 0.333rem 0;
   border-top: 1px solid var(--line);
   white-space: nowrap;
 }
@@ -2285,7 +2285,7 @@ select {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 0.667rem;
 }
 
 .saved-head h2 {
@@ -2295,7 +2295,7 @@ select {
 .saved-head label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.444rem;
   font-weight: 700;
 }
 
@@ -2341,12 +2341,12 @@ textarea:not(.locked-text) {
 
 /* order card: a page is 5 lines high */
 .lines-slider {
-  height: calc(56px * 5);
+  height: calc(3.111rem * 5);
 }
 
 .lines-slider .order-lines {
-  height: calc(56px * 5);
-  grid-auto-rows: 56px;
+  height: calc(3.111rem * 5);
+  grid-auto-rows: 3.111rem;
   align-content: start;
 }
 
@@ -2360,13 +2360,13 @@ textarea:not(.locked-text) {
 .set-dots {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  margin: 8px 0 0;
+  gap: 0.444rem;
+  margin: 0.444rem 0 0;
 }
 
 .set-dot {
-  width: 14px;
-  height: 14px;
+  width: 0.778rem;
+  height: 0.778rem;
   min-width: 0;
   min-height: 0;
   padding: 0;
@@ -2388,12 +2388,12 @@ textarea:not(.locked-text) {
 }
 
 .no-price h3 {
-  margin: 4px 0;
+  margin: 0.222rem 0;
   color: var(--ink);
 }
 
 .no-price p {
-  margin: 4px 0 8px;
+  margin: 0.222rem 0 0.444rem;
 }
 
 
@@ -2402,13 +2402,13 @@ textarea:not(.locked-text) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 0.667rem;
 }
 
 .title-row label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.444rem;
   font-weight: 700;
 }
 
@@ -2419,7 +2419,7 @@ textarea:not(.locked-text) {
 /* search bar takes the whole row, button on the right */
 .search-row {
   display: flex;
-  gap: 8px;
+  gap: 0.444rem;
   align-items: center;
 }
 
@@ -2452,7 +2452,7 @@ textarea:not(.locked-text) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 0.667rem;
 }
 
 .customer-head h3 {
@@ -2461,7 +2461,7 @@ textarea:not(.locked-text) {
 
 .customer-buttons {
   display: flex;
-  gap: 8px;
+  gap: 0.444rem;
 }
 
 .customer-buttons button {
@@ -2472,12 +2472,12 @@ textarea:not(.locked-text) {
 .customer-details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 12px 0;
+  margin: 0.667rem 0;
   border: 1px solid var(--line);
 }
 
 .customer-details > div {
-  padding: 8px 12px;
+  padding: 0.444rem 0.667rem;
   border: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
@@ -2491,11 +2491,11 @@ textarea:not(.locked-text) {
 
 /* smaller empty state, for inside a card */
 .empty-state.compact {
-  padding: 24px 12px;
+  padding: 1.333rem 0.667rem;
 }
 
 .empty-state.compact h2 {
-  margin-top: 8px;
+  margin-top: 0.444rem;
   font-size: 1.4rem;
 }
 
@@ -2506,7 +2506,7 @@ textarea:not(.locked-text) {
 /* ---------- harvest log: 2 sides ---------- */
 .harvest-sides {
   display: flex;
-  gap: 24px;
+  gap: 1.333rem;
   align-items: flex-start;
 }
 
@@ -2521,14 +2521,14 @@ textarea:not(.locked-text) {
 }
 
 .harvest-left > div {
-  margin-bottom: 12px;
+  margin-bottom: 0.667rem;
 }
 
 .harvest-left label,
 .harvest-right label {
   display: block;
   font-weight: 700;
-  margin-bottom: 4px;
+  margin-bottom: 0.222rem;
 }
 
 .harvest-left input:not([type='checkbox']) {
@@ -2542,7 +2542,7 @@ textarea:not(.locked-text) {
 
 .harvest-search {
   display: flex;
-  gap: 8px;
+  gap: 0.444rem;
   align-items: center;
 }
 
@@ -2562,8 +2562,8 @@ textarea:not(.locked-text) {
 .veggie-pick-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 12px;
+  gap: 0.444rem;
+  margin-top: 0.667rem;
   padding: 2px;
 }
 
@@ -2572,10 +2572,10 @@ textarea:not(.locked-text) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 92px;
+  gap: 0.222rem;
+  min-height: 5.111rem;
   margin: 0;
-  padding: 8px;
+  padding: 0.444rem;
   color: var(--ink);
   background: var(--white);
   border: 2px solid var(--line);
@@ -2594,14 +2594,14 @@ textarea:not(.locked-text) {
 }
 
 .harvest-variants {
-  margin-top: 12px;
+  margin-top: 0.667rem;
 }
 
 .harvest-variant-buttons {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 4px;
+  gap: 0.333rem;
+  margin-top: 0.222rem;
 }
 
 .harvest-variant-buttons .variant-btn {
@@ -2618,8 +2618,8 @@ textarea:not(.locked-text) {
 .harvest-left .harvest-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: 0.667rem;
+  margin-bottom: 0.667rem;
   align-items: end;
 }
 
@@ -2650,9 +2650,9 @@ textarea:not(.locked-text) {
   align-items: center;
   justify-content: center;
   align-self: center;
-  width: 24px;
-  height: 24px;
-  margin: 0 0 0 8px;
+  width: 1.333rem;
+  height: 1.333rem;
+  margin: 0 0 0 0.444rem;
   padding: 0;
   cursor: pointer;
 }
@@ -2667,7 +2667,7 @@ textarea:not(.locked-text) {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 12px;
+  left: 0.667rem;
   display: flex;
   align-items: center;
   color: var(--muted);
@@ -2676,8 +2676,8 @@ textarea:not(.locked-text) {
 }
 
 .money-box .money-input {
-  padding-left: 30px;
-  padding-right: 12px;
+  padding-left: 1.667rem;
+  padding-right: 0.667rem;
   width: 100%;
 }
 
@@ -2687,11 +2687,11 @@ textarea:not(.locked-text) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 0.444rem;
   width: 100%;
-  min-height: 52px;
+  min-height: 2.889rem;
   margin: 0;
-  padding: 0 14px;
+  padding: 0 0.778rem;
   font-size: 1.1rem;
   color: var(--ink);
   background: #fff6d6;
@@ -2710,7 +2710,7 @@ textarea:not(.locked-text) {
   position: fixed;
   z-index: 200;
   box-sizing: border-box;
-  padding: 16px;
+  padding: 0.889rem;
   color: var(--ink);
   background: #fff6d6;
   border: 3px solid var(--green-700);
@@ -2721,7 +2721,7 @@ textarea:not(.locked-text) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 0.667rem;
   font-size: 1.3rem;
 }
 
@@ -2738,7 +2738,7 @@ textarea:not(.locked-text) {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
+  width: 2.444rem;
   min-width: 0;
   padding: 0;
 }
@@ -2746,7 +2746,7 @@ textarea:not(.locked-text) {
 .date-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  gap: 0.333rem;
 }
 
 .date-weekday {
@@ -2757,7 +2757,7 @@ textarea:not(.locked-text) {
 
 .date-pop .date-day {
   min-width: 0;
-  min-height: 44px;
+  min-height: 2.444rem;
   padding: 0;
   font-size: 1.1rem;
 }
@@ -2783,11 +2783,11 @@ textarea:not(.locked-text) {
 .date-pop-foot {
   display: flex;
   justify-content: flex-end;
-  margin-top: 12px;
+  margin-top: 0.667rem;
 }
 
 .date-pop .date-today {
-  padding: 0 16px;
+  padding: 0 0.889rem;
 }
 
 /* the Unselect card: the same look as the veggie cards, always dashed;
@@ -2813,15 +2813,15 @@ textarea:not(.locked-text) {
 
 /* harvest: the 3 x 3 grid is one sliding page */
 .harvest-right .veggie-pick-grid {
-  margin-top: 12px;
+  margin-top: 0.667rem;
 }
 
 /* a veggie with several prices is chosen: prices on the left, its card on the right */
 .harvest-chosen {
   display: flex;
-  gap: 12px;
+  gap: 0.667rem;
   align-items: flex-start;
-  margin-top: 12px;
+  margin-top: 0.667rem;
 }
 
 .harvest-chosen .harvest-variants {
@@ -2832,21 +2832,21 @@ textarea:not(.locked-text) {
 
 .harvest-chosen .chosen-tile {
   flex: none;
-  width: 120px;
-  min-height: 120px;
+  width: 6.667rem;
+  min-height: 6.667rem;
   cursor: default;
 }
 
 .harvest-right .unselect-btn {
   width: 100%;
-  margin: 12px 0 0;
+  margin: 0.667rem 0 0;
 }
 
 /* supplier cost card: title and total on one row, sources in 2 columns */
 .cost-title {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 0.556rem;
   flex-wrap: wrap;
 }
 
@@ -2861,15 +2861,15 @@ textarea:not(.locked-text) {
 .cost-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px 24px;
-  margin-top: 12px;
+  gap: 0.444rem 1.333rem;
+  margin-top: 0.667rem;
 }
 
 /* supplier cost card: title on the left, total pill on the right */
 .cost-title {
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 0.667rem;
 }
 
 /* table with everything centered */
@@ -2881,15 +2881,15 @@ textarea:not(.locked-text) {
 /* harvest list: search and filters in one row */
 .log-filters {
   display: flex;
-  gap: 8px;
+  gap: 0.444rem;
   align-items: center;
   flex-wrap: wrap;
-  margin: 12px 0;
+  margin: 0.667rem 0;
 }
 
 .log-filters .log-search {
   flex: 1;
-  min-width: 200px;
+  min-width: 11.111rem;
   max-width: none;
 }
 
@@ -2929,16 +2929,16 @@ button:disabled:not(.lock-btn) {
 /* the poster picture is drawn off the screen (it has the text of the box above) */
 .poster-hidden {
   position: absolute;
-  left: -9999px;
+  left: -555.5rem;
   top: 0;
-  width: 520px;
+  width: 28.889rem;
   white-space: pre-wrap;
-  font-size: 18px;
+  font-size: 1rem;
 }
 
 /* more space under the Friday Poster title */
 .poster-sub {
-  margin: 20px 0 12px;
+  margin: 1.111rem 0 0.667rem;
 }
 
 .poster-sub p {
@@ -2949,7 +2949,7 @@ button:disabled:not(.lock-btn) {
 .label-info {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 0.333rem;
 }
 
 .label-info .tooltip-trigger {
@@ -2970,7 +2970,7 @@ button:disabled:not(.lock-btn) {
 
 .box:has(> .pagination) > .pagination {
   margin-top: auto;
-  padding-top: 28px;
+  padding-top: 1.556rem;
 }
 
 /* ---------- filters: always one straight row ---------- */
@@ -2982,8 +2982,8 @@ button:disabled:not(.lock-btn) {
 /* the search is the part that gets smaller, then the dropdowns */
 .log-filters .log-search,
 .toolbar input:not([type='checkbox']) {
-  flex: 1 1 120px;
-  min-width: 90px;
+  flex: 1 1 6.667rem;
+  min-width: 5rem;
 }
 
 .log-filters select,
@@ -3001,7 +3001,7 @@ button:disabled:not(.lock-btn) {
 .name-row {
   display: flex;
   align-items: flex-end;
-  gap: 12px;
+  gap: 0.667rem;
 }
 
 .name-row > div {
@@ -3016,7 +3016,7 @@ button:disabled:not(.lock-btn) {
 .name-row input {
   width: 100%;
   max-width: none;
-  margin: 4px 0 0;
+  margin: 0.222rem 0 0;
   box-sizing: border-box;
 }
 
@@ -3032,12 +3032,12 @@ button:disabled:not(.lock-btn) {
 
 /* automatic start card: more space under the title row, the 2 times in one row */
 .auto-intro {
-  margin-top: 24px;
+  margin-top: 1.333rem;
 }
 
 .time-row {
   display: flex;
-  gap: 32px;
+  gap: 1.778rem;
   flex-wrap: wrap;
 }
 
@@ -3051,7 +3051,7 @@ button:disabled:not(.lock-btn) {
 }
 
 .time-row .time-zone {
-  margin: 0 0 8px;
+  margin: 0 0 0.444rem;
 }
 
 .time-row button {
@@ -3060,17 +3060,17 @@ button:disabled:not(.lock-btn) {
 
 /* automatic start card: space under the intro, wider time inputs, time zone next to Save */
 .auto-intro {
-  margin-bottom: 28px;
+  margin-bottom: 1.556rem;
 }
 
 .time-row input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
-  width: 240px;
+  width: 13.333rem;
 }
 
 .time-row .time-end {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.667rem;
   margin-left: auto;
 }
 
@@ -3085,13 +3085,13 @@ button:disabled:not(.lock-btn) {
 /* vegetables settings: veggie icon cards in a grid */
 .settings-veggies {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 12px;
-  margin: 16px 0;
+  grid-template-columns: repeat(auto-fill, minmax(8.333rem, 1fr));
+  gap: 0.667rem;
+  margin: 0.889rem 0;
 }
 
 .settings-veggies .veggie-tile {
-  min-height: 110px;
+  min-height: 6.111rem;
 }
 
 .veggie-tile small {
@@ -3109,43 +3109,43 @@ button:disabled:not(.lock-btn) {
 
 .add-veggie-box {
   box-sizing: border-box;
-  min-height: 110px;
-  padding: 8px;
+  min-height: 6.111rem;
+  padding: 0.444rem;
   border: 2px dashed var(--green-700);
   background: var(--white);
 }
 
 .add-veggie-box input {
   width: 100%;
-  margin: 0 0 8px;
+  margin: 0 0 0.444rem;
 }
 
 .add-veggie-box button {
-  margin: 0 4px 0 0;
+  margin: 0 0.222rem 0 0;
 }
 
 /* veggie settings: prices on the left, expiration days and add price on the right */
 .veggie-columns {
   align-items: flex-start;
-  margin-top: 16px;
+  margin-top: 0.889rem;
 }
 
 /* days before expiration: the box, quick amounts and Save Changes in one row */
 .days-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 0.444rem;
+  margin-top: 0.444rem;
 }
 
 .days-row .number-box {
-  flex: 1 1 140px;
+  flex: 1 1 7.778rem;
 }
 
 .days-row .days-presets {
   display: flex;
   flex: 2 1 0;
-  gap: 8px;
+  gap: 0.444rem;
   margin: 0;
 }
 
@@ -3160,15 +3160,15 @@ button:disabled:not(.lock-btn) {
 }
 
 .days-title {
-  margin-bottom: 16px;
+  margin-bottom: 0.889rem;
 }
 
 /* add a price: 2 lines, the boxes share the width of the line */
 .add-price-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 0.444rem;
+  margin-top: 0.444rem;
 }
 
 .add-price-row select,
@@ -3193,7 +3193,7 @@ button:disabled:not(.lock-btn) {
 .add-price-foot {
   display: flex;
   justify-content: flex-end;
-  margin-top: 8px;
+  margin-top: 0.444rem;
 }
 
 .add-price-foot button {
@@ -3204,7 +3204,7 @@ button:disabled:not(.lock-btn) {
 .add-price-end {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.444rem;
   min-width: 0;
 }
 
@@ -3220,7 +3220,7 @@ button:disabled:not(.lock-btn) {
 
 /* prices card: more space between the title row and the table */
 .prices-head {
-  margin-bottom: 20px;
+  margin-bottom: 1.111rem;
 }
 
 /* veggie settings: both columns are as tall as the taller one */
@@ -3240,7 +3240,7 @@ button:disabled:not(.lock-btn) {
 
 /* prices card: filters closer to the title row */
 .prices-head {
-  margin-bottom: 4px;
+  margin-bottom: 0.222rem;
 }
 
 .prices-head + .log-filters {
@@ -3251,7 +3251,7 @@ button:disabled:not(.lock-btn) {
 .log-filters .removed-option {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.444rem;
   margin: 0 0 0 auto;
   font-weight: 700;
   white-space: nowrap;
@@ -3265,7 +3265,7 @@ button:disabled:not(.lock-btn) {
 .add-veggie-card {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.444rem;
 }
 
 .add-veggie-card input:not([type="checkbox"]):not([type="number"]):not([type="date"]):not(.number-input) {
@@ -3281,11 +3281,379 @@ button:disabled:not(.lock-btn) {
 
 /* hidden veggies sit under a dashed line */
 .hidden-section {
-  margin: 8px 0 16px;
-  padding-top: 16px;
+  margin: 0.444rem 0 0.889rem;
+  padding-top: 0.889rem;
   border-top: 2px dashed var(--muted);
 }
 
 .hidden-section .settings-veggies {
   margin: 0;
+}
+
+/* ---------- tracker: code box with SUKI- already in it, progress card ---------- */
+.track-row {
+  display: flex;
+  gap: 0.444rem;
+  align-items: center;
+}
+
+.track-row .track-code {
+  flex: 1;
+}
+
+.track-row .track-code .number-input {
+  padding-left: 4.222rem;
+  text-transform: uppercase;
+}
+
+.track-row button {
+  flex: none;
+  margin: 0;
+}
+
+/* the steps stack under each other, a line joins one step to the next */
+.track-progress .steps {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.889rem;
+}
+
+.track-progress .step {
+  position: relative;
+}
+
+.track-progress .step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 1.444rem;
+  width: 2px;
+  height: 0.889rem;
+  background: var(--line);
+}
+
+.track-progress .step.done:not(:last-child)::after {
+  background: var(--green-700);
+}
+
+/* tracker progress: every step fills the width of the card */
+.track-progress .steps {
+  align-items: stretch;
+}
+
+/* mobile: normal size again */
+@media (max-width: 800px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+/* =========================================================
+   Mobile (800px and narrower): the same system, made for a phone
+   (above 800px the whole page just scales down instead)
+   ========================================================= */
+@media (max-width: 800px) {
+  /* the sidebar becomes a navbar: [three lines] [title] ... [name and role] [log out]
+     the three lines open the pages, with the cycle at the bottom of the menu */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: row; /* (the wide sidebar is a column) */
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding: 0.5rem 0.667rem;
+  }
+
+  .sidebar .menu-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    margin: 0;
+    padding: 0;
+    color: var(--white);
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+
+  .sidebar .side-head {
+    display: contents;
+  }
+
+  /* the title is inside the menu (only shown when the menu is open) */
+  .sidebar h2 {
+    display: none;
+    margin: 0.222rem 0;
+    font-size: 1.1rem;
+  }
+
+  .sidebar.open h2 {
+    display: block;
+    order: 3;
+    flex: 1 1 100%;
+  }
+
+  /* the bar is one row: the three lines on the left, name and role on the right */
+  .sidebar .menu-btn {
+    order: 1;
+  }
+
+  /* it takes the rest of the row (so it can never drop under the three lines),
+     and its content is pushed to the right end */
+  .sidebar .account {
+    order: 2;
+    flex: 0 1 calc(100% - 3.5rem);
+    min-width: 0;
+    justify-content: flex-end;
+    margin: 0 0 0 auto;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+
+  .sidebar .account::before,
+  html.sketch .sidebar .account::before {
+    display: none;
+  }
+
+  .sidebar .account-info {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .sidebar .account-info strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* the menu: closed = hidden, open = the pages, then the cycle at the bottom */
+  .sidebar nav,
+  .sidebar a.new-order,
+  .sidebar .cycle-status {
+    display: none;
+  }
+
+  .sidebar.open nav,
+  .sidebar.open a.new-order,
+  .sidebar.open .cycle-status {
+    display: block;
+    order: 5;
+    flex: 1 1 100%;
+    margin: 0;
+  }
+
+  .sidebar.open a.new-order {
+    order: 4;
+  }
+
+  .sidebar.open .cycle-status {
+    order: 6;
+  }
+
+  .sidebar nav a {
+    margin-bottom: 0.222rem;
+  }
+
+  .main {
+    padding: 0.667rem 0.667rem 2rem;
+  }
+
+  /* titles, filters and rows can go to a second line */
+  .title-row,
+  .saved-head,
+  .cycle-head,
+  .log-filters,
+  .toolbar,
+  .name-row,
+  .time-row,
+  .days-row,
+  .add-price-row,
+  .track-row,
+  .add-veggie-card,
+  .pagination,
+  .harvest-search {
+    flex-wrap: wrap;
+  }
+
+  .log-filters .log-search,
+  .toolbar input:not([type='checkbox']) {
+    flex: 1 1 100%;
+  }
+
+  .log-filters select,
+  .toolbar select {
+    flex: 1 1 8rem;
+  }
+
+  .log-filters .removed-option {
+    margin-left: 0;
+  }
+
+  .time-row .time-end,
+  .name-row > div {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  .add-price-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* tables slide sideways inside their card instead of squeezing */
+  .box table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  /* two columns become one */
+  .order-grid,
+  .order-pair.editing,
+  .veggie-grid,
+  .customer-details,
+  .harvest-left .harvest-row,
+  .continue-block.bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .split.split-70-30 > div:first-child,
+  .split.split-70-30 > div:last-child {
+    flex: none;
+    width: 100%;
+  }
+
+  .harvest-sides,
+  .veggie-top,
+  .harvest-chosen,
+  .qty-foot,
+  .cost-title {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .veggie-columns {
+    flex-direction: column;
+  }
+
+  /* big buttons rows */
+  .order-actions {
+    flex-wrap: wrap;
+  }
+
+  .modal-actions {
+    flex-wrap: wrap;
+  }
+
+  /* modals and pop-ups never wider than the screen */
+  .modal,
+  .date-pop {
+    max-width: calc(100vw - 1.333rem);
+  }
+
+  .track {
+    padding: 1rem 0.667rem;
+  }
+}
+
+/* the three lines button: opens and closes the sidebar (wide screens) or the menu (phone) */
+.menu-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  width: 2.667rem;
+  margin: 0 0 0.889rem;
+  padding: 0;
+  color: var(--white);
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+/* wide screens: a closed sidebar is a thin strip with only the three lines */
+@media (min-width: 801px) {
+  .sidebar.collapsed {
+    width: 4.222rem;
+    padding-left: 0.667rem;
+    padding-right: 0.667rem;
+  }
+
+  /* only icons: the pages, then your account and the cycle at the bottom */
+  .sidebar.collapsed .side-head {
+    justify-content: center;
+  }
+
+  .sidebar.collapsed .side-head h2,
+  .sidebar.collapsed .account,
+  .sidebar.collapsed .cycle-status,
+  .sidebar.collapsed .nav-label {
+    display: none;
+  }
+
+  .sidebar.collapsed nav a,
+  .sidebar.collapsed a.new-order {
+    display: flex;
+    justify-content: center;
+    padding: 0.667rem 0;
+  }
+
+  .sidebar.collapsed .nav-icon {
+    display: inline-flex;
+  }
+
+  .sidebar.collapsed .rail-only {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.444rem;
+    margin-top: auto;
+  }
+}
+
+/* the title row (title and the arrow button) */
+.side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.111rem;
+}
+
+.side-head h2 {
+  margin: 0;
+}
+
+.side-head .menu-btn {
+  margin: 0;
+  align-self: center;
+}
+
+/* icons of the pages and the small account / cycle buttons: only when the sidebar is collapsed */
+.nav-icon,
+.rail-only {
+  display: none;
+}
+
+.rail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.667rem;
+  margin: 0;
+  padding: 0;
+  color: var(--white);
+  background: transparent;
+  border-color: transparent;
+}
+
+.rail-btn:hover {
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.12);
 }

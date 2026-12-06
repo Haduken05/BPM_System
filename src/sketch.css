@@ -109,7 +109,7 @@ html.sketch .sidebar a.new-order:hover {
 /* ---------- buttons ---------- */
 html.sketch button {
   --fill: var(--green-700);
-  margin: 4px 10px 8px 0;
+  margin: 0.222rem 0.556rem 0.444rem 0;
 }
 
 html.sketch button:hover {
@@ -160,7 +160,7 @@ html.sketch input,
 html.sketch select,
 html.sketch textarea {
   border: 2px solid var(--pencil);
-  border-radius: 3px 4px 3px 5px / 4px 3px 5px 3px;
+  border-radius: 3px 0.222rem 3px 0.278rem / 0.222rem 3px 0.278rem 3px;
 }
 
 html.sketch input:focus,

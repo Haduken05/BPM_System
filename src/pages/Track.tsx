@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { PUBLIC_STEPS } from '../lib/status'
-import { money } from '../lib/format'
+import { amountText, money } from '../lib/format'
+import Button from '../components/ui/Button'
+import Card from '../components/ui/Card'
 
 type TrackedOrder = {
   code: string
@@ -11,10 +13,18 @@ type TrackedOrder = {
   total: number
 }
 
+// every code starts with this, so the suki only types the 4 letters after it
+const PREFIX = 'SUKI-'
+
+// the 4 letters of a code (a full code like SUKI-K7M4 is also fine)
+function fourLetters(text: string) {
+  return text.toUpperCase().replace(/^SUKI-?/, '').replace(/[^A-Z0-9]/g, '').slice(0, 4)
+}
+
 // public page, no login needed
 export default function Track() {
   const [params] = useSearchParams()
-  const [input, setInput] = useState(params.get('code') ?? '')
+  const [input, setInput] = useState(fourLetters(params.get('code') ?? ''))
   const [order, setOrder] = useState<TrackedOrder | null>(null)
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
@@ -41,8 +51,8 @@ export default function Track() {
 
   // link with ?code=... looks up right away
   useEffect(() => {
-    const code = params.get('code')
-    if (code) lookup(code)
+    const code = fourLetters(params.get('code') ?? '')
+    if (code) lookup(PREFIX + code)
     // eslint-disable-next-line
   }, [])
 
@@ -59,45 +69,85 @@ export default function Track() {
   return (
     <div className="track">
       <h1>Suki Order Tracker</h1>
-      <p>Enter your order code (example: SUKI-K7M4)</p>
+      <p>Type the 4 letters of your order code (example: SUKI-K7M4, type K7M4)</p>
 
-      <div className="box">
-        <input
-          placeholder="SUKI-XXXX"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && lookup(input)}
-        />
-        <button onClick={() => lookup(input)} disabled={loading}>
-          {loading ? 'Looking...' : 'Track Order'}
-        </button>
+      <Card>
+        <div className="track-row">
+          {/* SUKI- is already in the box, only the 4 letters are typed */}
+          <span className="number-box track-code">
+            <span className="number-prefix">SUKI -</span>
+            <input
+              className="number-input"
+              placeholder="YOUR ORDER CODE"
+              autoCapitalize="characters"
+              value={input}
+              onChange={(e) => setInput(fourLetters(e.target.value))}
+              onKeyDown={(e) => e.key === 'Enter' && input.length === 4 && lookup(PREFIX + input)}
+            />
+          </span>
+          <Button onClick={() => lookup(PREFIX + input)} disabled={loading || input.length !== 4}>
+            {loading ? 'Looking...' : 'Track Order'}
+          </Button>
+        </div>
         {message && <p>{message}</p>}
-      </div>
+      </Card>
 
       {order && (
         <div>
-          <div className="box">
-            <h2>{order.code}</h2>
+          {/* progress: same look as the This Cycle card in Orders */}
+          <Card className="track-progress">
+            <div className="cycle-head">
+              <h2>{order.code}</h2>
+              <span className="cycle-dates">{PUBLIC_STEPS[step]?.label}</span>
+            </div>
+            <div className="steps">
+              {PUBLIC_STEPS.map((s, n) => (
+                <div key={s.value} className={'step' + (n <= step ? ' done' : '')}>
+                  <span className="step-no">{n <= step ? '✔' : n + 1}</span>
+                  <span>{s.label}</span>
+                </div>
+              ))}
+            </div>
+            <div className="cycle-foot">
+              <strong>
+                {step + 1} of {PUBLIC_STEPS.length} steps done
+              </strong>
+            </div>
+          </Card>
 
-            {/* progress steps */}
-            {PUBLIC_STEPS.map((s, i) => (
-              <div key={s.value}>
-                {i < step ? '✔ ' : i === step ? '● ' : '○ '}
-                {i === step ? <strong>{s.label} (now)</strong> : s.label}
-              </div>
-            ))}
-          </div>
-
-          <div className="box">
+          <Card>
             <h2>Your Order</h2>
-            {order.items.map((item, i) => (
-              <div key={i}>
-                {item.name}: {item.qty} x {item.unit} = {money(item.qty * item.price)}
-              </div>
-            ))}
-            <h3>Total to pay: {money(order.total)}</h3>
-            <p>The final amount can change a little after we weigh your order.</p>
-          </div>
+            <table className="center-table">
+              <thead>
+                <tr>
+                  <th>Veggie</th>
+                  <th>Amount</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {order.items.map((item, i) => (
+                  <tr key={i}>
+                    <td>{item.name}</td>
+                    <td>{amountText(item.qty, item.unit)}</td>
+                    <td>{money(item.qty * item.price)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>
+                    <strong>Total to pay</strong>
+                  </td>
+                  <td></td>
+                  <td>
+                    <strong>{money(order.total)}</strong>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+            <p className="hint">The final amount can change a little after we weigh your order.</p>
+          </Card>
         </div>
       )}
     </div>
