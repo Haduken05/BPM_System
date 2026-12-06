@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import Button from './ui/Button'
+import Card from './ui/Card'
 import { toPng } from 'html-to-image'
 import { money } from '../lib/format'
 
@@ -14,6 +16,8 @@ export default function PosterBox({ weekStart, items }: Props) {
   const posterRef = useRef<HTMLDivElement>(null)
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState('')
+  const [editing, setEditing] = useState(false) // the Edit checkbox
+  const [edited, setEdited] = useState<string | null>(null) // the text after the user changed it
 
   // group lines by veggie
   const groups: Record<string, PosterItem[]> = {}
@@ -24,21 +28,20 @@ export default function PosterBox({ weekStart, items }: Props) {
 
   const title = 'Fresh This Week - Week of ' + weekStart
 
-  // text for Messenger
-  function getText() {
-    const lines = Object.entries(groups).map(([name, list]) => {
-      const prices = list.map((i) => `${i.label}: ${money(i.price)} per ${i.unit}`).join(', ')
-      return `${name} - ${prices}`
-    })
-    return `${title}\n\n${lines.join('\n')}\n\nOrder until Saturday 4:00 PM. Message us to order!`
-  }
+  // the poster text for Messenger (made from the prices, until the user changes it)
+  const lines = Object.entries(groups).map(([name, list]) => {
+    const prices = list.map((i) => `${i.label}: ${money(i.price)} per ${i.unit}`).join(', ')
+    return `${name} - ${prices}`
+  })
+  const made = `${title}\n\n${lines.join('\n')}\n\nOrder until Saturday 4:00 PM. Message us to order!`
+  const text = edited ?? made
 
   async function copyText() {
-    await navigator.clipboard.writeText(getText())
+    await navigator.clipboard.writeText(text)
     setCopied(true)
   }
 
-  // download the poster as a picture
+  // download the poster as a picture (made from the text above)
   async function downloadImage() {
     if (!posterRef.current) return
     setError('')
@@ -54,33 +57,43 @@ export default function PosterBox({ weekStart, items }: Props) {
   }
 
   return (
-    <div className="box">
+    <Card>
       <h2>Friday Poster</h2>
-      <p>Veggies with harvest logged this week.</p>
 
-      <div ref={posterRef} className="poster">
-        <h2>{title}</h2>
-        {Object.entries(groups).map(([name, list]) => (
-          <div key={name}>
-            <strong>{name}</strong>
-            {list.map((i, n) => (
-              <div key={n}>
-                {i.label}: {money(i.price)} per {i.unit}
-              </div>
-            ))}
-          </div>
-        ))}
-        {items.length === 0 && <p>No harvest logged yet.</p>}
-        <p>Order until Saturday 4:00 PM. Message us to order!</p>
+      {/* the line on the left, Edit checkbox on the right */}
+      <div className="saved-head poster-sub">
+        <p>Veggies with harvest logged this week.</p>
+        <label>
+          <input type="checkbox" checked={editing} onChange={(e) => setEditing(e.target.checked)} />
+          Edit
+        </label>
       </div>
 
-      <button onClick={copyText} disabled={items.length === 0}>
-        {copied ? 'Copied!' : 'Copy Poster Text'}
-      </button>
-      <button onClick={downloadImage} disabled={items.length === 0}>
-        Download Poster Image
-      </button>
+      <textarea
+        rows={12}
+        readOnly={!editing}
+        className={editing ? '' : 'locked-text'}
+        value={text}
+        onChange={(e) => {
+          setEdited(e.target.value)
+          setCopied(false)
+        }}
+      />
+
+      {/* the picture is drawn from the text, off the screen */}
+      <div ref={posterRef} className="poster poster-hidden">
+        {text}
+      </div>
+
+      <div className="modal-actions">
+        <Button onClick={copyText} disabled={items.length === 0 && edited === null}>
+          {copied ? 'Copied!' : 'Copy Poster Text'}
+        </Button>
+        <Button variant="outline" onClick={downloadImage} disabled={items.length === 0 && edited === null}>
+          Download Poster Image
+        </Button>
+      </div>
       {error && <p>{error}</p>}
-    </div>
+    </Card>
   )
 }

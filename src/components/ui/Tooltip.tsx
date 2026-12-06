@@ -8,11 +8,13 @@ type Props = {
 }
 
 // a tip that shows when you hover (or tab to) the thing inside.
+// A click keeps it open until you click somewhere else (or click it again).
 // It is drawn on the page itself, so no card can cover it.
 export default function Tooltip({ content, children }: Props) {
   const id = useId()
   // where the tip is (null = hidden)
   const [pos, setPos] = useState<{ x: number; y: number; above: boolean } | null>(null)
+  const [pinned, setPinned] = useState(false) // opened by a click
 
   function show(target: HTMLElement) {
     const r = target.getBoundingClientRect()
@@ -27,9 +29,16 @@ export default function Tooltip({ content, children }: Props) {
       tabIndex={0}
       aria-describedby={pos ? id : undefined}
       onMouseEnter={(e) => show(e.currentTarget)}
-      onMouseLeave={() => setPos(null)}
+      onMouseLeave={() => !pinned && setPos(null)}
+      onClick={() => {
+        setPinned(!pinned)
+        if (pinned) setPos(null)
+      }}
       onFocus={(e) => show(e.currentTarget)}
-      onBlur={() => setPos(null)}
+      onBlur={() => {
+        setPinned(false)
+        setPos(null)
+      }}
     >
       {children}
       {pos &&

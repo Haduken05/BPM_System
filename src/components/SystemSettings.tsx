@@ -3,7 +3,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/AuthContext'
 import { DEFAULT_SETTINGS, useSettings } from '../lib/queries'
-import { formatTime } from '../lib/format'
 import type { SystemSettings as Settings } from '../types'
 
 // system settings: the automatic start of a cycle
@@ -53,9 +52,20 @@ export default function SystemSettings() {
 
   return (
     <div className="box">
-      <h2>System Settings</h2>
-      <h3>Automatic start of the weekly cycle</h3>
-      <p>
+      {/* title on the left, the on/off checkbox on the right */}
+      <div className="saved-head">
+        <h2>Automatic Start of the Weekly Cycle</h2>
+        <label>
+          <input
+            type="checkbox"
+            checked={values.auto_start_enabled}
+            disabled={!isAdmin}
+            onChange={(e) => change('auto_start_enabled', e.target.checked)}
+          />
+          Start the cycle automatically on Thursday if none is open
+        </label>
+      </div>
+      <p className="auto-intro">
         If nobody starts the cycle on Thursday, the system can start it for you. The app warns
         people before it happens.
       </p>
@@ -68,49 +78,40 @@ export default function SystemSettings() {
       )}
       {!isAdmin && <p>Only an admin can change these settings.</p>}
 
-      <div>
-        <label>
+      {/* the 2 times, the time zone and Save in one row */}
+      <div className="time-row">
+        <div>
+          <label>Automatic Start Time</label>
+          <br />
           <input
-            type="checkbox"
-            checked={values.auto_start_enabled}
-            disabled={!isAdmin}
-            onChange={(e) => change('auto_start_enabled', e.target.checked)}
+            type="time"
+            value={values.auto_start_time}
+            disabled={!isAdmin || !values.auto_start_enabled}
+            onChange={(e) => change('auto_start_time', e.target.value)}
           />
-          Start the cycle automatically on Thursday if none is open
-        </label>
+        </div>
+
+        <div>
+          <label>Show the Final Warning at</label>
+          <br />
+          <input
+            type="time"
+            value={values.warning_time}
+            disabled={!isAdmin || !values.auto_start_enabled}
+            onChange={(e) => change('warning_time', e.target.value)}
+          />
+        </div>
+
+        {/* time zone and Save together, at the right end */}
+        <div className="time-end">
+          <p className="time-zone">Time zone used by the automatic start: {values.timezone}</p>
+          {isAdmin && (
+            <button onClick={save} disabled={!draft || saving}>
+              {saving ? 'Saving...' : 'Save Settings'}
+            </button>
+          )}
+        </div>
       </div>
-
-      <div>
-        <label>Automatic start time</label>
-        <br />
-        <input
-          type="time"
-          value={values.auto_start_time}
-          disabled={!isAdmin || !values.auto_start_enabled}
-          onChange={(e) => change('auto_start_time', e.target.value)}
-        />
-        <div>Now: {formatTime(values.auto_start_time)}</div>
-      </div>
-
-      <div>
-        <label>Show the final warning from</label>
-        <br />
-        <input
-          type="time"
-          value={values.warning_time}
-          disabled={!isAdmin || !values.auto_start_enabled}
-          onChange={(e) => change('warning_time', e.target.value)}
-        />
-        <div>Now: {formatTime(values.warning_time)}</div>
-      </div>
-
-      <p>Time zone used by the automatic start: {values.timezone}</p>
-
-      {isAdmin && (
-        <button onClick={save} disabled={!draft || saving}>
-          {saving ? 'Saving...' : 'Save Settings'}
-        </button>
-      )}
       {message && <p>{message}</p>}
     </div>
   )

@@ -5,6 +5,9 @@ import { useCustomers } from '../lib/queries'
 import CustomerForm from '../components/CustomerForm'
 import type { CustomerValues } from '../components/CustomerForm'
 import CustomerOrders from '../components/CustomerOrders'
+import Button from '../components/ui/Button'
+import Card from '../components/ui/Card'
+import EmptyState from '../components/ui/EmptyState'
 
 export default function Customers() {
   const queryClient = useQueryClient()
@@ -100,26 +103,30 @@ export default function Customers() {
 
   return (
     <div>
-      <h1>Customer Profiles</h1>
-      {message && <p>{message}</p>}
-      {customersQuery.isLoading && <p>Loading...</p>}
-
-      <div className="box">
-        <input
-          placeholder="Search name, messenger name or address"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+      {/* title on the left, Show Hidden Customers on the right */}
+      <div className="title-row">
+        <h1>Customer Profiles</h1>
         <label>
           <input
             type="checkbox"
             checked={showHidden}
             onChange={(e) => setShowHidden(e.target.checked)}
           />
-          Show hidden customers
+          Show Hidden Customers
         </label>
-        <button onClick={() => setAdding(true)}>+ Add Customer</button>
       </div>
+      {message && <p>{message}</p>}
+      {customersQuery.isLoading && <p>Loading...</p>}
+
+      {/* search takes the whole row, Add Customer on its right */}
+      <Card className="search-row">
+        <input
+          placeholder="Search name, messenger name or address"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <Button onClick={() => setAdding(true)}>+ Add Customer</Button>
+      </Card>
 
       {adding && <CustomerForm onSave={addCustomer} onCancel={() => setAdding(false)} />}
 
@@ -133,30 +140,60 @@ export default function Customers() {
             onCancel={() => setEditingId(null)}
           />
         ) : (
-          <div key={c.id} className={'box' + (c.active ? '' : ' hidden-item')}>
-            <h3>
-              {c.full_name} {!c.active && '(hidden)'}
-            </h3>
-            <div>Messenger: {c.messenger_name ?? '-'}</div>
-            <div>Address: {c.address ?? '-'}</div>
-            <div>Contact: {c.contact ?? '-'}</div>
-            <div>Delivery notes: {c.delivery_notes ?? '-'}</div>
+          <Card key={c.id} className={c.active ? '' : 'hidden-item'}>
+            {/* name on the left, buttons on the right: Hide, Edit, Show Orders */}
+            <div className="customer-head">
+              <h3>
+                {c.full_name} {!c.active && '(hidden)'}
+              </h3>
+              <div className="customer-buttons">
+                {c.active ? (
+                  <Button variant="danger" onClick={() => setActive(c.id, false)}>
+                    Hide
+                  </Button>
+                ) : (
+                  <Button onClick={() => setActive(c.id, true)}>Restore</Button>
+                )}
+                <Button variant="info" onClick={() => setEditingId(c.id)}>
+                  Edit
+                </Button>
+                <Button onClick={() => setOpenOrdersId(openOrdersId === c.id ? null : c.id)}>
+                  {openOrdersId === c.id ? 'Hide Orders ▲' : 'Show Orders ▼'}
+                </Button>
+              </div>
+            </div>
 
-            <button onClick={() => setEditingId(c.id)}>Edit</button>
-            {c.active ? (
-              <button onClick={() => setActive(c.id, false)}>Hide</button>
-            ) : (
-              <button onClick={() => setActive(c.id, true)}>Restore</button>
-            )}
-            <button onClick={() => setOpenOrdersId(openOrdersId === c.id ? null : c.id)}>
-              {openOrdersId === c.id ? 'Hide Orders ▲' : 'Show Orders ▼'}
-            </button>
+            {/* details: box table, 2 x 2 */}
+            <div className="customer-details">
+              <div>
+                <span className="label">Messenger</span>
+                {c.messenger_name ?? '-'}
+              </div>
+              <div>
+                <span className="label">Contact</span>
+                {c.contact ?? '-'}
+              </div>
+              <div>
+                <span className="label">Address</span>
+                {c.address ?? '-'}
+              </div>
+              <div>
+                <span className="label">Delivery notes</span>
+                {c.delivery_notes ?? '-'}
+              </div>
+            </div>
 
             {openOrdersId === c.id && <CustomerOrders sukiId={c.id} />}
-          </div>
+          </Card>
         )
       )}
-      {!customersQuery.isLoading && shown.length === 0 && <p>No customers found.</p>}
+      {!customersQuery.isLoading && shown.length === 0 && (
+        <EmptyState icon="search-x" title="No Customers Found">
+          {customers.length === 0
+            ? 'There are no customers yet. Press + Add Customer.'
+            : 'Try a different search, or tick Show Hidden Customers.'}
+        </EmptyState>
+      )}
     </div>
   )
 }

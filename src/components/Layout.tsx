@@ -6,6 +6,8 @@ import Badge from './ui/Badge'
 import Card from './ui/Card'
 import IconButton from './ui/IconButton'
 
+const ADMIN_PILL_LINK = 'https://q.me-qr.com/4sfiez0u'
+
 // sidebar links
 const NAV = [
   { to: '/orders', label: 'Orders' },
@@ -23,7 +25,7 @@ export default function Layout() {
   return (
     <div className="layout">
       <aside className="sidebar">
-        <h2>Suki System</h2>
+        <h2>Suki Prototype</h2>
         <NavLink to="/orders/new" className="new-order">
           + New Order
         </NavLink>
@@ -41,7 +43,15 @@ export default function Layout() {
         <Card className="account" title={session?.user.email}>
           <div className="account-info">
             <strong>{displayName}</strong>
-            {role && <Badge kind={'role-' + role}>{role === 'admin' ? 'Admin' : 'Staff'}</Badge>}
+            {role && (
+              <span
+                onClick={() => {
+                  if (role === 'admin' && ADMIN_PILL_LINK) window.open(ADMIN_PILL_LINK, '_blank', 'noopener,noreferrer')
+                }}
+              >
+                <Badge kind={'role-' + role}>{role === 'admin' ? 'Admin' : 'Staff'}</Badge>
+              </span>
+            )}
           </div>
           <IconButton icon="logout" label="Log out" onClick={signOut} />
         </Card>

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getDb, useCycle } from '../lib/queries'
 import { STATUS_LABELS } from '../lib/status'
+import { money } from '../lib/format'
 
 type OrderRow = {
   id: string
@@ -63,12 +64,12 @@ export default function CustomerOrders({ sukiId }: { sukiId: string }) {
                 {o.code} {o.is_pahabol && '(Pahabol)'}
               </td>
               <td>{STATUS_LABELS[o.status]}</td>
-              <td>₱{getBill(o).toFixed(2)}</td>
+              <td>{money(getBill(o))}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <strong>Running bill: ₱{total.toFixed(2)}</strong>
+      <strong>Running bill: {money(total)}</strong>
     </div>
   )
 }

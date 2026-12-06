@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { STATUS_LABELS } from '../lib/status'
 import { money, titleCase } from '../lib/format'
@@ -9,6 +9,7 @@ import Badge from './ui/Badge'
 import Button from './ui/Button'
 import Card from './ui/Card'
 import Icon from './ui/Icon'
+import SlidePages from './ui/SlidePages'
 import Tooltip from './ui/Tooltip'
 import type { IconName } from './ui/Icon'
 import ProgressStepper from './ProgressStepper'
@@ -41,8 +42,6 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [showCustomer, setShowCustomer] = useState(false)
-  const linesRef = useRef<HTMLDivElement>(null)
-  const [set, setSet] = useState(0) // which set of 5 lines is showing
 
   // open the weight form, start with the saved weights
   function startEditing() {
@@ -163,29 +162,11 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
           <span className="col-variant">{titleCase(i.variants.quality)}</span>
           <span className="col-sep">|</span>
           <span className="col-size">{titleCase(i.variants.size)}</span>
+          <span className="col-sep">-</span>
+          <span className="col-price">{money((i.packed_qty ?? i.ordered_qty) * i.unit_price)}</span>
         </div>
     )
   }
-
-  // the mouse wheel moves one set (only while there is a next or a previous set)
-  useEffect(() => {
-    const box = linesRef.current
-    if (!box || !paged) return
-    let waiting = false
-    const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return // a sideways swipe works by itself
-      const at = Math.round(box.scrollLeft / box.clientWidth)
-      const to = at + (e.deltaY > 0 ? 1 : -1)
-      if (to < 0 || to >= setCount) return // no more sets: the page scrolls
-      e.preventDefault()
-      if (waiting) return
-      waiting = true
-      box.scrollTo({ left: to * box.clientWidth, behavior: 'smooth' })
-      setTimeout(() => (waiting = false), 450)
-    }
-    box.addEventListener('wheel', onWheel, { passive: false })
-    return () => box.removeEventListener('wheel', onWheel)
-  }, [paged, setCount])
 
   return (
     <div className={'order-pair' + (editing ? ' editing' : '')}>
@@ -203,33 +184,18 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
 
       {/* one row per veggie, in columns: qty - unit veggie variant | size */}
       {paged ? (
-        // more than 5 lines: sets of 5 side by side, they slide left and right
-        <div className="lines-slider" ref={linesRef} onScroll={(e) => setSet(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
-          {sets.map((group, n) => (
-            <div className="order-lines" key={n}>
-              {group.map((i) => renderLine(i))}
-            </div>
+        // more than 5 lines: sets of 5 side by side, they slide left and right (circles under them)
+        <SlidePages
+          className="lines-slider"
+          dotLabel={(n) =>
+            'Show orders ' + (n * LINES_PER_SET + 1) + ' to ' + Math.min((n + 1) * LINES_PER_SET, items.length)
+          }
+          pages={sets.map((group) => (
+            <div className="order-lines">{group.map((i) => renderLine(i))}</div>
           ))}
-        </div>
+        />
       ) : (
         <div className="order-lines">{items.map((i) => renderLine(i))}</div>
-      )}
-
-      {/* circles: which set is showing (click one to go there) */}
-      {paged && (
-        <div className="set-dots">
-          {Array.from({ length: setCount }, (_, n) => (
-            <button
-              key={n}
-              type="button"
-              className={'set-dot' + (n === set ? ' on' : '')}
-              aria-label={'Show orders ' + (n * LINES_PER_SET + 1) + ' to ' + Math.min((n + 1) * LINES_PER_SET, items.length)}
-              onClick={() =>
-                linesRef.current?.scrollTo({ left: n * linesRef.current.clientWidth, behavior: 'smooth' })
-              }
-            />
-          ))}
-        </div>
       )}
 
       <div className="order-total">

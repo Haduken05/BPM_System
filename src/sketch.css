@@ -476,3 +476,83 @@ html.sketch .set-dot:hover,
 html.sketch .set-dot.on {
   --fill: var(--green-700);
 }
+
+/* blue edit button in the drawing look */
+html.sketch .btn-info {
+  --fill: #2563a8;
+  --pencil: #1b4a80;
+  color: var(--white);
+}
+
+html.sketch .btn-info:hover {
+  --fill: #1b4a80;
+  color: var(--white);
+}
+
+/* veggie tiles in the drawing look */
+html.sketch .veggie-tile {
+  --fill: var(--white);
+  color: var(--ink);
+}
+
+html.sketch .veggie-tile:hover,
+html.sketch .veggie-tile.selected {
+  --fill: var(--green-100);
+  color: var(--green-900);
+}
+
+/* date picker in the drawing look */
+html.sketch .date-trigger {
+  --fill: #fff6d6;
+  color: var(--ink);
+}
+
+html.sketch .date-trigger:hover {
+  --fill: #ffefb8;
+}
+
+html.sketch .date-pop {
+  --fill: #fff6d6;
+  isolation: isolate;
+  background: transparent;
+  border-color: transparent;
+}
+
+html.sketch .date-pop::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  background: var(--fill);
+  border: 3px solid var(--pencil);
+  border-radius: 3px;
+  filter: url(#wobble);
+  pointer-events: none;
+}
+
+html.sketch .date-pop .date-nav,
+html.sketch .date-pop .date-day,
+html.sketch .date-pop .date-today {
+  --fill: var(--white);
+  color: var(--ink);
+}
+
+html.sketch .date-pop .date-day:hover,
+html.sketch .date-pop .date-nav:hover,
+html.sketch .date-pop .date-today:hover {
+  --fill: var(--green-100);
+}
+
+html.sketch .date-pop .date-day.selected {
+  --fill: var(--green-700);
+  color: var(--white);
+}
+
+/* unselect card in the drawing look: grey when a veggie is chosen */
+html.sketch .veggie-tile.unselect.active,
+html.sketch .veggie-tile.unselect:hover {
+  --fill: #dfe3dc;
+}

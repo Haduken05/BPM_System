@@ -41,20 +41,20 @@ export default function NameForm() {
   return (
     <div className="box">
       <h2>My Name</h2>
-      <p className="hint">This name is shown in the sidebar instead of your email.</p>
-      <div>
-        <label>First name</label>
-        <br />
-        <input value={firstValue} onChange={(e) => { setFirst(e.target.value); setMessage('') }} />
+      {/* first name, last name and the save button in one row */}
+      <div className="name-row">
+        <div>
+          <label>First name</label>
+          <input value={firstValue} onChange={(e) => { setFirst(e.target.value); setMessage('') }} />
+        </div>
+        <div>
+          <label>Last name</label>
+          <input value={lastValue} onChange={(e) => { setLast(e.target.value); setMessage('') }} />
+        </div>
+        <button onClick={save} disabled={!changed || saving}>
+          {saving ? 'Saving...' : 'Save Changes'}
+        </button>
       </div>
-      <div>
-        <label>Last name</label>
-        <br />
-        <input value={lastValue} onChange={(e) => { setLast(e.target.value); setMessage('') }} />
-      </div>
-      <button onClick={save} disabled={!changed || saving}>
-        {saving ? 'Saving...' : 'Save Name'}
-      </button>
       {message && <p>{message}</p>}
     </div>
   )

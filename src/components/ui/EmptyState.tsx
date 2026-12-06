@@ -6,13 +6,14 @@ type Props = {
   icon: IconName
   title: string
   children?: ReactNode // a small line under the title
+  compact?: boolean // smaller, for inside a card
 }
 
 // "nothing here" message: a big icon, a big title and a small line, all centered
-export default function EmptyState({ icon, title, children }: Props) {
+export default function EmptyState({ icon, title, children, compact }: Props) {
   return (
-    <div className="empty-state">
-      <Icon name={icon} size={80} />
+    <div className={'empty-state' + (compact ? ' compact' : '')}>
+      <Icon name={icon} size={compact ? 52 : 80} />
       <h2>{title}</h2>
       {children && <p className="hint">{children}</p>}
     </div>

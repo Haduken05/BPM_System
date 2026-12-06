@@ -27,3 +27,21 @@ export function formatTime(time: string) {
 export function unitName(unit: string) {
   return unit.replace(/^[\d.\s]+/, '').trim() || unit
 }
+
+// "2026-12-06" becomes "Sun, Dec 6, 2026"
+export function readableDate(date: string) {
+  return new Date(date + 'T00:00:00').toLocaleDateString('en-PH', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
+
+// 40 of "1kg" becomes "40kg", 3 of "0.5kg" becomes "1.5kg", 4 of "bundle" becomes "4 bundle"
+export function amountText(qty: number, unit: string) {
+  const size = parseFloat(unit)
+  const name = unitName(unit)
+  if (Number.isNaN(size)) return qty + ' ' + name
+  return Math.round(qty * size * 100) / 100 + name
+}

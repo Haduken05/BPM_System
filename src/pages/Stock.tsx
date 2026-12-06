@@ -1,10 +1,19 @@
+import { useState } from 'react'
 import { useCycle, useOrderedLines, useSupply, useVeggiesWithPrices } from '../lib/queries'
 import { badgeClass, getFreshness } from '../lib/freshness'
-import { variantLabel } from '../lib/format'
+import { readableDate, variantLabel } from '../lib/format'
 import { formatCycle } from '../lib/cycleDates'
+import Badge from '../components/ui/Badge'
+import Button from '../components/ui/Button'
+import EmptyState from '../components/ui/EmptyState'
+import Pagination from '../components/ui/Pagination'
+import Amount from '../components/Amount'
 import PosterBox from '../components/PosterBox'
 import NoCycle from '../components/NoCycle'
 import type { PosterItem } from '../components/PosterBox'
+
+// records on one page of a table
+const PER_PAGE = 10
 
 // one line of the pool: one veggie in one unit
 type PoolRow = {
@@ -28,6 +37,17 @@ export default function Stock() {
   const supply = supplyQuery.data ?? []
   const ordered = orderedQuery.data ?? []
   const veggies = veggiesQuery.data ?? []
+
+  // search, filters and page of the two tables
+  const [rSearch, setRSearch] = useState('')
+  const [rStock, setRStock] = useState('')
+  const [rFresh, setRFresh] = useState('')
+  const [rPage, setRPage] = useState(0)
+  const [dSearch, setDSearch] = useState('')
+  const [dSource, setDSource] = useState('')
+  const [dStatus, setDStatus] = useState('')
+  const [dDays, setDDays] = useState('')
+  const [dPage, setDPage] = useState(0)
 
   // build the pool: supply minus orders, per veggie and unit
   const pool: Record<string, PoolRow> = {}
@@ -85,6 +105,38 @@ export default function Stock() {
     }))
     .sort((a, b) => a.fresh.deadline.localeCompare(b.fresh.deadline))
 
+  // remaining stock table: search, filters, 10 per page
+  const rText = rSearch.trim().toLowerCase()
+  const rShown = poolList.filter((r) => {
+    if (rText && !r.name.toLowerCase().includes(rText)) return false
+    if (rStock === 'short' && r.short <= 0) return false
+    if (rStock === 'left' && (r.short > 0 || r.freshLeft === 0)) return false
+    if (rStock === 'none' && (r.short > 0 || r.freshLeft > 0)) return false
+    if (rStock === 'expired' && r.expiredLeft <= 0) return false
+    if (rFresh && r.label !== rFresh) return false
+    return true
+  })
+  const rCount = Math.ceil(rShown.length / PER_PAGE)
+  const rCurrent = Math.min(rPage, Math.max(rCount - 1, 0))
+  const rOnPage = rShown.slice(rCurrent * PER_PAGE, rCurrent * PER_PAGE + PER_PAGE)
+
+  // freshness table: search, filters, 10 per page
+  const dText = dSearch.trim().toLowerCase()
+  const dShown = batches.filter((b) => {
+    if (dSource && b.source !== dSource) return false
+    if (dStatus && b.fresh.label !== dStatus) return false
+    const days = b.fresh.daysLeft
+    if (dDays === 'past' && days >= 0) return false
+    if (dDays === 'today' && days !== 0) return false
+    if (dDays === 'soon' && (days < 1 || days > 2)) return false
+    if (dDays === 'later' && days < 3) return false
+    if (!dText) return true
+    return [b.variants.vegetables.name, b.source].some((t) => t.toLowerCase().includes(dText))
+  })
+  const dCount = Math.ceil(dShown.length / PER_PAGE)
+  const dCurrent = Math.min(dPage, Math.max(dCount - 1, 0))
+  const dOnPage = dShown.slice(dCurrent * PER_PAGE, dCurrent * PER_PAGE + PER_PAGE)
+
   // poster: veggies that have harvest this week
   const veggieIdsWithSupply = new Set(supply.map((r) => r.variants.vegetables.id))
   const posterItems: PosterItem[] = veggies
@@ -114,13 +166,65 @@ export default function Stock() {
 
   return (
     <div>
-      <h1>Stock</h1>
-      <p>Cycle: {formatCycle(cycle.week_start)}</p>
+      <div className="title-row">
+        <h1>Stock</h1>
+        <Badge kind="customer">Cycle: {formatCycle(cycle.week_start)}</Badge>
+      </div>
 
       {/* supply minus orders */}
       <div className="box">
         <h2>Remaining Stock</h2>
-        <table>
+        <div className="log-filters">
+          <input
+            className="log-search"
+            placeholder="Search veggie"
+            value={rSearch}
+            onChange={(e) => {
+              setRSearch(e.target.value)
+              setRPage(0)
+            }}
+          />
+          <select
+            value={rStock}
+            onChange={(e) => {
+              setRStock(e.target.value)
+              setRPage(0)
+            }}
+          >
+            <option value="">All Stock</option>
+            <option value="left">Has Stock Left</option>
+            <option value="none">None Left</option>
+            <option value="short">Short</option>
+            <option value="expired">Has Expired</option>
+          </select>
+          <select
+            value={rFresh}
+            onChange={(e) => {
+              setRFresh(e.target.value)
+              setRPage(0)
+            }}
+          >
+            <option value="">All Freshness</option>
+            {[...new Set(poolList.map((r) => r.label).filter(Boolean))].map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+          <Button
+            variant="danger"
+            disabled={!rSearch && !rStock && !rFresh}
+            onClick={() => {
+              setRSearch('')
+              setRStock('')
+              setRFresh('')
+              setRPage(0)
+            }}
+          >
+            Clear
+          </Button>
+        </div>
+        <table className="center-table">
           <thead>
             <tr>
               <th>Veggie</th>
@@ -132,26 +236,28 @@ export default function Stock() {
             </tr>
           </thead>
           <tbody>
-            {poolList.map((r) => {
+            {rOnPage.map((r) => {
               return (
                 <tr key={r.key}>
                   <td>{r.name}</td>
                   <td>
-                    {r.supply} x {r.unit}
+                    <Amount qty={r.supply} unit={r.unit} />
                   </td>
                   <td>
-                    {r.ordered} x {r.unit}
+                    <Amount qty={r.ordered} unit={r.unit} />
                   </td>
                   <td>
                     {r.short > 0 ? (
-                      <strong>SHORT by {r.short}</strong>
+                      <strong className="short-text">
+                        SHORT by <Amount qty={r.short} unit={r.unit} />
+                      </strong>
                     ) : r.freshLeft === 0 ? (
                       'None left'
                     ) : (
-                      r.freshLeft
+                      <Amount qty={r.freshLeft} unit={r.unit} />
                     )}
                   </td>
-                  <td>{r.expiredLeft > 0 ? r.expiredLeft + ' x ' + r.unit : '-'}</td>
+                  <td>{r.expiredLeft > 0 ? <Amount qty={r.expiredLeft} unit={r.unit} /> : '-'}</td>
                   <td>{r.label === '' ? '-' : <span className={'badge ' + badgeClass(r.label)}>{r.label}</span>}</td>
                 </tr>
               )
@@ -163,11 +269,87 @@ export default function Stock() {
             )}
           </tbody>
         </table>
+        {poolList.length > 0 && rShown.length === 0 && (
+          <EmptyState compact icon="search-x" title="No Stock Found">
+            Try a different search or filter.
+          </EmptyState>
+        )}
+        <Pagination
+          page={rCurrent}
+          pageCount={rCount}
+          onPage={setRPage}
+          summary={rShown.length + ' Veggies'}
+        />
       </div>
 
       {/* freshness of each harvest */}
       <div className="box">
         <h2>Freshness Deadlines</h2>
+        <div className="log-filters">
+          <input
+            className="log-search"
+            placeholder="Search veggie or source"
+            value={dSearch}
+            onChange={(e) => {
+              setDSearch(e.target.value)
+              setDPage(0)
+            }}
+          />
+          <select
+            value={dSource}
+            onChange={(e) => {
+              setDSource(e.target.value)
+              setDPage(0)
+            }}
+          >
+            <option value="">All Sources</option>
+            {[...new Set(batches.map((b) => b.source))].map((x) => (
+              <option key={x} value={x}>
+                {x}
+              </option>
+            ))}
+          </select>
+          <select
+            value={dStatus}
+            onChange={(e) => {
+              setDStatus(e.target.value)
+              setDPage(0)
+            }}
+          >
+            <option value="">All Status</option>
+            {[...new Set(batches.map((b) => b.fresh.label))].map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+          <select
+            value={dDays}
+            onChange={(e) => {
+              setDDays(e.target.value)
+              setDPage(0)
+            }}
+          >
+            <option value="">Any Days Left</option>
+            <option value="past">Past Deadline</option>
+            <option value="today">Last Day (0)</option>
+            <option value="soon">1 to 2 Days</option>
+            <option value="later">3 Days or More</option>
+          </select>
+          <Button
+            variant="danger"
+            disabled={!dSearch && !dSource && !dStatus && !dDays}
+            onClick={() => {
+              setDSearch('')
+              setDSource('')
+              setDStatus('')
+              setDDays('')
+              setDPage(0)
+            }}
+          >
+            Clear
+          </Button>
+        </div>
         <table>
           <thead>
             <tr>
@@ -175,19 +357,19 @@ export default function Stock() {
               <th>Source</th>
               <th>Harvested</th>
               <th>Deadline</th>
-              <th>Days left</th>
-              <th>Status</th>
+              <th className="center-cell">Days Left</th>
+              <th className="center-cell">Status</th>
             </tr>
           </thead>
           <tbody>
-            {batches.map((b) => (
+            {dOnPage.map((b) => (
               <tr key={b.id}>
                 <td>{b.variants.vegetables.name}</td>
                 <td>{b.source}</td>
-                <td>{b.intake_date}</td>
-                <td>{b.fresh.deadline}</td>
-                <td>{b.fresh.daysLeft}</td>
-                <td>
+                <td>{readableDate(b.intake_date)}</td>
+                <td>{readableDate(b.fresh.deadline)}</td>
+                <td className="center-cell">{b.fresh.daysLeft}</td>
+                <td className="center-cell">
                   <span className={'badge ' + badgeClass(b.fresh.label)}>{b.fresh.label}</span>
                 </td>
               </tr>
@@ -199,6 +381,17 @@ export default function Stock() {
             )}
           </tbody>
         </table>
+        {batches.length > 0 && dShown.length === 0 && (
+          <EmptyState compact icon="search-x" title="No Harvest Found">
+            Try a different search or filter.
+          </EmptyState>
+        )}
+        <Pagination
+          page={dCurrent}
+          pageCount={dCount}
+          onPage={setDPage}
+          summary={dShown.length + ' Harvest Records'}
+        />
       </div>
 
       <PosterBox weekStart={cycle.week_start} items={posterItems} />

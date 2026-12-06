@@ -5,9 +5,10 @@ import Button from './ui/Button'
 import Card from './ui/Card'
 import NumberInput from './ui/NumberInput'
 import Pagination from './ui/Pagination'
+import EmptyState from './ui/EmptyState'
 import Icon from './ui/Icon'
-import type { IconName } from './ui/Icon'
 import { money, titleCase, unitName, variantLabel } from '../lib/format'
+import { veggieIcon } from '../lib/veggieIcon'
 
 type Props = {
   veggies: VegetableWithVariants[]
@@ -55,16 +56,6 @@ function QtyField({
       }}
     />
   )
-}
-
-// a picture for a veggie, picked from its name (any other veggie gets a leaf)
-function veggieIcon(name: string): IconName {
-  const n = name.toLowerCase()
-  if (/carrot|radish|sweet potato/.test(n)) return 'carrot'
-  if (/apple|tomato|banana|fruit|mango|papaya/.test(n)) return 'apple'
-  if (/corn|rice|wheat/.test(n)) return 'wheat'
-  if (/sprout|bean|pechay|bok|kangkong|malunggay/.test(n)) return 'sprout'
-  return 'leaf'
 }
 
 // choose how much of each veggie (search on top, veggie cards 2 in a row)
@@ -242,7 +233,11 @@ export default function ProduceEncoder({ veggies, quantities, onChange, locked, 
       ))}
       </div>
       {veggies.length === 0 && <p>No veggies with prices yet. Add them in Vegetables Settings.</p>}
-      {veggies.length > 0 && shown.length === 0 && <p>No veggie matches your search.</p>}
+      {veggies.length > 0 && shown.length === 0 && (
+        <EmptyState compact icon="search-x" title="No Veggies Found">
+          Try a different name.
+        </EmptyState>
+      )}
       <Pagination
         page={current}
         pageCount={pageCount}

@@ -1262,7 +1262,7 @@ select {
 
 /* ---------- check icon in front of each order line ---------- */
 .order-lines {
-  grid-template-columns: auto auto auto auto 1fr auto auto auto;
+  grid-template-columns: auto auto auto auto 1fr auto auto auto auto auto;
 }
 
 .col-check {
@@ -2315,29 +2315,39 @@ textarea:not(.locked-text) {
   width: 100%;
 }
 
-/* ---------- order card: sets of 5 lines that slide sideways ---------- */
-.lines-slider {
+/* ---------- sliding pages (shared: order lines, harvest veggie cards) ---------- */
+.slide-box {
   flex: none;
+}
+
+.slide-track {
   display: flex;
-  height: calc(56px * 5);
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scrollbar-width: none; /* the circles show where you are */
 }
 
-.lines-slider::-webkit-scrollbar {
+.slide-track::-webkit-scrollbar {
   display: none;
 }
 
-/* one set = one full-width page */
-.lines-slider .order-lines {
+.slide-page {
   flex: 0 0 100%;
+  min-width: 0;
   box-sizing: border-box;
+  scroll-snap-align: start;
+}
+
+/* order card: a page is 5 lines high */
+.lines-slider {
+  height: calc(56px * 5);
+}
+
+.lines-slider .order-lines {
   height: calc(56px * 5);
   grid-auto-rows: 56px;
   align-content: start;
-  scroll-snap-align: start;
 }
 
 .lines-slider .order-line > * {
@@ -2386,3 +2396,896 @@ textarea:not(.locked-text) {
   margin: 4px 0 8px;
 }
 
+
+/* page title on the left, a small option on the right */
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.title-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.title-row input {
+  margin: 0;
+}
+
+/* search bar takes the whole row, button on the right */
+.search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.search-row input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.search-row button {
+  flex: none;
+  margin: 0;
+}
+
+/* ---------- blue button (edit) ---------- */
+.btn-info {
+  color: var(--white);
+  background: #2563a8;
+  border-color: #2563a8;
+}
+
+.btn-info:hover {
+  background: #1b4a80;
+  border-color: #1b4a80;
+}
+
+/* ---------- customer card ---------- */
+.customer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.customer-head h3 {
+  margin: 0;
+}
+
+.customer-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.customer-buttons button {
+  margin: 0;
+}
+
+/* details: a box table, 2 x 2 */
+.customer-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 12px 0;
+  border: 1px solid var(--line);
+}
+
+.customer-details > div {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.customer-details .label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* smaller empty state, for inside a card */
+.empty-state.compact {
+  padding: 24px 12px;
+}
+
+.empty-state.compact h2 {
+  margin-top: 8px;
+  font-size: 1.4rem;
+}
+
+.empty-state.compact p {
+  font-size: 1rem;
+}
+
+/* ---------- harvest log: 2 sides ---------- */
+.harvest-sides {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.harvest-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.harvest-right {
+  flex: 1;
+  min-width: 0;
+}
+
+.harvest-left > div {
+  margin-bottom: 12px;
+}
+
+.harvest-left label,
+.harvest-right label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.harvest-left input:not([type='checkbox']) {
+  width: 100%;
+  margin: 0;
+}
+
+.harvest-left .number-box {
+  display: block;
+}
+
+.harvest-search {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.harvest-search input:not([type='checkbox']) {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.harvest-search button {
+  flex: none;
+  margin: 0;
+}
+
+/* veggie cards: 3 in a row, scrolls when there are many */
+.veggie-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  padding: 2px;
+}
+
+.veggie-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 92px;
+  margin: 0;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--white);
+  border: 2px solid var(--line);
+}
+
+.veggie-tile:hover {
+  color: var(--ink);
+  background: var(--green-100);
+  border-color: var(--green-700);
+}
+
+.veggie-tile.selected {
+  color: var(--green-900);
+  background: var(--green-100);
+  border-color: var(--green-700);
+}
+
+.harvest-variants {
+  margin-top: 12px;
+}
+
+.harvest-variant-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.harvest-variant-buttons .variant-btn {
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  .harvest-sides {
+    flex-direction: column;
+  }
+}
+
+/* two things on one row */
+.harvest-left .harvest-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+  align-items: end;
+}
+
+.harvest-left .harvest-row > div {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+/* the save button sits at the bottom of its cell, full width, level with the date box */
+.harvest-save button {
+  width: 100%;
+  margin: 0;
+}
+
+/* the inputs of the harvest form take the whole width of their cell (the general 360px limit is beaten here) */
+.harvest-left input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input),
+.harvest-left input[type='number'],
+.harvest-left input[type='date'] {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* the little arrow / calendar icon inside the source and date boxes: centered up and down */
+.harvest-left input::-webkit-calendar-picker-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 0 0 8px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.harvest-left input[list] {
+  display: flex;
+  align-items: center;
+}
+
+/* money box: the peso sign sits fixed on the left inside the box */
+.number-prefix {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.money-box .money-input {
+  padding-left: 30px;
+  padding-right: 12px;
+  width: 100%;
+}
+
+/* ---------- date picker ---------- */
+/* the box that shows the date */
+.date-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 0 14px;
+  font-size: 1.1rem;
+  color: var(--ink);
+  background: #fff6d6;
+  border: 2px solid var(--green-700);
+  text-align: left;
+}
+
+.date-trigger:hover {
+  color: var(--ink);
+  background: #ffefb8;
+  border-color: var(--green-900);
+}
+
+/* the calendar that opens (large, own background and border) */
+.date-pop {
+  position: fixed;
+  z-index: 200;
+  box-sizing: border-box;
+  padding: 16px;
+  color: var(--ink);
+  background: #fff6d6;
+  border: 3px solid var(--green-700);
+  border-radius: var(--radius);
+}
+
+.date-pop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 1.3rem;
+}
+
+.date-pop .date-nav,
+.date-pop .date-day,
+.date-pop .date-today {
+  margin: 0;
+  color: var(--ink);
+  background: var(--white);
+  border: 2px solid var(--line);
+}
+
+.date-pop .date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 0;
+  padding: 0;
+}
+
+.date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.date-weekday {
+  text-align: center;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.date-pop .date-day {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.1rem;
+}
+
+.date-pop .date-day:hover,
+.date-pop .date-nav:hover,
+.date-pop .date-today:hover {
+  color: var(--ink);
+  background: var(--green-100);
+  border-color: var(--green-700);
+}
+
+.date-pop .date-day.today {
+  border-color: var(--green-700);
+}
+
+.date-pop .date-day.selected {
+  color: var(--white);
+  background: var(--green-700);
+  border-color: var(--green-900);
+}
+
+.date-pop-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.date-pop .date-today {
+  padding: 0 16px;
+}
+
+/* the Unselect card: the same look as the veggie cards, always dashed;
+   greyish background once a veggie is chosen */
+.veggie-tile.unselect {
+  border-style: dashed;
+}
+
+.veggie-tile.unselect.active {
+  background: #dfe3dc;
+}
+
+.veggie-tile.unselect:hover {
+  color: var(--ink);
+  background: #dfe3dc;
+  border-color: var(--green-700);
+}
+
+.veggie-tile:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* harvest: the 3 x 3 grid is one sliding page */
+.harvest-right .veggie-pick-grid {
+  margin-top: 12px;
+}
+
+/* a veggie with several prices is chosen: prices on the left, its card on the right */
+.harvest-chosen {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 12px;
+}
+
+.harvest-chosen .harvest-variants {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.harvest-chosen .chosen-tile {
+  flex: none;
+  width: 120px;
+  min-height: 120px;
+  cursor: default;
+}
+
+.harvest-right .unselect-btn {
+  width: 100%;
+  margin: 12px 0 0;
+}
+
+/* supplier cost card: title and total on one row, sources in 2 columns */
+.cost-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cost-title h2 {
+  margin: 0;
+}
+
+.cost-title strong {
+  font-size: 1.4rem;
+}
+
+.cost-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 24px;
+  margin-top: 12px;
+}
+
+/* supplier cost card: title on the left, total pill on the right */
+.cost-title {
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+/* table with everything centered */
+.center-table th,
+.center-table td {
+  text-align: center;
+}
+
+/* harvest list: search and filters in one row */
+.log-filters {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.log-filters .log-search {
+  flex: 1;
+  min-width: 200px;
+  max-width: none;
+}
+
+.log-filters select {
+  width: auto;
+}
+
+/* a button that can not be clicked does not react to the mouse (no hover color)
+   (the Lock button keeps its tooltip that says why) */
+button:disabled:not(.lock-btn) {
+  pointer-events: none;
+}
+
+/* order card: the price at the end of each line */
+.order-line .col-price {
+  justify-content: flex-end;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* an amount that has a tip: dotted line under it */
+.amount-tip {
+  border-bottom: 2px dotted var(--muted);
+  cursor: help;
+}
+
+/* SHORT by: red text */
+.short-text {
+  color: var(--red);
+}
+
+/* a centered column */
+.center-cell {
+  text-align: center;
+}
+
+/* the poster picture is drawn off the screen (it has the text of the box above) */
+.poster-hidden {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 520px;
+  white-space: pre-wrap;
+  font-size: 18px;
+}
+
+/* more space under the Friday Poster title */
+.poster-sub {
+  margin: 20px 0 12px;
+}
+
+.poster-sub p {
+  margin: 0;
+}
+
+/* a label with a small (i) after it */
+.label-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.label-info .tooltip-trigger {
+  cursor: help;
+}
+
+/* centered tables: the first column stays on the left */
+.center-table th:first-child,
+.center-table td:first-child {
+  text-align: left;
+}
+
+/* the pagination sits at the bottom of its card, with space above it */
+.box:has(> .pagination) {
+  display: flex;
+  flex-direction: column;
+}
+
+.box:has(> .pagination) > .pagination {
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+/* ---------- filters: always one straight row ---------- */
+.log-filters,
+.toolbar {
+  flex-wrap: nowrap;
+}
+
+/* the search is the part that gets smaller, then the dropdowns */
+.log-filters .log-search,
+.toolbar input:not([type='checkbox']) {
+  flex: 1 1 120px;
+  min-width: 90px;
+}
+
+.log-filters select,
+.toolbar select {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.log-filters button,
+.toolbar button {
+  flex: none;
+}
+
+/* My Name card: first name, last name and Save in one row */
+.name-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.name-row > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.name-row label {
+  display: block;
+}
+
+.name-row input {
+  width: 100%;
+  max-width: none;
+  margin: 4px 0 0;
+  box-sizing: border-box;
+}
+
+.name-row button {
+  flex: none;
+  margin: 0;
+}
+
+/* the name inputs fill their space (the general input width rule is stronger, so it is repeated here) */
+.name-row input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
+  width: 100%;
+}
+
+/* automatic start card: more space under the title row, the 2 times in one row */
+.auto-intro {
+  margin-top: 24px;
+}
+
+.time-row {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+/* times row: everything sits on the same bottom line, Save goes to the right end */
+.time-row {
+  align-items: flex-end;
+}
+
+.time-row > div input {
+  margin-bottom: 0;
+}
+
+.time-row .time-zone {
+  margin: 0 0 8px;
+}
+
+.time-row button {
+  margin: 0 0 0 auto;
+}
+
+/* automatic start card: space under the intro, wider time inputs, time zone next to Save */
+.auto-intro {
+  margin-bottom: 28px;
+}
+
+.time-row input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
+  width: 240px;
+}
+
+.time-row .time-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.time-row .time-end .time-zone {
+  margin: 0;
+}
+
+.time-row .time-end button {
+  margin: 0;
+}
+
+/* vegetables settings: veggie icon cards in a grid */
+.settings-veggies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.settings-veggies .veggie-tile {
+  min-height: 110px;
+}
+
+.veggie-tile small {
+  color: var(--muted);
+}
+
+.veggie-tile.hidden-item {
+  color: var(--muted);
+  background: #eef0ec;
+}
+
+.veggie-tile.add-tile {
+  border-style: dashed;
+}
+
+.add-veggie-box {
+  box-sizing: border-box;
+  min-height: 110px;
+  padding: 8px;
+  border: 2px dashed var(--green-700);
+  background: var(--white);
+}
+
+.add-veggie-box input {
+  width: 100%;
+  margin: 0 0 8px;
+}
+
+.add-veggie-box button {
+  margin: 0 4px 0 0;
+}
+
+/* veggie settings: prices on the left, expiration days and add price on the right */
+.veggie-columns {
+  align-items: flex-start;
+  margin-top: 16px;
+}
+
+/* days before expiration: the box, quick amounts and Save Changes in one row */
+.days-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.days-row .number-box {
+  flex: 1 1 140px;
+}
+
+.days-row .days-presets {
+  display: flex;
+  flex: 2 1 0;
+  gap: 8px;
+  margin: 0;
+}
+
+.days-row .days-presets .btn-outline {
+  flex: 1;
+  min-width: 0;
+}
+
+.days-row .days-save {
+  flex: none;
+  margin: 0 0 0 auto;
+}
+
+.days-title {
+  margin-bottom: 16px;
+}
+
+/* add a price: 2 lines, the boxes share the width of the line */
+.add-price-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.add-price-row select,
+.add-price-row .number-box {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+}
+
+.add-price-row button {
+  flex: none;
+  margin: 0;
+}
+
+/* add a price: 2 equal columns, so line 2 sits exactly under line 1 */
+.add-price-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.add-price-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.add-price-foot button {
+  margin: 0;
+}
+
+/* price and Add in one column (same width as the quality box above) */
+.add-price-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.add-price-end .number-box {
+  flex: 1;
+  min-width: 0;
+}
+
+.add-price-end button {
+  flex: none;
+  margin: 0;
+}
+
+/* prices card: more space between the title row and the table */
+.prices-head {
+  margin-bottom: 20px;
+}
+
+/* veggie settings: both columns are as tall as the taller one */
+.veggie-columns {
+  align-items: stretch;
+}
+
+.veggie-columns > div {
+  display: flex;
+  flex-direction: column;
+}
+
+/* the last card on the right grows to fill the space */
+.veggie-columns > div > .box:last-child {
+  flex: 1;
+}
+
+/* prices card: filters closer to the title row */
+.prices-head {
+  margin-bottom: 4px;
+}
+
+.prices-head + .log-filters {
+  margin-top: 0;
+}
+
+/* the removed prices option sits at the right end of the filter row */
+.log-filters .removed-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0 auto;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.log-filters .removed-option input {
+  margin: 0;
+}
+
+/* new veggie card: the name box fills the row, Add and Cancel on the right */
+.add-veggie-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.add-veggie-card input:not([type="checkbox"]):not([type="number"]):not([type="date"]):not(.number-input) {
+  flex: 1;
+  width: auto;
+  margin: 0;
+}
+
+.add-veggie-card button {
+  flex: none;
+  margin: 0;
+}
+
+/* hidden veggies sit under a dashed line */
+.hidden-section {
+  margin: 8px 0 16px;
+  padding-top: 16px;
+  border-top: 2px dashed var(--muted);
+}
+
+.hidden-section .settings-veggies {
+  margin: 0;
+}

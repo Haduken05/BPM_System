@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { money, variantLabel } from '../lib/format'
+import { money, titleCase, unitName, variantLabel } from '../lib/format'
+import Button from './ui/Button'
+import Card from './ui/Card'
+import EmptyState from './ui/EmptyState'
+import DatePicker from './ui/DatePicker'
+import MoneyInput from './ui/MoneyInput'
 import NumberInput from './ui/NumberInput'
+import SlidePages from './ui/SlidePages'
+import VeggieTile from './VeggieTile'
 import type { VegetableWithVariants } from '../types'
 
 type Props = {
@@ -11,10 +18,15 @@ type Props = {
   onSaved: () => void
 }
 
+// veggie cards on one page (3 x 3, the 9th card is Unselect)
+const VEGGIES_PER_PAGE = 8
+
 // form to log what a farmer harvested
 export default function IntakeForm({ cycleId, veggies, sources, onSaved }: Props) {
   const [source, setSource] = useState('')
   const [variantId, setVariantId] = useState('')
+  const [veggieId, setVeggieId] = useState('') // the chosen veggie card
+  const [search, setSearch] = useState('') // search in the veggie cards
   const [qty, setQty] = useState('')
   const [cost, setCost] = useState('')
   const [date, setDate] = useState(new Date().toLocaleDateString('en-CA')) // today
@@ -49,68 +61,172 @@ export default function IntakeForm({ cycleId, veggies, sources, onSaved }: Props
     setQty('')
     setCost('')
     setVariantId('')
+    setVeggieId('')
     onSaved()
   }
 
+  // the veggie that is chosen (its card is highlighted)
+  const chosen = veggies.find((v) => v.id === veggieId)
+  const variant = chosen?.variants.find((x) => x.id === variantId)
+  const text = search.trim().toLowerCase()
+  const shown = veggies.filter((v) => !text || v.name.toLowerCase().includes(text))
+
+  // pages of 9 cards: 8 veggies and the last one is the Unselect card (an empty search still has one page)
+  const pageCount = Math.max(Math.ceil(shown.length / VEGGIES_PER_PAGE), 1)
+  const pages = Array.from({ length: pageCount }, (_, n) =>
+    shown.slice(n * VEGGIES_PER_PAGE, (n + 1) * VEGGIES_PER_PAGE)
+  )
+
+  // a veggie with several sizes and qualities shows its prices and hides the other veggies
+  const picking = !!chosen && chosen.variants.length > 1
+
+  // clear the chosen veggie and its size
+  function unselect() {
+    setVeggieId('')
+    setVariantId('')
+  }
+
+  // choose a veggie card (a veggie with one price is chosen completely)
+  function chooseVeggie(v: VegetableWithVariants) {
+    setVeggieId(v.id)
+    setVariantId(v.variants.length === 1 ? v.variants[0].id : '')
+  }
+
   return (
-    <div className="box">
+    <Card>
       <h2>Log Harvest</h2>
 
-      <div>
-        <label>Source</label>
-        <br />
-        <input
-          list="source-list"
-          placeholder="Type or pick a source"
-          value={source}
-          onChange={(e) => setSource(e.target.value)}
-        />
-        <datalist id="source-list">
-          {sources.map((s) => (
-            <option key={s} value={s} />
-          ))}
-        </datalist>
-      </div>
-
-      <div>
-        <label>Veggie</label>
-        <br />
-        <select value={variantId} onChange={(e) => setVariantId(e.target.value)}>
-          <option value="">Choose veggie</option>
-          {veggies.map((v) => (
-            <optgroup key={v.id} label={v.name}>
-              {v.variants.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {v.name} - {variantLabel(x.size, x.quality)} ({x.unit}, sells {money(x.price)})
-                </option>
+      <div className="harvest-sides">
+        {/* left side: source, amount, cost, date */}
+        <div className="harvest-left">
+          <div>
+            <label>Source</label>
+            <input
+              list="source-list"
+              placeholder="Type or pick a source"
+              value={source}
+              onChange={(e) => setSource(e.target.value)}
+            />
+            <datalist id="source-list">
+              {sources.map((s) => (
+                <option key={s} value={s} />
               ))}
-            </optgroup>
-          ))}
-        </select>
-      </div>
+            </datalist>
+          </div>
 
-      <div>
-        <label>Harvested amount (in units of the price)</label>
-        <br />
-        <NumberInput value={qty} onChange={setQty} placeholder="0" />
-      </div>
+          {/* row 2: harvested amount, on its own row */}
+          <div>
+            <label>Harvest Amount</label>
+            <NumberInput
+              value={qty}
+              onChange={setQty}
+              placeholder="0"
+              suffix={variant ? unitName(variant.unit) : 'kg'}
+            />
+          </div>
 
-      <div>
-        <label>Total cost paid (₱)</label>
-        <br />
-        <input type="number" min="0" value={cost} onChange={(e) => setCost(e.target.value)} />
-      </div>
+          {/* row 3: total cost paid, on its own row */}
+          <div>
+            <label>Total Cost Paid</label>
+            <MoneyInput value={cost} onChange={setCost} placeholder="0.00" />
+          </div>
 
-      <div>
-        <label>Intake date</label>
-        <br />
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-      </div>
+          {/* row 4: intake date and the save button */}
+          <div className="harvest-row">
+            <div>
+              <label>Intake Date</label>
+              <DatePicker value={date} onChange={setDate} />
+            </div>
+            <div className="harvest-save">
+              <Button onClick={save} disabled={saving}>
+                {saving ? 'Saving...' : 'Save Harvest'}
+              </Button>
+            </div>
+          </div>
 
-      {error && <p>{error}</p>}
-      <button onClick={save} disabled={saving}>
-        {saving ? 'Saving...' : 'Save Harvest'}
-      </button>
-    </div>
+          {/* what is chosen */}
+          {chosen && variant && (
+            <p className="hint">
+              Chosen: <strong>{chosen.name}</strong> - {variantLabel(variant.size, variant.quality)}
+            </p>
+          )}
+
+          {error && <p>{error}</p>}
+        </div>
+
+        {/* right side: the veggie as cards, with a search and a clear button */}
+        <div className="harvest-right">
+          <label>Veggie</label>
+
+          {picking && chosen ? (
+            // a veggie with several sizes and qualities: its prices on the left, its card on the right,
+            // the other veggies are gone, and a button to unselect
+            <>
+              <div className="harvest-chosen">
+                <VeggieTile className="chosen-tile" name={chosen.name} selected onClick={() => {}} />
+                <div className="harvest-variants">
+                  <div className="hint">Size and quality of {chosen.name}:</div>
+                  <div className="harvest-variant-buttons">
+                    {chosen.variants.map((x) => (
+                      <Button
+                        key={x.id}
+                        variant={x.id === variantId ? 'primary' : 'outline'}
+                        className="variant-btn"
+                        onClick={() => setVariantId(x.id)}
+                      >
+                        {titleCase(x.size)} - {titleCase(x.quality)} : {money(x.price)} - per{' '}
+                        {/^\d/.test(x.unit) ? x.unit : '1' + x.unit}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <Button variant="danger" className="unselect-btn" onClick={unselect}>
+                Unselect
+              </Button>
+            </>
+          ) : (
+            <>
+              <div className="harvest-search">
+                <input placeholder="Search veggie" value={search} onChange={(e) => setSearch(e.target.value)} />
+                <Button variant="danger" disabled={!search} onClick={() => setSearch('')}>
+                  Clear
+                </Button>
+              </div>
+
+              {/* pages of 9 cards (8 veggies and Unselect) that slide sideways, circles under them */}
+              <SlidePages
+                dotLabel={(n) => 'Veggies page ' + (n + 1)}
+                pages={pages.map((group) => (
+                  <div className="veggie-pick-grid">
+                    {group.map((v) => (
+                      <VeggieTile
+                        key={v.id}
+                        name={v.name}
+                        selected={v.id === veggieId}
+                        onClick={() => chooseVeggie(v)}
+                      />
+                    ))}
+                    {/* the 9th card: unselect the chosen veggie */}
+                    <VeggieTile
+                      className="unselect"
+                      name="Unselect"
+                      icon="x"
+                      selected={false}
+                      onClick={unselect}
+                    />
+                  </div>
+                ))}
+              />
+              {shown.length === 0 && (
+                <EmptyState compact icon="search-x" title="No Veggies Found">
+                  Try a different name.
+                </EmptyState>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </Card>
   )
 }
