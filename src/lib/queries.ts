@@ -51,7 +51,7 @@ export function useCustomers() {
   })
 }
 
-// all veggies (hidden ones too, for Settings)
+// all veggies (hidden ones too, for Vegetables Settings)
 export function useAllVeggies() {
   return useQuery({
     queryKey: ['veggies'],
@@ -79,10 +79,11 @@ export function useVariants(veggieId: string) {
   })
 }
 
-// active veggies with their active prices (for orders, suppliers, supplies)
-export function useVeggiesWithPrices() {
+// active veggies with their active prices (for orders, harvest log, stock)
+// withoutPrice = true also gives the veggies that have no price yet (New Order shows them as "no price yet")
+export function useVeggiesWithPrices(withoutPrice = false) {
   return useQuery({
-    queryKey: ['veggiesWithPrices'],
+    queryKey: ['veggiesWithPrices', withoutPrice],
     queryFn: async () => {
       const { data, error } = await getDb()
         .from('vegetables')
@@ -92,7 +93,7 @@ export function useVeggiesWithPrices() {
       if (error) throw error
       return (data as VegetableWithVariants[])
         .map((v) => ({ ...v, variants: v.variants.filter((x) => x.active) }))
-        .filter((v) => v.variants.length > 0)
+        .filter((v) => withoutPrice || v.variants.length > 0)
     },
   })
 }
@@ -107,7 +108,7 @@ export function useOrders(cycleId: string | undefined) {
         .from('orders')
         .select(
           `id, code, status, is_pahabol, created_at,
-           suki(full_name),
+           suki(full_name, messenger_name, address, contact, delivery_notes),
            order_items(id, ordered_qty, packed_qty, unit_price,
              variants(unit, size, quality, vegetables(name)))`
         )
@@ -118,7 +119,7 @@ export function useOrders(cycleId: string | undefined) {
   })
 }
 
-// harvest lines of one week (Suppliers page)
+// harvest lines of one week (Harvest Log page)
 export function useIntake(cycleId: string | undefined) {
   return useQuery({
     queryKey: ['intake', cycleId],
@@ -137,7 +138,7 @@ export function useIntake(cycleId: string | undefined) {
   })
 }
 
-// harvest lines of one week with shelf life (Supplies page)
+// harvest lines of one week with shelf life (Stock page)
 export function useSupply(cycleId: string | undefined) {
   return useQuery({
     queryKey: ['supply', cycleId],
@@ -153,7 +154,7 @@ export function useSupply(cycleId: string | undefined) {
   })
 }
 
-// ordered lines of one week (Supplies page)
+// ordered lines of one week (Stock page)
 export function useOrderedLines(cycleId: string | undefined) {
   return useQuery({
     queryKey: ['orderedLines', cycleId],

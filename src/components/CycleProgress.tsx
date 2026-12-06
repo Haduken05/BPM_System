@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { closeCycle } from '../lib/cycles'
-import { formatCycle } from '../lib/cycleDates'
+import { formatDay, getCycleEnd, parseDay } from '../lib/cycleDates'
 import type { OrderFull } from '../types'
+import Button from './ui/Button'
+import Card from './ui/Card'
 
 type Props = {
   cycle: { id: string; week_start: string }
@@ -37,19 +39,28 @@ export default function CycleProgress({ cycle, orders, harvestLines }: Props) {
   }
 
   return (
-    <div className="box">
-      <h2>This Cycle</h2>
-      <p>
-        Cycle: {formatCycle(cycle.week_start)}. {doneCount} of {steps.length} steps done.
-      </p>
-      {steps.map((s) => (
-        <div key={s.label}>
-          {s.done ? '✔ ' : '○ '}
-          {s.done ? <strong>{s.label}</strong> : s.label}
-        </div>
-      ))}
-      <button onClick={close}>Close This Cycle</button>
+    <Card>
+      <div className="cycle-head">
+        <h2>This Cycle</h2>
+        <span className="cycle-dates">
+          {formatDay(parseDay(cycle.week_start))} - {formatDay(getCycleEnd(parseDay(cycle.week_start)))}
+        </span>
+      </div>
+      <div className="steps">
+        {steps.map((s, n) => (
+          <div key={s.label} className={'step' + (s.done ? ' done' : '')}>
+            <span className="step-no">{s.done ? '✔' : n + 1}</span>
+            <span>{s.label}</span>
+          </div>
+        ))}
+      </div>
+      <div className="cycle-foot">
+        <strong>
+          {doneCount} of {steps.length} steps done
+        </strong>
+        <Button onClick={close}>Close This Cycle</Button>
+      </div>
       {error && <p>{error}</p>}
-    </div>
+    </Card>
   )
 }

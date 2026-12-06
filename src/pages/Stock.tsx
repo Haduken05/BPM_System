@@ -14,11 +14,10 @@ type PoolRow = {
   unit: string
   supply: number
   ordered: number
-  worstDays: number | null
-  worstLabel: string
+  batches: { qty: number; daysLeft: number; label: string }[]
 }
 
-export default function Supplies() {
+export default function Stock() {
   // these 4 load at the same time
   const cycleQuery = useCycle()
   const cycle = cycleQuery.data
@@ -35,7 +34,7 @@ export default function Supplies() {
   function getRow(veggieId: string, name: string, unit: string) {
     const key = veggieId + '|' + unit
     if (!pool[key]) {
-      pool[key] = { key, veggieId, name, unit, supply: 0, ordered: 0, worstDays: null, worstLabel: '' }
+      pool[key] = { key, veggieId, name, unit, supply: 0, ordered: 0, batches: [] }
     }
     return pool[key]
   }
@@ -45,18 +44,38 @@ export default function Supplies() {
     const row = getRow(v.id, v.name, r.variants.unit)
     row.supply += Number(r.qty)
 
-    // keep the freshness of the oldest harvest
+    // keep each harvest on its own (an old batch must not make the new one look old)
     const f = getFreshness(r.intake_date, v.shelf_life_days)
-    if (row.worstDays === null || f.daysLeft < row.worstDays) {
-      row.worstDays = f.daysLeft
-      row.worstLabel = f.label
-    }
+    row.batches.push({ qty: Number(r.qty), daysLeft: f.daysLeft, label: f.label })
   })
   ordered.forEach((r) => {
     const v = r.variants.vegetables
     getRow(v.id, v.name, r.variants.unit).ordered += Number(r.ordered_qty)
   })
-  const poolList = Object.values(pool).sort((a, b) => a.name.localeCompare(b.name))
+  // give the orders to the harvests: fresh ones first (soonest deadline first), expired ones last
+  const poolList = Object.values(pool)
+    .map((r) => {
+      const fresh = r.batches.filter((b) => b.daysLeft >= 0).sort((a, b) => a.daysLeft - b.daysLeft)
+      const expired = r.batches.filter((b) => b.daysLeft < 0).sort((a, b) => a.daysLeft - b.daysLeft)
+
+      let toGive = r.ordered
+      const left = [...fresh, ...expired].map((b) => {
+        const take = Math.min(toGive, b.qty)
+        toGive -= take
+        return { ...b, left: b.qty - take }
+      })
+
+      // what is still on the shelf, fresh and expired apart
+      const freshLeft = left.filter((b) => b.daysLeft >= 0).reduce((sum, b) => sum + b.left, 0)
+      const expiredLeft = left.filter((b) => b.daysLeft < 0).reduce((sum, b) => sum + b.left, 0)
+
+      // badge = the fresh harvest that must go first, or Expired if only expired is left
+      const next = left.find((b) => b.daysLeft >= 0 && b.left > 0)
+      const label = next ? next.label : expiredLeft > 0 ? 'Expired' : ''
+
+      return { ...r, short: toGive, freshLeft, expiredLeft, label }
+    })
+    .sort((a, b) => a.name.localeCompare(b.name))
 
   // each harvest with its deadline, soonest first
   const batches = supply
@@ -91,11 +110,11 @@ export default function Supplies() {
   const loadError = cycleQuery.error ?? supplyQuery.error ?? orderedQuery.error ?? veggiesQuery.error
   if (loadError) return <p>{loadError.message}</p>
 
-  if (!cycle) return <NoCycle title="Supplies" />
+  if (!cycle) return <NoCycle title="Stock" />
 
   return (
     <div>
-      <h1>Supplies</h1>
+      <h1>Stock</h1>
       <p>Cycle: {formatCycle(cycle.week_start)}</p>
 
       {/* supply minus orders */}
@@ -108,12 +127,12 @@ export default function Supplies() {
               <th>Total Supply</th>
               <th>Ordered</th>
               <th>Remaining</th>
+              <th>Expired (do not sell)</th>
               <th>Freshness</th>
             </tr>
           </thead>
           <tbody>
             {poolList.map((r) => {
-              const left = r.supply - r.ordered
               return (
                 <tr key={r.key}>
                   <td>{r.name}</td>
@@ -124,21 +143,22 @@ export default function Supplies() {
                     {r.ordered} x {r.unit}
                   </td>
                   <td>
-                    {left < 0 ? (
-                      <strong>SHORT by {Math.abs(left)}</strong>
-                    ) : left === 0 ? (
+                    {r.short > 0 ? (
+                      <strong>SHORT by {r.short}</strong>
+                    ) : r.freshLeft === 0 ? (
                       'None left'
                     ) : (
-                      left
+                      r.freshLeft
                     )}
                   </td>
-                  <td>{r.worstDays === null ? '-' : <span className={'badge ' + badgeClass(r.worstLabel)}>{r.worstLabel}</span>}</td>
+                  <td>{r.expiredLeft > 0 ? r.expiredLeft + ' x ' + r.unit : '-'}</td>
+                  <td>{r.label === '' ? '-' : <span className={'badge ' + badgeClass(r.label)}>{r.label}</span>}</td>
                 </tr>
               )
             })}
             {poolList.length === 0 && (
               <tr>
-                <td colSpan={5}>No harvest or orders yet.</td>
+                <td colSpan={6}>No harvest or orders yet.</td>
               </tr>
             )}
           </tbody>
@@ -174,7 +194,7 @@ export default function Supplies() {
             ))}
             {batches.length === 0 && (
               <tr>
-                <td colSpan={6}>Nothing logged yet. Log harvest in Suppliers.</td>
+                <td colSpan={6}>Nothing logged yet. Add harvest in the Harvest Log page.</td>
               </tr>
             )}
           </tbody>

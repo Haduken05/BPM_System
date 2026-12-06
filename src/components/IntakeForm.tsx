@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { money, variantLabel } from '../lib/format'
+import NumberInput from './ui/NumberInput'
 import type { VegetableWithVariants } from '../types'
 
 type Props = {
@@ -91,7 +92,7 @@ export default function IntakeForm({ cycleId, veggies, sources, onSaved }: Props
       <div>
         <label>Harvested amount (in units of the price)</label>
         <br />
-        <input type="number" min="0" step="0.1" value={qty} onChange={(e) => setQty(e.target.value)} />
+        <NumberInput value={qty} onChange={setQty} placeholder="0" />
       </div>
 
       <div>

@@ -32,6 +32,11 @@ Open questions for the business live in `questions for business/`.
 - Keep CSS very simple at first: plain boxes only. The developer will style it manually later.
 - Use plain CSS files, not utility frameworks.
 
+## Component rule
+- When the developer names a piece of design (for example "button design", "card", "badge", "input", "stat tile"), build it as a **reusable React component** in `src/components/ui/` (for example `Button.tsx`) with its CSS in the stylesheet. Pages must use that component instead of copying markup or styles.
+- If a page already repeats the same markup, move it into a component the first time it is touched.
+- Add the component to the "Components" table in the Obsidian note `Design System.md` (name, props, where it is used).
+
 ## Code rules
 - Use simple comments inside the code, short and plain (example: `// get veggies`).
 - Keep code simple and easy to read.

@@ -1,13 +1,21 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useCustomers, useCycle, useVeggiesWithPrices } from '../lib/queries'
 import type { Suki } from '../types'
-import { money, variantLabel } from '../lib/format'
+import { money, titleCase } from '../lib/format'
 import CustomerPicker from '../components/CustomerPicker'
 import PastePad from '../components/PastePad'
 import ProduceEncoder from '../components/ProduceEncoder'
 import NoCycle from '../components/NoCycle'
+import LockedVeggies from '../components/LockedVeggies'
+import { DRAFT_KEY, readDraft } from '../lib/draft'
+import { useHeight, useWide } from '../lib/useHeight'
+import Badge from '../components/ui/Badge'
+import Button from '../components/ui/Button'
+import Card from '../components/ui/Card'
+import Icon from '../components/ui/Icon'
+import ConfirmModal from '../components/ui/ConfirmModal'
 
 export default function NewOrder() {
   const queryClient = useQueryClient()
@@ -15,23 +23,98 @@ export default function NewOrder() {
   // these 3 load at the same time
   const cycleQuery = useCycle()
   const customersQuery = useCustomers()
-  const veggiesQuery = useVeggiesWithPrices()
+  const veggiesQuery = useVeggiesWithPrices(true)
 
   const cycleId = cycleQuery.data?.id ?? null
   const customers = (customersQuery.data ?? []).filter((c) => c.active)
   const veggies = veggiesQuery.data ?? []
   const loading = cycleQuery.isLoading || customersQuery.isLoading || veggiesQuery.isLoading
 
-  const [sukiId, setSukiId] = useState<string | null>(null)
-  const [quantities, setQuantities] = useState<Record<string, number>>({})
-  const [isPahabol, setIsPahabol] = useState(false)
+  // the unfinished order saved in this browser (kept after a refresh)
+  const [draft] = useState(readDraft)
+  const [sukiId, setSukiId] = useState<string | null>(draft.sukiId)
+  const [quantities, setQuantities] = useState<Record<string, number>>(draft.quantities)
+  const [isPahabol, setIsPahabol] = useState(draft.isPahabol)
+  const [showSummary, setShowSummary] = useState(false) // the summary opens with the Continue button
+  const [locked, setLocked] = useState<string[]>(draft.locked) // locked veggies (Continue needs one)
+  const [padText, setPadText] = useState(draft.padText) // the pasted messenger message
+  const [padDone, setPadDone] = useState<number[]>(draft.padDone) // ticked lines
+
+  // lines of the messenger pad and how many are ticked
+  const padLines = padText.split('\n').map((l) => l.trim())
+  const pad = {
+    total: padLines.filter((l) => l).length,
+    ticked: padDone.filter((i) => padLines[i]).length,
+  }
+
+  // heights: the produce card, what the pad wants, and the Continue block (measured at the side)
+  const wide = useWide()
+  const [produceRef, produceH] = useHeight()
+  const [extrasRef, extrasH] = useHeight((el) => el.dataset.where === 'side')
+  const [padNeed, setPadNeed] = useState(0)
+  const onPadNeed = useCallback((px: number) => setPadNeed(px), [])
+  // when the pad (plus the Continue block) is as tall as the produce card, the Continue block moves under both
+  const padFull = wide && produceH > 0 && padNeed + Math.max(extrasH, 160) + 16 > produceH
+  const [asking, setAsking] = useState(false) // "continue anyway?" question
+
+  // lock or unlock one veggie
+  function toggleLock(id: string) {
+    setLocked(locked.includes(id) ? locked.filter((x) => x !== id) : [...locked, id])
+  }
+
+  // open the summary and scroll to it
+  function openSummary() {
+    setAsking(false)
+    setShowSummary(true)
+    window.scrollTo({ top: 0 })
+  }
+
+  // Continue: ask first when the messenger pad is empty or not all ticked
+  function continueClicked() {
+    if (pad.total === 0 || pad.ticked < pad.total) setAsking(true)
+    else openSummary()
+  }
 
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('') // tracking message after save
   const [code, setCode] = useState('')
   const [copied, setCopied] = useState(false)
+  const [editingMsg, setEditingMsg] = useState(false) // the Edit checkbox of the saved message
+  const [editedMsg, setEditedMsg] = useState<string | null>(null) // the message after the user changed it
   const [formKey, setFormKey] = useState(0) // changes to clear the paste pad
+
+  // save the draft after every change (removed when the order is saved or empty)
+  useEffect(() => {
+    const empty =
+      !sukiId && !padText && !isPahabol && locked.length === 0 && Object.keys(quantities).length === 0
+    if (message || empty) {
+      localStorage.removeItem(DRAFT_KEY)
+      return
+    }
+    localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({ cycleId: cycleId ?? draft.cycleId, sukiId, quantities, isPahabol, locked, padText, padDone })
+    )
+  }, [cycleId, draft.cycleId, sukiId, quantities, isPahabol, locked, padText, padDone, message])
+
+  // once the data is loaded: a draft from an old cycle, or of a hidden customer, is dropped
+  const checked = useRef(false)
+  useEffect(() => {
+    if (loading || !cycleId || checked.current) return
+    checked.current = true
+    if (draft.cycleId && draft.cycleId !== cycleId) {
+      setSukiId(null)
+      setQuantities({})
+      setIsPahabol(false)
+      setLocked([])
+      setPadText('')
+      setPadDone([])
+    } else if (sukiId && !customers.some((c) => c.id === sukiId)) {
+      setSukiId(null)
+    }
+  }, [loading, cycleId, draft.cycleId, sukiId, customers])
+
 
   // change the amount of one price
   function changeQty(variantId: string, qty: number) {
@@ -45,7 +128,9 @@ export default function NewOrder() {
       .map((x) => ({
         variantId: x.id,
         name: v.name,
-        label: variantLabel(x.size, x.quality),
+        quality: titleCase(x.quality),
+        size: titleCase(x.size),
+        label: titleCase(x.size) + ' ' + titleCase(x.quality),
         unit: x.unit,
         qty: quantities[x.id],
         price: x.price,
@@ -110,7 +195,7 @@ export default function NewOrder() {
 
   // copy the tracking message
   async function copyMessage() {
-    await navigator.clipboard.writeText(message)
+    await navigator.clipboard.writeText(editedMsg ?? message)
     setCopied(true)
   }
 
@@ -119,9 +204,15 @@ export default function NewOrder() {
     setSukiId(null)
     setQuantities({})
     setIsPahabol(false)
+    setShowSummary(false)
+    setLocked([])
+    setPadText('')
+    setPadDone([])
     setMessage('')
     setCode('')
     setCopied(false)
+    setEditingMsg(false)
+    setEditedMsg(null)
     setFormKey(formKey + 1)
   }
 
@@ -130,6 +221,54 @@ export default function NewOrder() {
     queryClient.setQueryData<Suki[]>(['customers'], (old) => [...(old ?? []), c])
     queryClient.invalidateQueries()
     setSukiId(c.id)
+  }
+
+  // locked veggies card + Continue button (at the side, or under both cards)
+  function continueBlock(where: 'side' | 'bottom') {
+    return (
+      <div ref={extrasRef} data-where={where} className={'continue-block ' + where}>
+        {where === 'bottom' ? (
+          // under both cards: the button is inside the locked card, bottom right
+          <LockedVeggies
+            veggies={veggies}
+            quantities={quantities}
+            locked={locked}
+            footer={
+              <Button className="continue-btn" disabled={locked.length === 0} onClick={continueClicked}>
+                Continue to Order Summary
+              </Button>
+            }
+          />
+        ) : (
+          <>
+            <LockedVeggies veggies={veggies} quantities={quantities} locked={locked} />
+            <div>
+              <Button className="continue-btn" disabled={locked.length === 0} onClick={continueClicked}>
+                Continue to Order Summary
+              </Button>
+              {locked.length === 0 && <p className="hint">Lock at least one veggie to continue.</p>}
+            </div>
+          </>
+        )}
+        <ConfirmModal
+          open={asking}
+          title="Continue anyway?"
+          confirmLabel="Yes, continue"
+          onCancel={() => setAsking(false)}
+          onConfirm={openSummary}
+        >
+          {pad.total === 0 ? (
+            <p>There is no Messenger message in the paste pad.</p>
+          ) : (
+            <p>
+              Only <strong>{pad.ticked}</strong> of <strong>{pad.total}</strong> lines of the Messenger
+              message are ticked.
+            </p>
+          )}
+          <p className="hint">Check that every veggie the customer asked for is in the order.</p>
+        </ConfirmModal>
+      </div>
+    )
   }
 
   if (loading) return <p>Loading...</p>
@@ -143,66 +282,149 @@ export default function NewOrder() {
   // order saved
   if (message) {
     return (
-      <div className="box">
+      <Card>
         <h1>Order Saved</h1>
-        <h2>{code}</h2>
-        <textarea rows={12} readOnly value={message} />
-        <div>
-          <button onClick={copyMessage}>{copied ? 'Copied!' : 'Copy Tracking Message'}</button>
-          <button onClick={newOrder}>New Order</button>
+        {/* order code on the left, Edit checkbox on the right */}
+        <div className="saved-head">
+          <h2>{code}</h2>
+          <label>
+            <input
+              type="checkbox"
+              checked={editingMsg}
+              onChange={(e) => setEditingMsg(e.target.checked)}
+            />
+            Edit
+          </label>
         </div>
-      </div>
+        <textarea
+          rows={12}
+          readOnly={!editingMsg}
+          className={editingMsg ? '' : 'locked-text'}
+          value={editedMsg ?? message}
+          onChange={(e) => {
+            setEditedMsg(e.target.value)
+            setCopied(false)
+          }}
+        />
+        <div className="modal-actions">
+          <Button onClick={copyMessage}>
+            {copied ? 'Copied!' : 'Copy Tracking Message'}
+          </Button>
+          <Button variant="danger" onClick={newOrder}>
+            New Order
+          </Button>
+        </div>
+      </Card>
     )
   }
 
   return (
     <div>
-      <h1>+ New Order</h1>
-
-      <CustomerPicker
-        customers={customers}
-        selectedId={sukiId}
-        onSelect={setSukiId}
-        onAdded={customerAdded}
-      />
-
-      <div className="split">
-        <div>
-          <PastePad key={formKey} />
-        </div>
-        <div>
-          <ProduceEncoder veggies={veggies} quantities={quantities} onChange={changeQty} />
-        </div>
+      {/* hidden (not removed) in the summary, so nothing typed is lost */}
+      <div hidden={showSummary}>
+        <CustomerPicker
+          customers={customers}
+          selectedId={sukiId}
+          onSelect={setSukiId}
+          onAdded={customerAdded}
+        />
       </div>
 
-      {/* order summary */}
-      <div className="box">
-        <h2>Order Summary</h2>
-        {lines.map((l) => (
-          <div key={l.variantId}>
-            {l.name} ({l.label}) - {l.qty} x {l.unit} = {money(l.total)}
-          </div>
-        ))}
-        {lines.length === 0 && <p>No items yet.</p>}
-        <h3>Total: {money(total)}</h3>
+      {/* step 1 only until a customer is selected */}
+      {!sukiId && <p className="hint">Select a customer to start the order.</p>}
 
-        <label>
-          <input
-            type="checkbox"
-            checked={isPahabol}
-            onChange={(e) => setIsPahabol(e.target.checked)}
+      {/* step 2: after a customer is selected, the messenger pad and the produce card appear */}
+      {sukiId && (
+        <>
+      <div className="split split-70-30" hidden={showSummary}>
+        <div ref={produceRef}>
+          <ProduceEncoder
+            veggies={veggies}
+            quantities={quantities}
+            onChange={changeQty}
+            locked={locked}
+            onToggleLock={toggleLock}
           />
-          Pahabol (late order)
-        </label>
-
-        {error && <p>{error}</p>}
-        <div>
-          <button onClick={saveOrder} disabled={saving || !sukiId || lines.length === 0}>
-            {saving ? 'Saving...' : 'Save Order'}
-          </button>
         </div>
-        {!sukiId && <p>Select a suki first.</p>}
+        <div>
+          <PastePad
+            text={padText}
+            done={padDone}
+            onChange={(text, done) => {
+              setPadText(text)
+              setPadDone(done)
+            }}
+            height={padFull ? produceH : null}
+            onNeed={onPadNeed}
+          />
+          {!padFull && continueBlock('side')}
+        </div>
       </div>
+
+      {/* the pad is as tall as the produce card: the Continue block moves under both */}
+      <div hidden={showSummary}>{padFull && continueBlock('bottom')}</div>
+
+      {/* order summary: opens after Continue */}
+      {showSummary && (
+      <Card id="order-summary">
+        {/* title on the left, Pahabol on the right */}
+        <div className="summary-head">
+          <h2>Order Summary</h2>
+          <label>
+            <input
+              type="checkbox"
+              checked={isPahabol}
+              onChange={(e) => setIsPahabol(e.target.checked)}
+            />
+            Pahabol (Late Order)
+          </label>
+        </div>
+
+        <p className="summary-customer">
+          Suki Customer Name:{' '}
+          <Badge kind="customer">
+            {customer?.full_name}
+            {customer?.messenger_name && ' (' + customer.messenger_name + ')'}
+          </Badge>
+        </p>
+
+        {/* one row per veggie in columns: (circle) qty - unit name variant size = price */}
+        <div className="summary-lines">
+          {lines.map((l) => (
+            <div className="summary-line" key={l.variantId}>
+              <span className="col-dot">
+                <Icon name="circle" size={14} />
+              </span>
+              <span className="col-qty">{l.qty}</span>
+              <span className="col-sep">-</span>
+              <span className="col-unit">{l.unit}</span>
+              <strong className="col-veggie">{l.name}</strong>
+              <span className="col-variant">{l.quality}</span>
+              <span className="col-size">{l.size}</span>
+              <span className="col-sep">=</span>
+              <span className="col-price">{money(l.total)}</span>
+            </div>
+          ))}
+        </div>
+        {lines.length === 0 && <p>No items yet.</p>}
+        {error && <p>{error}</p>}
+
+        {/* total on the left, buttons on the right */}
+        <div className="summary-foot">
+          <div className="summary-total">Total: {money(total)}</div>
+          <div className="modal-actions">
+            <Button variant="danger" onClick={() => setShowSummary(false)}>
+              Back to Selecting Veggies
+            </Button>
+            <Button onClick={saveOrder} disabled={saving || !sukiId || lines.length === 0}>
+              {saving ? 'Saving...' : 'Submit Order'}
+            </Button>
+          </div>
+        </div>
+      </Card>
+      )}
+        </>
+      )}
     </div>
   )
 }

@@ -65,7 +65,7 @@ a {
 }
 
 .sidebar {
-  width: 260px;
+  width: 320px;
   flex: none;
   box-sizing: border-box;
   padding: 20px 16px;
@@ -128,18 +128,6 @@ a {
   color: var(--white);
   font-size: 0.9rem;
   word-break: break-all;
-}
-
-.sidebar .box button {
-  margin-top: 8px;
-  width: 100%;
-  background: transparent;
-  color: var(--white);
-  border-color: var(--white);
-}
-
-.sidebar .box button:hover {
-  background: rgba(255, 255, 255, 0.15);
 }
 
 .main {
@@ -229,7 +217,7 @@ textarea {
   border-radius: var(--radius);
 }
 
-input:not([type='checkbox']):not([type='number']):not([type='date']) {
+input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
   width: min(100%, 360px);
 }
 
@@ -461,7 +449,7 @@ button.veggie-box:hover {
 
 /* ---------- cycle box in the sidebar ---------- */
 .cycle-status {
-  margin-bottom: 16px;
+  margin-bottom: 0;
   padding: 12px;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: var(--radius);
@@ -507,3 +495,1894 @@ button.veggie-box:hover {
   background: #163a20;
   border-color: #163a20;
 }
+
+/* =========================================================
+   Design pass 1: page frame, Orders page
+   ========================================================= */
+
+/* page title and the small line under it */
+.page-head {
+  margin-bottom: 16px;
+}
+
+.page-head h1 {
+  margin-bottom: 4px;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+/* big numbers at the top of a page */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  flex: 1;
+  min-width: 180px;
+  box-sizing: border-box;
+  padding: 16px 20px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.stat-label {
+  display: block;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.stat-value {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--green-900);
+}
+
+/* search, sort and filter in one row */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar input,
+.toolbar select {
+  margin: 0;
+}
+
+.toolbar input:not([type='checkbox']) {
+  flex: 1;
+  min-width: 220px;
+}
+
+.toolbar label {
+  display: flex;
+  align-items: center;
+  margin-left: 8px;
+}
+
+/* cycle steps in a row */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  color: var(--muted);
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.step-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.step.done {
+  color: var(--green-900);
+  font-weight: 700;
+  background: var(--green-100);
+  border-color: var(--green-700);
+}
+
+.step.done .step-no {
+  color: var(--white);
+  background: var(--green-700);
+  border-color: var(--green-700);
+}
+
+/* "Needed the Most" bars */
+.demand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.demand-name {
+  width: 140px;
+  flex: none;
+}
+
+.demand-bar {
+  flex: 1;
+  height: 18px;
+  background: var(--green-100);
+  border-radius: 2px;
+}
+
+.demand-fill {
+  height: 100%;
+  background: var(--green-700);
+  border-radius: 2px;
+}
+
+.demand-qty {
+  width: 120px;
+  flex: none;
+  text-align: right;
+  font-weight: 600;
+}
+
+/* order cards side by side */
+.order-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.order-card {
+  margin-bottom: 0;
+}
+
+.order-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.order-head h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.order-code {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.order-line {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  font-size: 1.3rem;
+}
+
+/* progress colors of an order */
+.badge.status-confirmed {
+  background: #e8ebe6;
+  border-color: #8a958d;
+}
+
+.badge.status-sourcing {
+  background: #fff1b8;
+  border-color: #b8900a;
+}
+
+.badge.status-packed {
+  background: var(--green-100);
+  border-color: var(--green-700);
+}
+
+.badge.status-out_for_delivery {
+  background: #ffd9b0;
+  border-color: #c0600a;
+}
+
+.badge.status-delivered {
+  color: var(--white);
+  background: var(--green-700);
+  border-color: var(--green-700);
+}
+
+.badge.pahabol {
+  background: var(--yellow);
+  border-color: #b8900a;
+}
+
+/* =========================================================
+   Sidebar: account box and cycle at the bottom
+   ========================================================= */
+.sidebar .account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.account-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.account-info strong {
+  font-size: 1.05rem;
+}
+
+/* round-free square button with only a picture */
+.icon-btn {
+  flex: none;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* role labels */
+.badge.role-admin {
+  background: var(--yellow);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.badge.role-staff {
+  background: var(--green-100);
+  color: var(--ink);
+  border-color: var(--green-700);
+}
+
+/* role next to the name, in one row */
+.account-info {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Current Cycle box ---------- */
+.cycle-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+/* label on the left, weekday pill on the right */
+.cycle-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* pill with only an outline: same color as the box behind it */
+.badge.outline {
+  background: transparent;
+  border-color: currentColor;
+}
+
+.cycle-text {
+  font-size: 0.9rem;
+}
+
+/* ---------- Orders page: top area in two columns ---------- */
+.orders-top {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.6fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* the steps are a list in the narrow left box */
+.orders-top .steps {
+  flex-direction: column;
+}
+
+.orders-top .step {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 800px) {
+  .orders-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- This Cycle card ---------- */
+/* title and dates on one row */
+.cycle-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+
+.cycle-head h2 {
+  margin: 0;
+}
+
+.cycle-dates {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* steps up to 5: a line joins one step to the next (under the number circle) */
+.orders-top .steps {
+  gap: 16px;
+}
+
+.orders-top .step {
+  position: relative;
+}
+
+.orders-top .step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 26px;
+  width: 2px;
+  height: 16px;
+  background: var(--line);
+}
+
+.orders-top .step.done:not(:last-child)::after {
+  background: var(--green-700);
+}
+
+/* steps count on the left, close button on the right */
+.cycle-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cycle-foot button {
+  margin: 4px 0;
+}
+
+/* dates at the right end of the This Cycle title row */
+.cycle-head {
+  justify-content: space-between;
+}
+
+/* ---------- Needed the Most: ranked, 2 columns of 5 ---------- */
+.demand-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(5, auto);
+  grid-auto-flow: column;
+  gap: 4px 24px;
+}
+
+.demand-rank {
+  width: 26px;
+  flex: none;
+  color: var(--muted);
+  font-weight: 700;
+  text-align: right;
+}
+
+.demand-name {
+  width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demand-bar {
+  min-width: 30px;
+}
+
+.demand-qty {
+  width: 84px;
+  font-size: 0.9rem;
+}
+
+/* one column on small screens */
+@media (max-width: 800px) {
+  .demand-list {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+}
+
+/* ---------- pagination ---------- */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.pagination button {
+  margin: 0;
+}
+
+/* ---------- Orders top area: equal height, cards fill the space ---------- */
+.orders-top {
+  align-items: stretch;
+  margin-bottom: 32px;
+}
+
+.orders-top > div {
+  display: flex;
+  flex-direction: column;
+}
+
+/* the big card in each column grows to the bottom of the area */
+.orders-top > div > .box {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.orders-top .cycle-foot {
+  margin-top: auto;
+}
+
+/* ranked rows: filled rows are small cards, empty ones are hollow */
+.demand-list {
+  flex: 1;
+  grid-template-rows: repeat(5, 1fr);
+}
+
+.demand-row {
+  box-sizing: border-box;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--cream);
+}
+
+.demand-row.empty {
+  background: transparent;
+  border-style: dashed;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+/* bottom line of the card */
+.pagination {
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.pagination-summary {
+  font-weight: 700;
+}
+
+.pagination-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pagination-buttons button {
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  .demand-list {
+    grid-template-rows: none;
+  }
+}
+
+/* ---------- dropdowns: our own arrow, centered ---------- */
+select {
+  appearance: none;
+  padding-right: 42px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1 1.5l6 6 6-6' stroke='%2326332a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px 9px;
+}
+
+/* ---------- toggle button: green when on, red when off ---------- */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.toggle.on {
+  color: var(--green-900);
+  background: var(--green-100);
+  border-color: var(--green-700);
+}
+
+.toggle.off {
+  color: #8a1c15;
+  background: #f6c9c5;
+  border-color: var(--red);
+}
+
+/* ---------- order card: lines in columns ---------- */
+/* qty - unit  veggie  variant | size  note   (every line shares the same columns) */
+.order-lines {
+  display: grid;
+  grid-template-columns: auto auto auto 1fr auto auto auto;
+  column-gap: 8px;
+  align-items: center;
+}
+
+.order-line {
+  display: contents;
+}
+
+.order-line > * {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.col-qty {
+  text-align: right;
+  font-weight: 700;
+}
+
+.col-sep {
+  color: var(--muted);
+}
+
+.col-unit,
+.col-variant,
+.col-size {
+  white-space: nowrap;
+}
+
+.col-variant,
+.col-size {
+  color: var(--ink);
+}
+
+/* progress dropdown and the packed weights button side by side */
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.order-actions select,
+.order-actions button {
+  margin: 0;
+}
+
+.order-actions select {
+  flex: 1;
+  min-width: 170px;
+}
+
+/* ---------- order card: one straight line between rows ---------- */
+/* no gap between columns (a gap would break the line), spacing is padding instead */
+.order-lines {
+  column-gap: 0;
+}
+
+.order-line > * {
+  padding: 8px 5px;
+}
+
+.order-line > :first-child {
+  padding-left: 0;
+}
+
+/* ---------- order card: action row ---------- */
+/* normal: dropdown and button side by side, never on two lines */
+.order-actions {
+  flex-wrap: nowrap;
+}
+
+.order-actions select {
+  min-width: 0;
+}
+
+.order-actions button {
+  flex: none;
+}
+
+/* typing weights: dropdown alone on top, Save Weights and Cancel on the second line */
+.order-actions.editing {
+  flex-wrap: wrap;
+}
+
+.order-actions.editing select {
+  flex: 1 1 100%;
+}
+
+/* ---------- red button (cancel, delete) ---------- */
+.btn-danger {
+  color: var(--white);
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.btn-danger:hover {
+  background: #8f1d17;
+  border-color: #8f1d17;
+}
+
+/* ---------- order card: action row as a grid (cannot wrap by accident) ---------- */
+/* normal: the dropdown takes the free space, the button its own width, one row */
+.order-actions,
+.order-actions.editing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.order-actions select {
+  width: 100%;
+}
+
+/* typing weights: dropdown on top over the full width, then Save Weights and Cancel 50% / 50% */
+.order-actions.editing {
+  grid-template-columns: 1fr 1fr;
+}
+
+.order-actions.editing select {
+  grid-column: 1 / -1;
+}
+
+.order-actions.editing button {
+  width: 100%;
+}
+
+/* ---------- order card: normal mode = dropdown and button, each on its own row ---------- */
+.order-actions {
+  grid-template-columns: 1fr;
+}
+
+.order-actions button {
+  width: 100%;
+}
+
+/* typing weights: dropdown on top, Save Weights and Cancel share the second row */
+.order-actions.editing {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ---------- packed weights: a dashed card beside the order ---------- */
+/* not editing: the wrapper does not exist visually, the card is a normal grid item */
+.order-pair {
+  display: contents;
+}
+
+/* editing: the pair takes two columns of the order grid, side by side */
+.order-pair.editing {
+  display: grid;
+  grid-column: span 2;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.packed-card {
+  margin-bottom: 0;
+  background: var(--cream);
+  border: 2px dashed var(--muted);
+}
+
+/* packed weights rows: [box] x unit - veggie variant | size (same columns on every row) */
+.packed-lines {
+  display: grid;
+  grid-template-columns: auto auto auto auto 1fr auto auto auto;
+  align-items: center;
+}
+
+.packed-line {
+  display: contents;
+}
+
+/* every cell has the line under it, so the line is one straight line */
+.packed-line > * {
+  padding: 8px 5px;
+  border-bottom: 1px solid var(--line);
+}
+
+.packed-box {
+  padding-left: 0;
+}
+
+.packed-box input {
+  width: 76px;
+  min-height: 40px;
+  margin: 0;
+}
+
+/* one column of cards: the pair uses the whole row */
+@media (max-width: 1000px) {
+  .order-pair.editing {
+    grid-column: 1 / -1;
+  }
+}
+
+/* quantity input (NumberInput): text box without arrows */
+.number-input {
+  width: 84px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+/* ---------- check icon in front of each order line ---------- */
+.order-lines {
+  grid-template-columns: auto auto auto auto 1fr auto auto auto;
+}
+
+.col-check {
+  display: inline-flex;
+  align-items: center;
+}
+
+.check-same {
+  color: var(--green-700);
+}
+
+.check-more {
+  color: #d9730d;
+}
+
+.check-less {
+  color: #d9a400;
+}
+
+.check-none {
+  color: var(--red);
+}
+
+/* ---------- packing weights: smaller boxes ---------- */
+.packed-box input {
+  width: 72px;
+  min-height: 36px;
+  padding: 2px 6px;
+  font-size: 0.9rem;
+}
+
+/* ---------- the order card and the packing card are always side by side ---------- */
+.order-pair.editing {
+  grid-template-columns: 1fr 1fr;
+}
+
+.order-pair.editing > * {
+  min-width: 0;
+}
+
+/* ---------- rows: every cell fills the row, so the lines are level ---------- */
+/* (before, short cells were centered and drew their line higher than tall cells) */
+.order-lines,
+.packed-lines {
+  align-items: stretch;
+}
+
+.order-line > *,
+.packed-line > * {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 56px; /* the same row height in the order card and the packing card */
+}
+
+.col-qty {
+  justify-content: flex-end;
+}
+
+/* ---------- packing weights card is wider than the order card ---------- */
+.order-pair.editing {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+}
+
+/* ---------- order list: 2 cards per row, all the same width and height ---------- */
+.order-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr; /* every row as tall as the tallest card */
+  align-items: stretch;
+}
+
+/* the total and the buttons stay at the bottom of every card */
+.order-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.order-card .order-lines {
+  flex: 1;
+  align-content: start;
+}
+
+/* one order in packing mode: the pair uses the whole row, rows are as tall as needed */
+.order-pair.editing {
+  grid-column: 1 / -1;
+}
+
+.order-grid:has(.order-pair.editing) {
+  grid-auto-rows: auto;
+}
+
+/* small screens: one card per row */
+@media (max-width: 1100px) {
+  .order-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- bar shown while packing one order ---------- */
+.packing-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.packing-bar button {
+  margin: 0;
+}
+
+/* ---------- packing mode: order card 40%, Packing Weights card 60% ---------- */
+.order-pair.editing {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.order-pair.editing > * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* ---------- packing mode: order card 50%, Packing Weights card 50% ---------- */
+.order-pair.editing {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* ---------- progress card with arrows ---------- */
+.stepper {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.stepper .icon-btn {
+  align-self: stretch;
+  height: auto;
+  min-height: 56px;
+}
+
+.stepper-card {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.stepper-card .hint {
+  font-size: 0.85rem;
+}
+
+/* the card has the same color as the label of that step */
+.stepper-card.status-confirmed {
+  background: #e8ebe6;
+}
+.stepper-card.status-sourcing {
+  background: #fff1b8;
+}
+.stepper-card.status-packed {
+  background: var(--green-100);
+}
+.stepper-card.status-out_for_delivery {
+  background: #ffd9b0;
+}
+.stepper-card.status-delivered {
+  color: var(--white);
+  background: var(--green-700);
+}
+.stepper-card.status-delivered .hint {
+  color: var(--white);
+}
+
+/* buttons of the pop-up */
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.order-actions.editing .stepper {
+  grid-column: 1 / -1;
+}
+
+/* ---------- stepper fix: the arrow buttons stay square (the action row made every button 100% wide) ---------- */
+.order-actions .stepper .icon-btn,
+.order-actions.editing .stepper .icon-btn {
+  width: 48px;
+  min-width: 48px;
+  flex: none;
+}
+
+.order-actions .stepper .stepper-card {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ---------- action row by step ---------- */
+.order-actions .stepper {
+  grid-column: 1 / -1;
+}
+
+/* Packed: See Customer Details and Deliver share the row */
+.order-actions.two {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* customer details table inside the pop-up */
+.modal table th {
+  width: 40%;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---------- tooltip (shared component) ---------- */
+.tooltip-trigger {
+  cursor: help;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 100;
+  width: max-content;
+  max-width: 300px;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  font-size: 1.1rem; /* large so it is easy to read */
+  line-height: 1.4;
+  color: var(--ink);
+  background: #fffdf3;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  pointer-events: none; /* the tip never blocks the mouse */
+}
+
+.tip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.tip-row span:first-child {
+  font-weight: 700;
+}
+
+/* line between the title of a tip and its rows */
+.tip-title {
+  font-weight: 700;
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  border-bottom: 2px solid var(--ink);
+}
+
+/* a warning inside a pop-up */
+.warning {
+  padding: 10px 12px;
+  color: #8a1c15;
+  background: #f6c9c5;
+  border: 1px solid var(--red);
+  border-radius: var(--radius);
+}
+
+/* pop-up buttons sit on the right side */
+.modal-actions {
+  justify-content: flex-end;
+}
+
+.modal-actions button {
+  margin: 0;
+}
+
+/* ---------- empty state: big centered "nothing here" ---------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--muted);
+}
+
+.empty-state h2 {
+  margin: 16px 0 4px;
+  font-size: 2rem;
+  color: var(--ink);
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+/* ---------- New Order: customer picker ---------- */
+.picker-search {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.picker-search input {
+  flex: 1;
+  margin: 0;
+}
+
+.picker-search button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.picker-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.picker-list button {
+  width: auto;
+}
+
+/* picker buttons: border only, no background */
+.picker-search .btn-outline,
+.picker-list .btn-outline {
+  background: transparent;
+}
+
+/* customer buttons: dark text and a green border, no background */
+.picker-list .btn-outline {
+  color: var(--green-900);
+  background: transparent;
+  border-color: var(--green-700);
+  margin: 0;
+}
+
+.picker-list .btn-outline:hover {
+  color: var(--green-900);
+  background: var(--green-100);
+  border-color: var(--green-700);
+}
+
+/* quick add: solid green */
+.picker-search .btn-outline {
+  color: var(--white);
+  background: var(--green-700);
+  border-color: var(--green-700);
+  margin: 0;
+}
+
+.picker-search .btn-outline:hover {
+  color: var(--white);
+  background: var(--green-900);
+  border-color: var(--green-900);
+}
+
+/* quick add: inputs and buttons in one row */
+.quick-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.quick-row input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.quick-row button {
+  flex: none;
+  margin: 0;
+}
+
+/* selected customer: name on the left, Change on the right */
+.picker-selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 1.1rem;
+}
+
+.picker-selected button {
+  margin: 0;
+}
+
+/* the selected customer name, big so it has focus */
+.badge.customer {
+  padding: 4px 16px;
+  font-size: 1.2rem;
+  background: var(--green-100);
+  border: 2px solid var(--green-700);
+}
+
+/* ---------- produce card: veggie cards, 2 in a row ---------- */
+.veggie-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.veggie-card {
+  margin: 0;
+  text-align: center;
+}
+
+.veggie-card h3 {
+  margin: 4px 0 8px;
+}
+
+.veggie-icon {
+  display: flex;
+  justify-content: center;
+  color: var(--green-700);
+}
+
+/* New Order: produce 70%, messenger pad 30% */
+.split.split-70-30 > div:first-child {
+  flex: 7;
+}
+
+.split.split-70-30 > div:last-child {
+  flex: 3;
+}
+
+/* search bar takes the whole top of the produce card */
+.split input.produce-search:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
+  width: 100%;
+  margin: 0;
+}
+
+.veggie-card select {
+  width: 100%;
+  margin: 0 0 8px;
+}
+
+/* ---------- produce card: amount row and quick amounts ---------- */
+.qty-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.qty-row .number-input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+}
+
+.qty-row button {
+  flex: none;
+  margin: 0;
+}
+
+.qty-presets {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* quick amounts: border only, no background, dark label */
+.qty-presets .btn-outline {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--green-900);
+  background: transparent;
+  border-color: var(--green-700);
+}
+
+.qty-presets .btn-outline:hover {
+  color: var(--green-900);
+  background: var(--green-100);
+  border-color: var(--green-700);
+}
+
+/* inner card holding the amount and quick amounts */
+.qty-card {
+  margin: 0;
+  padding: 10px;
+}
+
+/* number box with a fixed label inside on the right */
+.number-box {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.number-box .number-input {
+  width: 100%;
+  margin: 0;
+  padding-right: 44px;
+}
+
+.number-suffix {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* number input background (light green tint) */
+.number-input {
+  background: var(--green-100);
+}
+
+.number-input:disabled {
+  background: #e4e8e1;
+  color: var(--muted);
+}
+
+/* row under the quick amounts: price and selected on the left, lock on the right */
+.qty-foot {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin-top: 8px;
+}
+
+.qty-summary {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  font-weight: 700;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.qty-foot .lock-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--green-900);
+  background: transparent;
+  border-color: var(--green-700);
+}
+
+.qty-foot .lock-btn:hover {
+  color: var(--green-900);
+  background: var(--green-100);
+}
+
+.veggie-card select:disabled {
+  background: #e4e8e1;
+  color: var(--muted);
+}
+
+/* qty card has the tint, the input goes back to white */
+.qty-card {
+  background: var(--green-100);
+}
+
+.number-input {
+  background: var(--white);
+}
+
+/* veggie top: icon left, size and quality buttons right in 2 columns */
+.veggie-top {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.veggie-left {
+  flex: none;
+  width: 30%;
+  text-align: center;
+}
+
+.variant-cols {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.variant-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* size and quality buttons: selected = filled, others = border only */
+.variant-btn {
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 6px;
+}
+
+.variant-btn.btn-outline {
+  color: var(--green-900);
+  background: transparent;
+  border-color: var(--green-700);
+}
+
+.variant-btn.btn-outline:hover {
+  background: var(--green-100);
+}
+
+.variant-btn:disabled {
+  opacity: 0.6;
+}
+
+/* the price card now fills the bottom of the amount card */
+.qty-summary {
+  margin-top: 8px;
+  min-height: 40px;
+}
+
+/* inside the foot row the price card has no extra top space */
+.qty-foot .qty-summary {
+  margin-top: 0;
+}
+
+/* the amount rows have no card around them now */
+.qty-block {
+  margin: 0;
+}
+
+/* card around the amount, Clear and quick amounts */
+.qty-card {
+  margin: 0 0 8px;
+  padding: 10px;
+  background: var(--green-100);
+}
+
+/* more space under the amount card */
+.qty-card {
+  margin-bottom: 20px;
+}
+
+/* icon and name card */
+.veggie-top .veggie-left {
+  margin: 0;
+  padding: 10px 8px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.veggie-left h3 {
+  margin: 4px 0 0;
+}
+
+/* quick amounts: orange background */
+.qty-presets .btn-outline {
+  color: var(--ink);
+  background: #f5a742;
+  border-color: #c0600a;
+}
+
+.qty-presets .btn-outline:hover {
+  color: var(--ink);
+  background: #e8912a;
+  border-color: #c0600a;
+}
+
+.qty-presets .btn-outline:disabled {
+  opacity: 0.5;
+}
+
+/* quick amounts: light green background */
+.qty-presets .btn-outline {
+  color: var(--green-900);
+  background: #c9e4c5;
+  border-color: var(--green-700);
+}
+
+.qty-presets .btn-outline:hover {
+  color: var(--green-900);
+  background: #aed6a8;
+  border-color: var(--green-700);
+}
+
+/* quick amounts: even lighter green */
+.qty-presets .btn-outline {
+  background: #eaf5e7;
+}
+
+.qty-presets .btn-outline:hover {
+  background: #d6ebd1;
+}
+
+/* messenger pad: more space between the checklist lines, checked = crossed out */
+.paste-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.paste-line label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.paste-line input[type='checkbox'] {
+  margin: 0;
+  flex: none;
+}
+
+.paste-line.done {
+  color: var(--muted);
+  background: transparent;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+/* locked veggie: what is selected */
+.lock-lines {
+  margin-top: 8px;
+  padding: 8px 10px;
+  text-align: left;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lock-lines > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Continue button under the messenger pad */
+.continue-btn {
+  width: 100%;
+  margin: 12px 0 0;
+}
+
+/* hidden parts really disappear (a class with display would show them) */
+.split[hidden] {
+  display: none;
+}
+
+/* ---------- order summary ---------- */
+.summary-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.summary-head h2 {
+  margin: 0;
+}
+
+.summary-head label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+/* columns: circle, qty, -, unit, name, variant, size, =, price */
+.summary-lines {
+  display: grid;
+  grid-template-columns: auto auto auto auto 1fr auto auto auto auto;
+  align-items: stretch;
+}
+
+.summary-line {
+  display: contents;
+}
+
+.summary-line > * {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.summary-line > :first-child {
+  padding-left: 0;
+  color: var(--green-700);
+}
+
+.summary-line .col-qty {
+  justify-content: flex-end;
+}
+
+.summary-line .col-price {
+  justify-content: flex-end;
+  font-weight: 700;
+}
+
+/* the name pill is as big as the label before it */
+.summary-customer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.summary-customer .badge.customer {
+  font-size: inherit;
+}
+
+/* filled circle in front of each line */
+.col-dot svg {
+  fill: currentColor;
+}
+
+/* total and buttons on one row */
+.summary-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.summary-total {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.summary-foot .modal-actions {
+  margin-top: 0;
+}
+
+/* more space above the customer name line */
+.summary-customer {
+  margin-top: 24px;
+}
+
+/* messenger name sits right under the customer name */
+.summary-customer.summary-messenger {
+  margin-top: 0;
+}
+
+/* locked: the button turns blue */
+.qty-foot .lock-btn.locked {
+  color: var(--white);
+  background: #2563a8;
+  border-color: #1b4a80;
+}
+
+.qty-foot .lock-btn.locked:hover {
+  color: var(--white);
+  background: #1b4a80;
+  border-color: #1b4a80;
+}
+
+/* locked button: darker blue */
+.qty-foot .lock-btn.locked {
+  background: #123a6b;
+  border-color: #0b2a52;
+}
+
+.qty-foot .lock-btn.locked:hover {
+  background: #0b2a52;
+  border-color: #0b2a52;
+}
+
+/* ---------- New Order: pad height, locked card, Continue block ---------- */
+/* each column is as tall as its own content (so the produce height can be measured) */
+.split.split-70-30 {
+  align-items: flex-start;
+}
+
+.paste-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin-bottom: 0;
+}
+
+.paste-card textarea {
+  flex: none;
+  height: 140px;
+  resize: none;
+  margin: 0 0 12px;
+  width: 100%;
+}
+
+/* the lines scroll inside the card */
+.paste-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.paste-scroll .paste-list {
+  margin-top: 0;
+}
+
+.continue-block {
+  margin-top: 16px;
+}
+
+.continue-block.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* under both cards: locked veggies below produce, Continue below the pad */
+.continue-block.bottom {
+  display: grid;
+  grid-template-columns: 7fr 3fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.continue-block .locked-card {
+  margin: 0;
+}
+
+.continue-block .continue-btn {
+  margin: 0;
+}
+
+.locked-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.locked-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.locked-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+@media (max-width: 800px) {
+  .continue-block.bottom {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* the two big cards have no bottom margin, so the measured heights match exactly */
+.split.split-70-30 > div > .box {
+  margin-bottom: 0;
+}
+
+/* scrolling the checklist never scrolls the page behind it */
+.paste-scroll {
+  overscroll-behavior: contain;
+}
+
+/* under both cards: one full-width locked card with the button at its bottom right */
+.continue-block.bottom {
+  display: block;
+}
+
+.locked-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.locked-footer .continue-btn {
+  width: auto;
+  margin: 0;
+}
+
+/* locked veggies: 4 columns (name, variant, size, kilo), one straight line per row */
+.locked-grid {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  column-gap: 12px;
+}
+
+.locked-grid .locked-line {
+  display: contents;
+}
+
+.locked-grid .locked-line > * {
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.locked-grid .locked-line > :first-child {
+  white-space: normal;
+}
+
+/* saved order: code on the left, Edit checkbox on the right */
+.saved-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.saved-head h2 {
+  margin: 0;
+}
+
+.saved-head label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.saved-head input {
+  margin: 0;
+}
+
+/* the message can not be typed in until Edit is ticked */
+textarea.locked-text {
+  width: 100%;
+  color: var(--ink);
+  background: #eef0ec;
+  cursor: default;
+}
+
+textarea:not(.locked-text) {
+  width: 100%;
+}
+
+/* ---------- order card: sets of 5 lines that slide sideways ---------- */
+.lines-slider {
+  flex: none;
+  display: flex;
+  height: calc(56px * 5);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none; /* the circles show where you are */
+}
+
+.lines-slider::-webkit-scrollbar {
+  display: none;
+}
+
+/* one set = one full-width page */
+.lines-slider .order-lines {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  height: calc(56px * 5);
+  grid-auto-rows: 56px;
+  align-content: start;
+  scroll-snap-align: start;
+}
+
+.lines-slider .order-line > * {
+  min-height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.set-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.set-dot {
+  width: 14px;
+  height: 14px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 2px solid var(--green-700);
+  border-radius: 50%;
+}
+
+.set-dot:hover,
+.set-dot.on {
+  background: var(--green-700);
+}
+
+/* a veggie without a price in the produce card */
+.no-price {
+  text-align: center;
+  color: var(--muted);
+}
+
+.no-price h3 {
+  margin: 4px 0;
+  color: var(--ink);
+}
+
+.no-price p {
+  margin: 4px 0 8px;
+}
+

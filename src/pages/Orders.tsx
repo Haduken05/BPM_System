@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useCycle, useIntake, useOrders } from '../lib/queries'
@@ -10,6 +10,11 @@ import DemandSummary from '../components/DemandSummary'
 import OrderCard from '../components/OrderCard'
 import CycleProgress from '../components/CycleProgress'
 import NoCycle from '../components/NoCycle'
+import Button from '../components/ui/Button'
+import Card from '../components/ui/Card'
+import EmptyState from '../components/ui/EmptyState'
+import Stat from '../components/ui/Stat'
+import ToggleButton from '../components/ui/ToggleButton'
 
 export default function Orders() {
   const queryClient = useQueryClient()
@@ -26,6 +31,35 @@ export default function Orders() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [pahabolOnly, setPahabolOnly] = useState(false)
   const [search, setSearch] = useState('')
+
+  // packing mode: one order at a time, the other orders are hidden
+  const [packingId, setPackingId] = useState<string | null>(null)
+  const focus = orders.find((o) => o.id === packingId) ?? null
+  const barRef = useRef<HTMLDivElement>(null)
+  const scrollBefore = useRef(0)
+  const wasPacking = useRef(false)
+
+  function openPacking(id: string) {
+    scrollBefore.current = window.scrollY // remember the place in the list
+    setPackingId(id)
+  }
+
+  // scroll to the packing bar when it opens, and back to the old place when it closes
+  useEffect(() => {
+    if (packingId) barRef.current?.scrollIntoView({ block: 'start' })
+    else if (wasPacking.current) window.scrollTo(0, scrollBefore.current)
+    wasPacking.current = !!packingId
+  }, [packingId])
+
+  // Esc closes packing mode
+  useEffect(() => {
+    if (!packingId) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPackingId(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [packingId])
 
   // change the progress of an order
   async function changeStatus(id: string, status: string) {
@@ -71,32 +105,63 @@ export default function Orders() {
 
   return (
     <div>
-      <h1>Orders</h1>
+      <div className="page-head">
+        <h1>Orders</h1>
+        <p className="hint">Every order of this cycle, and where it is now.</p>
+      </div>
       {error && <p>{error}</p>}
 
-      {cycleQuery.data && (
-        <CycleProgress cycle={cycleQuery.data} orders={orders} harvestLines={harvestLines} />
-      )}
-
-      <DemandSummary orders={orders} />
-
-      <div className="box">
-        <strong>{orders.length} orders</strong> this week, total {money(weekTotal)}
+      {/* left: this cycle. right: the 3 numbers, then needed the most */}
+      <div className="orders-top">
+        <div>
+          {cycleQuery.data && (
+            <CycleProgress cycle={cycleQuery.data} orders={orders} harvestLines={harvestLines} />
+          )}
+        </div>
+        <div>
+          <div className="stats">
+            <Stat label="Orders" value={orders.length} />
+            <Stat label="Week total" value={money(weekTotal)} />
+            <Stat
+              label="Delivered"
+              value={orders.filter((o) => o.status === 'delivered').length + ' of ' + orders.length}
+            />
+          </div>
+          <DemandSummary orders={orders} />
+        </div>
       </div>
 
-      {/* sort and filter */}
-      <div className="box">
+      {/* packing mode: only this order is shown */}
+      {focus && (
+        <div ref={barRef}>
+          <Card className="packing-bar">
+            <div>
+              <strong>
+                Packing {focus.code} - {focus.suki?.full_name}
+              </strong>
+              <div className="hint">The other orders are hidden. Save or cancel to see them again (Esc also cancels).</div>
+            </div>
+            <Button variant="outline" onClick={() => setPackingId(null)}>
+              Back to all orders
+            </Button>
+          </Card>
+        </div>
+      )}
+
+      {/* sort and filter (paused while packing) */}
+      <Card className="toolbar">
         <input
           placeholder="Search code or customer"
           value={search}
+          disabled={!!focus}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <select value={sort} onChange={(e) => setSort(e.target.value)}>
+        <select value={sort} disabled={!!focus} onChange={(e) => setSort(e.target.value)}>
           <option value="big">Big to small</option>
           <option value="small">Small to big</option>
           <option value="new">Newest first</option>
         </select>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+        <select value={statusFilter} disabled={!!focus} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="all">All progress</option>
           {Object.entries(STATUS_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
@@ -104,26 +169,29 @@ export default function Orders() {
             </option>
           ))}
         </select>
-        <label>
-          <input
-            type="checkbox"
-            checked={pahabolOnly}
-            onChange={(e) => setPahabolOnly(e.target.checked)}
-          />
-          Pahabol only
-        </label>
-      </div>
+        <ToggleButton label="Pahabol Only" pressed={pahabolOnly} onChange={setPahabolOnly} disabled={!!focus} />
+      </Card>
 
       {/* order list */}
-      {shown.map((o) => (
-        <OrderCard
-          key={o.id}
-          order={o}
-          onStatus={changeStatus}
-          onChanged={() => queryClient.invalidateQueries()}
-        />
-      ))}
-      {shown.length === 0 && <p>No orders found.</p>}
+      <div className="order-grid">
+        {(focus ? [focus] : shown).map((o) => (
+          <OrderCard
+            key={o.id}
+            order={o}
+            packing={o.id === packingId}
+            onPacking={(open) => (open ? openPacking(o.id) : setPackingId(null))}
+            onStatus={changeStatus}
+            onChanged={() => queryClient.invalidateQueries()}
+          />
+        ))}
+      </div>
+      {!focus && shown.length === 0 && (
+        <EmptyState icon="search-x" title="No Orders Found">
+          {orders.length === 0
+            ? 'There are no orders in this cycle yet.'
+            : 'Try a different search or change the filters.'}
+        </EmptyState>
+      )}
     </div>
   )
 }

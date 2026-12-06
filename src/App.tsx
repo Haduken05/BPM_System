@@ -7,14 +7,20 @@ import Layout from './components/Layout'
 import RequireAuth from './components/RequireAuth'
 import Login from './pages/Login'
 import Settings from './pages/Settings'
+import VegetablesSettings from './pages/VegetablesSettings'
 import Customers from './pages/Customers'
 import NewOrder from './pages/NewOrder'
 import Orders from './pages/Orders'
-import Suppliers from './pages/Suppliers'
-import Supplies from './pages/Supplies'
+import HarvestLog from './pages/HarvestLog'
+import Stock from './pages/Stock'
 import Analytics from './pages/Analytics'
 import Track from './pages/Track'
 import TestConnection from './pages/TestConnection'
+
+// drawing look (wobbly pencil borders): true = on, false = clean look
+// the sketch rules live in src/sketch.css and only work when <html> has the class "sketch"
+const SKETCH_UI = false
+document.documentElement.classList.toggle('sketch', SKETCH_UI)
 
 const ONE_DAY = 1000 * 60 * 60 * 24
 
@@ -29,7 +35,7 @@ const CACHE_KEY = 'bpm-cache'
 const persister = createSyncStoragePersister({ storage: window.localStorage, key: CACHE_KEY })
 
 // change this text when the shape of the data changes, so old saved copies are thrown away
-const CACHE_VERSION = 'v1'
+const CACHE_VERSION = 'v2'
 
 export default function App() {
   return (
@@ -57,10 +63,18 @@ export default function App() {
               <Route path="/orders" element={<Orders />} />
               <Route path="/orders/new" element={<NewOrder />} />
               <Route path="/customers" element={<Customers />} />
-              <Route path="/suppliers" element={<Suppliers />} />
-              <Route path="/supplies" element={<Supplies />} />
+              <Route path="/harvest" element={<HarvestLog />} />
+              <Route path="/stock" element={<Stock />} />
+              <Route path="/vegetables" element={<VegetablesSettings />} />
+
+              {/* old addresses still work */}
+              <Route path="/suppliers" element={<Navigate to="/harvest" replace />} />
+              <Route path="/supplies" element={<Navigate to="/stock" replace />} />
               <Route path="/analytics" element={<Analytics />} />
               <Route path="/settings" element={<Settings />} />
+
+              {/* any other address: go to orders (login first if needed) */}
+              <Route path="*" element={<Navigate to="/orders" replace />} />
             </Route>
           </Routes>
         </BrowserRouter>

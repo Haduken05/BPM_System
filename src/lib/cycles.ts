@@ -1,9 +1,7 @@
 import { getDb } from './queries'
-import { canStartToday } from './cycleDates'
 
-// start a new cycle (it starts today, only allowed on a Thursday)
+// start a new cycle (it starts today, on any day)
 export async function startCycle(): Promise<string | null> {
-  if (!canStartToday()) return 'A cycle can only be started on a Thursday.'
   const today = new Date().toLocaleDateString('en-CA') // YYYY-MM-DD
   const { error } = await getDb().from('cycles').insert({ week_start: today })
   if (!error) return null

@@ -9,7 +9,7 @@ import NoCycle from '../components/NoCycle'
 // usual sources, new ones can be typed
 const DEFAULT_SOURCES = ['Farm Staff GC', 'Dasma Kadiwa', 'Local Farmers', 'TJ']
 
-export default function Suppliers() {
+export default function HarvestLog() {
   const queryClient = useQueryClient()
 
   // these 3 load at the same time
@@ -48,11 +48,11 @@ export default function Suppliers() {
   const loadError = cycleQuery.error ?? intakeQuery.error ?? veggiesQuery.error
   if (loadError) return <p>{loadError.message}</p>
 
-  if (!cycleId) return <NoCycle title="Suppliers" />
+  if (!cycleId) return <NoCycle title="Harvest Log" />
 
   return (
     <div>
-      <h1>Suppliers</h1>
+      <h1>Harvest Log</h1>
       <p>Log what the farmers and suppliers actually harvested this week.</p>
       {error && <p>{error}</p>}
 

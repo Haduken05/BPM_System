@@ -2,19 +2,23 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../lib/AuthContext'
 import CycleStatus from './CycleStatus'
 import CyclePrompt from './CyclePrompt'
+import Badge from './ui/Badge'
+import Card from './ui/Card'
+import IconButton from './ui/IconButton'
 
 // sidebar links
 const NAV = [
   { to: '/orders', label: 'Orders' },
   { to: '/customers', label: 'Customer Profiles' },
-  { to: '/suppliers', label: 'Suppliers' },
-  { to: '/supplies', label: 'Supplies' },
+  { to: '/harvest', label: 'Harvest Log' },
+  { to: '/stock', label: 'Stock' },
   { to: '/analytics', label: 'Analytics & Sales', adminOnly: true },
+  { to: '/vegetables', label: 'Vegetables Settings' },
   { to: '/settings', label: 'Settings' },
 ]
 
 export default function Layout() {
-  const { session, role, signOut } = useAuth()
+  const { session, role, displayName, signOut } = useAuth()
 
   return (
     <div className="layout">
@@ -23,7 +27,6 @@ export default function Layout() {
         <NavLink to="/orders/new" className="new-order">
           + New Order
         </NavLink>
-        <CycleStatus />
         <nav>
           {NAV.filter((n) => !n.adminOnly || role === 'admin').map((n) => (
             <div key={n.to}>
@@ -34,12 +37,17 @@ export default function Layout() {
           ))}
         </nav>
 
-        {/* who is logged in */}
-        <div className="box">
-          <div>{session?.user.email}</div>
-          <div>Role: {role ?? '...'}</div>
-          <button onClick={signOut}>Log out</button>
-        </div>
+        {/* who is logged in: name, role, logout */}
+        <Card className="account" title={session?.user.email}>
+          <div className="account-info">
+            <strong>{displayName}</strong>
+            {role && <Badge kind={'role-' + role}>{role === 'admin' ? 'Admin' : 'Staff'}</Badge>}
+          </div>
+          <IconButton icon="logout" label="Log out" onClick={signOut} />
+        </Card>
+
+        {/* current cycle at the very bottom */}
+        <CycleStatus />
       </aside>
       <main className="main">
         <Outlet />

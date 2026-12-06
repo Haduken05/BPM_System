@@ -1,0 +1,478 @@
+/* =========================================================
+   SKETCH STYLE (drawn on paper)
+   Every rule here starts with "html.sketch", so it only works when
+   SKETCH_UI is true in src/App.tsx. Set it to false for the clean style.
+   ========================================================= */
+
+html.sketch {
+  --pencil: #26332a;
+}
+
+/* in the dark sidebar the pencil becomes chalk */
+html.sketch .sidebar {
+  --pencil: #f4f1e6;
+}
+
+/* everything that is "drawn" */
+html.sketch .box,
+html.sketch .stat,
+html.sketch .step,
+html.sketch .modal,
+html.sketch .poster,
+html.sketch .cycle-status,
+html.sketch .veggie-box,
+html.sketch button,
+html.sketch .sidebar a.new-order {
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+html.sketch .box::before,
+html.sketch .stat::before,
+html.sketch .step::before,
+html.sketch .modal::before,
+html.sketch .poster::before,
+html.sketch .cycle-status::before,
+html.sketch .veggie-box::before,
+html.sketch button::before,
+html.sketch .sidebar a.new-order::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  background: var(--fill, var(--white));
+  border: 2px solid var(--pencil);
+  border-radius: 3px;
+  filter: url(#wobble);
+  pointer-events: none;
+}
+
+/* what is inside each drawn thing */
+html.sketch .box {
+  --fill: var(--white);
+}
+
+html.sketch .box .box {
+  --fill: var(--cream);
+}
+
+html.sketch .stat,
+html.sketch .modal,
+html.sketch .poster {
+  --fill: var(--white);
+}
+
+html.sketch .step {
+  --fill: var(--cream);
+}
+
+html.sketch .step.done {
+  --fill: var(--green-100);
+}
+
+html.sketch .veggie-box {
+  --fill: var(--white);
+}
+
+html.sketch .veggie-box.selected,
+html.sketch button.veggie-box:hover {
+  --fill: var(--green-100);
+}
+
+html.sketch .cycle-status {
+  --fill: transparent;
+}
+
+html.sketch .cycle-status.warn {
+  --fill: var(--yellow);
+  --pencil: var(--ink);
+}
+
+html.sketch .sidebar .box {
+  --fill: rgba(255, 255, 255, 0.1);
+}
+
+html.sketch .sidebar a.new-order {
+  --fill: var(--yellow);
+  --pencil: var(--ink);
+}
+
+html.sketch .sidebar a.new-order:hover {
+  --fill: #e4b41f;
+}
+
+/* ---------- buttons ---------- */
+html.sketch button {
+  --fill: var(--green-700);
+  margin: 4px 10px 8px 0;
+}
+
+html.sketch button:hover {
+  --fill: var(--green-900);
+}
+
+html.sketch button:active {
+  transform: translate(1px, 1px);
+}
+
+html.sketch button:disabled {
+  --fill: #d6ddd3;
+  --pencil: var(--muted);
+}
+
+/* outline button (small actions, tables, sidebar) */
+html.sketch .btn-outline,
+html.sketch table button {
+  --fill: var(--white);
+  color: var(--green-900);
+}
+
+html.sketch .btn-outline:hover,
+html.sketch table button:hover {
+  --fill: var(--green-100);
+  color: var(--green-900);
+}
+
+/* outline button on the dark sidebar */
+html.sketch .sidebar .btn-outline {
+  --fill: transparent;
+  color: var(--white);
+}
+
+html.sketch .sidebar .btn-outline:hover {
+  --fill: rgba(255, 255, 255, 0.18);
+  color: var(--white);
+}
+
+html.sketch .cycle-status.warn .btn-outline {
+  --fill: var(--green-900);
+  --pencil: var(--ink);
+  color: var(--white);
+}
+
+/* ---------- inputs: pencil outline, slightly uneven corners ---------- */
+html.sketch input,
+html.sketch select,
+html.sketch textarea {
+  border: 2px solid var(--pencil);
+  border-radius: 3px 4px 3px 5px / 4px 3px 5px 3px;
+}
+
+html.sketch input:focus,
+html.sketch select:focus,
+html.sketch textarea:focus {
+  border-color: var(--green-700);
+  background-color: #fffdf3;
+}
+
+html.sketch input[type='checkbox'] {
+  border: 0;
+}
+
+/* tables: pencil lines */
+html.sketch th {
+  border-bottom: 2px solid var(--pencil);
+}
+
+html.sketch td {
+  border-bottom: 1px dashed var(--muted);
+}
+
+html.sketch .badge {
+  --fill: var(--green-100);
+  --pencil: var(--line);
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+  border-color: transparent !important;
+  white-space: nowrap;
+}
+
+html.sketch .badge::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  background: var(--fill);
+  border: 2px solid var(--pencil);
+  border-radius: 3px;
+  filter: url(#wobble-small);
+  pointer-events: none;
+}
+
+html.sketch .badge.fresh,
+html.sketch .badge.status-packed,
+html.sketch .badge.role-staff {
+  --fill: var(--green-100);
+  --pencil: var(--green-700);
+}
+
+html.sketch .badge.prioritize,
+html.sketch .badge.status-sourcing {
+  --fill: #fff1b8;
+  --pencil: #b8900a;
+}
+
+html.sketch .badge.near,
+html.sketch .badge.status-out_for_delivery {
+  --fill: #ffd9b0;
+  --pencil: #c0600a;
+}
+
+html.sketch .badge.expired {
+  --fill: #f6c9c5;
+  --pencil: var(--red);
+}
+
+html.sketch .badge.status-confirmed {
+  --fill: #e8ebe6;
+  --pencil: #8a958d;
+}
+
+html.sketch .badge.status-delivered {
+  --fill: var(--green-700);
+  --pencil: var(--green-900);
+}
+
+html.sketch .badge.pahabol {
+  --fill: var(--yellow);
+  --pencil: #b8900a;
+}
+
+html.sketch .badge.role-admin {
+  --fill: var(--yellow);
+  --pencil: var(--ink);
+}
+
+/* outline pill: no fill, border in the text color */
+html.sketch .badge.outline {
+  --fill: transparent;
+  --pencil: currentColor;
+}
+
+/* toggle button colors (green on, red off) */
+html.sketch .toggle.on {
+  --fill: var(--green-100);
+  --pencil: var(--green-700);
+  color: var(--green-900);
+}
+
+html.sketch .toggle.on:hover {
+  --fill: #d3e6cd;
+  color: var(--green-900);
+}
+
+html.sketch .toggle.off {
+  --fill: #f6c9c5;
+  --pencil: var(--red);
+  color: #8a1c15;
+}
+
+html.sketch .toggle.off:hover {
+  --fill: #f0b3ad;
+  color: #8a1c15;
+}
+
+/* red button */
+html.sketch .btn-danger {
+  --fill: var(--red);
+  --pencil: #5c0f0b;
+  color: var(--white);
+}
+
+html.sketch .btn-danger:hover {
+  --fill: #8f1d17;
+  color: var(--white);
+}
+
+/* dashed card for packed weights */
+html.sketch .packed-card {
+  --fill: var(--cream);
+}
+
+html.sketch .packed-card::before {
+  border-style: dashed;
+}
+
+/* progress card colors in the drawing look */
+html.sketch .stepper-card.status-confirmed {
+  --fill: #e8ebe6;
+}
+html.sketch .stepper-card.status-sourcing {
+  --fill: #fff1b8;
+}
+html.sketch .stepper-card.status-packed {
+  --fill: var(--green-100);
+}
+html.sketch .stepper-card.status-out_for_delivery {
+  --fill: #ffd9b0;
+}
+html.sketch .stepper-card.status-delivered {
+  --fill: var(--green-700);
+}
+
+/* tooltip: pencil outline with a small wobble */
+html.sketch .tooltip {
+  --fill: #fffdf3;
+  position: fixed;
+  isolation: isolate;
+  background: transparent;
+  border-color: transparent;
+}
+
+html.sketch .tooltip::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  background: var(--fill);
+  border: 2px solid var(--pencil);
+  border-radius: 3px;
+  filter: url(#wobble-small);
+  pointer-events: none;
+}
+
+/* picker buttons: border only, no background */
+html.sketch .picker-search .btn-outline,
+html.sketch .picker-list .btn-outline {
+  --fill: transparent;
+}
+
+/* customer buttons: dark text, no background. Quick add: solid green */
+html.sketch .picker-list .btn-outline {
+  --fill: transparent;
+  color: var(--green-900);
+}
+
+html.sketch .picker-list .btn-outline:hover {
+  --fill: var(--green-100);
+  color: var(--green-900);
+}
+
+html.sketch .picker-search .btn-outline {
+  --fill: var(--green-700);
+  color: var(--white);
+}
+
+html.sketch .picker-search .btn-outline:hover {
+  --fill: var(--green-900);
+  color: var(--white);
+}
+
+/* quick amounts: no background, dark label */
+html.sketch .qty-presets .btn-outline {
+  --fill: transparent;
+  color: var(--green-900);
+}
+
+html.sketch .qty-presets .btn-outline:hover {
+  --fill: var(--green-100);
+  color: var(--green-900);
+}
+
+/* lock button and number input fill in the drawing look */
+html.sketch .qty-foot .lock-btn {
+  --fill: transparent;
+  color: var(--green-900);
+}
+
+html.sketch .qty-foot .lock-btn:hover {
+  --fill: var(--green-100);
+}
+
+/* qty card tint, size and quality buttons */
+html.sketch .qty-card {
+  --fill: var(--green-100);
+}
+
+html.sketch .variant-btn.btn-outline {
+  --fill: transparent;
+  color: var(--green-900);
+}
+
+html.sketch .variant-btn.btn-primary {
+  --fill: var(--green-700);
+  color: var(--white);
+}
+
+/* quick amounts: orange */
+html.sketch .qty-presets .btn-outline {
+  --fill: #f5a742;
+  --pencil: #c0600a;
+  color: var(--ink);
+}
+
+html.sketch .qty-presets .btn-outline:hover {
+  --fill: #e8912a;
+  color: var(--ink);
+}
+
+/* quick amounts: light green */
+html.sketch .qty-presets .btn-outline {
+  --fill: #c9e4c5;
+  --pencil: var(--green-700);
+  color: var(--green-900);
+}
+
+html.sketch .qty-presets .btn-outline:hover {
+  --fill: #aed6a8;
+  color: var(--green-900);
+}
+
+/* quick amounts: even lighter green */
+html.sketch .qty-presets .btn-outline {
+  --fill: #eaf5e7;
+}
+
+html.sketch .qty-presets .btn-outline:hover {
+  --fill: #d6ebd1;
+}
+
+/* locked: blue button */
+html.sketch .qty-foot .lock-btn.locked {
+  --fill: #2563a8;
+  --pencil: #1b4a80;
+  color: var(--white);
+}
+
+html.sketch .qty-foot .lock-btn.locked:hover {
+  --fill: #1b4a80;
+  color: var(--white);
+}
+
+/* locked button: darker blue */
+html.sketch .qty-foot .lock-btn.locked {
+  --fill: #123a6b;
+  --pencil: #0b2a52;
+}
+
+html.sketch .qty-foot .lock-btn.locked:hover {
+  --fill: #0b2a52;
+}
+
+/* circles under the order lines: hand-drawn round dots */
+html.sketch .set-dot {
+  --fill: transparent;
+  --pencil: var(--green-700);
+  margin: 0;
+}
+
+html.sketch .set-dot::before {
+  border-radius: 50%;
+}
+
+html.sketch .set-dot:hover,
+html.sketch .set-dot.on {
+  --fill: var(--green-700);
+}

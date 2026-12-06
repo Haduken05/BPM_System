@@ -1,11 +1,16 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { startCycle } from '../lib/cycles'
-import { canStartToday, formatDay, getNextThursday, startOfToday } from '../lib/cycleDates'
+import { DEFAULT_SETTINGS, useSettings } from '../lib/queries'
+import { formatDay, getAutoStartDay } from '../lib/cycleDates'
+import { formatTime } from '../lib/format'
+import Button from './ui/Button'
+import Card from './ui/Card'
 
 // shown on a page when there is no open cycle
 export default function NoCycle({ title }: { title: string }) {
   const queryClient = useQueryClient()
+  const settings = useSettings().data ?? DEFAULT_SETTINGS
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -19,18 +24,21 @@ export default function NoCycle({ title }: { title: string }) {
   }
 
   return (
-    <div className="box">
+    <Card>
       <h1>{title}</h1>
       <p>There is no open cycle, so nothing can be saved here yet.</p>
 
-      {canStartToday() ? (
-        <button onClick={start} disabled={busy}>
-          {busy ? 'Starting...' : 'Start New Cycle'}
-        </button>
-      ) : (
-        <p>Cycles can only be started on a Thursday. Next start: {formatDay(getNextThursday(startOfToday()))}.</p>
+      <Button onClick={start} disabled={busy}>
+        {busy ? 'Starting...' : 'Start New Cycle'}
+      </Button>
+
+      {settings.auto_start_enabled && (
+        <p className="hint">
+          If nobody starts one, the system starts it by itself on {formatDay(getAutoStartDay())} at{' '}
+          {formatTime(settings.auto_start_time)}.
+        </p>
       )}
       {error && <p>{error}</p>}
-    </div>
+    </Card>
   )
 }

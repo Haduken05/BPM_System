@@ -42,7 +42,13 @@ export type OrderFull = {
   status: string
   is_pahabol: boolean
   created_at: string
-  suki: { full_name: string } | null
+  suki: {
+    full_name: string
+    messenger_name: string | null
+    address: string | null
+    contact: string | null
+    delivery_notes: string | null
+  } | null
   order_items: {
     id: string
     ordered_qty: number
@@ -72,7 +78,7 @@ export type IntakeRow = {
   }
 }
 
-// one harvest line with the veggie shelf life (used on the Supplies page)
+// one harvest line with the veggie shelf life (used on the Stock page)
 export type SupplyRow = {
   id: string
   source: string

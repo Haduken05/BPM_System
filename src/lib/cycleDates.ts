@@ -1,13 +1,7 @@
 const DAY_MS = 86400000
 
-// true = a cycle can only be started on a Thursday (the business standard)
-// set to false to test the app on any other day
-export const ONLY_START_ON_THURSDAY = true
-
-// can a cycle be started today
-export function canStartToday() {
-  return !ONLY_START_ON_THURSDAY || new Date().getDay() === 4 // 4 = Thursday
-}
+// A cycle can be started by staff on ANY day (for example after closing one early).
+// Only the AUTOMATIC start is tied to Thursday (see System Settings).
 
 // "2026-12-03" becomes a date at midnight (local time)
 export function parseDay(text: string) {
@@ -41,6 +35,12 @@ export function getNextThursday(today: Date) {
   return d
 }
 
+// the day the system starts a cycle by itself: today if it is Thursday, else the next Thursday
+export function getAutoStartDay() {
+  const today = startOfToday()
+  return today.getDay() === 4 ? today : getNextThursday(today)
+}
+
 // "Thu, Dec 3"
 export function formatDay(d: Date) {
   return d.toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric' })
@@ -61,8 +61,8 @@ export type CycleState =
       totalDays: number
       daysLeft: number
     }
-  | { kind: 'missing' } // a start day and no cycle open: should be started
-  | { kind: 'between'; nextStart: Date } // not a start day and no cycle open
+  | { kind: 'missing' } // it is Thursday and no cycle is open: staff are warned
+  | { kind: 'between'; nextStart: Date } // not Thursday and no cycle is open (staff may still start one)
 
 // where are we in the cycle today
 export function getCycleState(weekStart: string | null | undefined): CycleState {
@@ -84,8 +84,7 @@ export function getCycleState(weekStart: string | null | undefined): CycleState 
     }
   }
 
-  // no open cycle: on a day when a cycle may start, it should be started
-  const startDays = ONLY_START_ON_THURSDAY ? [4] : [4, 5, 6, 0]
-  if (startDays.includes(today.getDay())) return { kind: 'missing' }
+  // no open cycle: on Thursday it should be started (or the system starts it at night)
+  if (today.getDay() === 4) return { kind: 'missing' }
   return { kind: 'between', nextStart: getNextThursday(today) }
 }

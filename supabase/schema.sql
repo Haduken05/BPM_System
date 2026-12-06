@@ -8,7 +8,8 @@
 -- staff accounts (one row per login user)
 create table profiles (
   id uuid primary key references auth.users on delete cascade,
-  full_name text,
+  first_name text,
+  last_name text,
   role text not null default 'staff' check (role in ('staff', 'admin'))
 );
 
@@ -116,7 +117,8 @@ create trigger orders_make_code
 create function handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into profiles (id, full_name) values (new.id, new.raw_user_meta_data ->> 'full_name');
+  insert into profiles (id, first_name, last_name)
+  values (new.id, new.raw_user_meta_data ->> 'first_name', new.raw_user_meta_data ->> 'last_name');
   return new;
 end $$;
 
@@ -154,6 +156,10 @@ create policy "staff all" on supplier_intake  for all to authenticated using (tr
 -- profiles: everyone logged in can read, only admin can change roles
 create policy "read profiles"   on profiles for select to authenticated using (true);
 create policy "admin profiles"  on profiles for update to authenticated using (is_admin());
+-- a user can change only their own first and last name (see changes/006_profile_names.sql:
+-- the update grant is limited to those two columns, so role cannot be changed from the app)
+create policy "update own name" on profiles for update to authenticated
+  using (id = auth.uid()) with check (id = auth.uid());
 
 -- anonymous visitors (not logged in) get NO table access at all.
 

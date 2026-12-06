@@ -1,9 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { DEFAULT_SETTINGS, useCycle, useSettings } from '../lib/queries'
 import { closeCycle, startCycle } from '../lib/cycles'
-import { canStartToday, formatDay, getCycleState } from '../lib/cycleDates'
+import { formatDay, getCycleState } from '../lib/cycleDates'
 import { formatTime } from '../lib/format'
+import Badge from './ui/Badge'
+import Button from './ui/Button'
 
 // sidebar box: the current cycle with real dates
 export default function CycleStatus() {
@@ -13,6 +16,13 @@ export default function CycleStatus() {
   const settings = useSettings().data ?? DEFAULT_SETTINGS
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
+  // today's date, checked every minute so it changes at midnight
+  const [now, setNow] = useState(new Date())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60000)
+    return () => clearInterval(timer)
+  }, [])
 
   if (cycleQuery.isLoading) return <div className="cycle-status">Loading cycle...</div>
   if (cycleQuery.error) return <div className="cycle-status">{cycleQuery.error.message}</div>
@@ -42,29 +52,41 @@ export default function CycleStatus() {
   }
 
   // text, color and button for each situation
-  let dates = ''
-  let text = ''
+  let text: ReactNode = ''
   let warn = false
   let button = ''
 
   if (state.kind === 'missing') {
     text = settings.auto_start_enabled
-      ? `No cycle is open. If nobody starts it, it starts automatically at ${formatTime(settings.auto_start_time)}.`
-      : 'No cycle is open. Start this week\'s cycle.'
+      ? `No cycle yet. It starts by itself at ${formatTime(settings.auto_start_time)}.`
+      : "No cycle yet. Start this week's cycle."
     warn = true
     button = 'Start New Cycle'
   } else if (state.kind === 'between') {
-    text = 'No cycle is open. Next cycle starts ' + formatDay(state.nextStart) + '.'
-    button = canStartToday() ? 'Start New Cycle' : '' // no button when it is not a start day
+    text = settings.auto_start_enabled
+      ? `No cycle. It starts by itself ${formatDay(state.nextStart)}, ${formatTime(settings.auto_start_time)}.`
+      : 'No cycle is open.'
+    button = 'Start New Cycle'
   } else {
-    dates = formatDay(state.start) + ' to ' + formatDay(state.end)
     button = 'Close Cycle'
     if (state.kind === 'running') {
-      text = `Day ${state.dayNumber} of ${state.totalDays}. Ends in ${state.daysLeft} days.`
+      text = (
+        <>
+          Day {state.dayNumber} of {state.totalDays}. <strong>Ends {formatDay(state.end)}</strong>
+        </>
+      )
     } else if (state.kind === 'ends-tomorrow') {
-      text = `Day ${state.dayNumber} of ${state.totalDays}. Ends tomorrow.`
+      text = (
+        <>
+          Day {state.dayNumber} of {state.totalDays}. <strong>Ends tomorrow</strong>
+        </>
+      )
     } else if (state.kind === 'ends-today') {
-      text = 'Ends today. Time to close it.'
+      text = (
+        <>
+          <strong>Ends today.</strong> Time to close it.
+        </>
+      )
       warn = true
     } else {
       text = `Ended ${-state.daysLeft} day(s) ago. Close it?`
@@ -74,13 +96,15 @@ export default function CycleStatus() {
 
   return (
     <div className={'cycle-status' + (warn ? ' warn' : '')}>
-      <h3>Current Cycle</h3>
-      {dates && <div className="dates">{dates}</div>}
-      <div>{text}</div>
+      <div className="cycle-top">
+        <span className="cycle-label">Current Cycle</span>
+        <Badge kind="outline">{now.toLocaleDateString('en-PH', { weekday: 'long' })}</Badge>
+      </div>
+      <div className="cycle-text">{text}</div>
       {button && (
-        <button onClick={cycle ? close : start} disabled={busy}>
+        <Button variant="outline" onClick={cycle ? close : start} disabled={busy}>
           {busy ? 'Please wait...' : button}
-        </button>
+        </Button>
       )}
       {error && <div>{error}</div>}
     </div>

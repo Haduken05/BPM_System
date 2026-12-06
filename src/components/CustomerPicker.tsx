@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import type { Suki } from '../types'
+import Badge from './ui/Badge'
+import Button from './ui/Button'
+import Card from './ui/Card'
 
 type Props = {
   customers: Suki[]
@@ -54,54 +57,72 @@ export default function CustomerPicker({ customers, selectedId, onSelect, onAdde
   }
 
   return (
-    <div className="box">
-      <h2>Step 1: Select Suki</h2>
-
-      {selected ? (
-        <div>
-          <strong>{selected.full_name}</strong>
-          {selected.messenger_name && <span> ({selected.messenger_name})</span>}
-          <button onClick={() => onSelect(null)}>Change</button>
-        </div>
-      ) : (
-        <div>
-          <input
-            placeholder="Search name or messenger name"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <div>
-            {matches.map((c) => (
-              <div key={c.id}>
-                <button onClick={() => onSelect(c.id)}>
-                  {c.full_name} {c.messenger_name && '(' + c.messenger_name + ')'}
-                </button>
-              </div>
-            ))}
-            {matches.length === 0 && <p>No match.</p>}
+    <>
+      <Card>
+        {selected ? (
+          // chosen: one row with the name and a red Change button on the right
+          <div className="picker-selected">
+            <span>
+              Selected Suki Customer:{' '}
+              <Badge kind="customer">
+                {selected.full_name}
+                {selected.messenger_name && ' (' + selected.messenger_name + ')'}
+              </Badge>
+            </span>
+            <Button variant="danger" onClick={() => onSelect(null)}>
+              Change
+            </Button>
           </div>
-
-          {quickAdd ? (
-            <div className="box">
+        ) : (
+          <div>
+            <h2>Select your Suki Customer</h2>
+            {/* search bar with the quick add button beside it */}
+            <div className="picker-search">
               <input
-                placeholder="Full name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                placeholder="Search name or messenger name"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
               />
-              <input
-                placeholder="Messenger name"
-                value={alias}
-                onChange={(e) => setAlias(e.target.value)}
-              />
-              <button onClick={addSuki}>Save</button>
-              <button onClick={() => setQuickAdd(false)}>Cancel</button>
-              {error && <p>{error}</p>}
+              {!quickAdd && (
+                <Button variant="outline" onClick={() => setQuickAdd(true)}>
+                  + Quick Add Suki Customer
+                </Button>
+              )}
             </div>
-          ) : (
-            <button onClick={() => setQuickAdd(true)}>+ Quick Add Suki</button>
-          )}
-        </div>
+
+            {/* existing customers: border only, no background */}
+            <div className="picker-list">
+              {matches.map((c) => (
+                <Button key={c.id} variant="outline" onClick={() => onSelect(c.id)}>
+                  {c.full_name} {c.messenger_name && '(' + c.messenger_name + ')'}
+                </Button>
+              ))}
+              {matches.length === 0 && <p>No match.</p>}
+            </div>
+          </div>
+        )}
+      </Card>
+
+      {/* quick add: its own card, separate from the card above */}
+      {!selected && quickAdd && (
+        <Card>
+          <h2>Quick Add Suki Customer</h2>
+          {/* inputs and buttons in one row */}
+          <div className="quick-row">
+            <input placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} />
+            <input
+              placeholder="Messenger name"
+              value={alias}
+              onChange={(e) => setAlias(e.target.value)}
+            />
+            <Button onClick={addSuki}>Save</Button>
+            <Button variant="danger" onClick={() => setQuickAdd(false)}>
+              Cancel
+            </Button>
+          </div>
+          {error && <p>{error}</p>}
+        </Card>
       )}
-    </div>
+    </>
   )
 }
