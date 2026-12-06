@@ -4,4 +4,5 @@ Weekly suki produce consolidation and order management (React + Vite + TypeScrip
 
 ```
 Wala lang pang project lang po
+SANA PUMASA HAHAHAHA
 ```
