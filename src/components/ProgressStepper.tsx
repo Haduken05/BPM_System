@@ -54,6 +54,7 @@ export default function ProgressStepper({ code, status, hasWeights, hasSavedWeig
         open={asking}
         title="Go back one step?"
         confirmLabel="Yes, go back"
+        requireCode={erasesWeights} // only when something gets erased
         onCancel={() => setAsking(false)}
         onConfirm={() => {
           setAsking(false)

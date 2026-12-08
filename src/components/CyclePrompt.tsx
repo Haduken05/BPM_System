@@ -6,6 +6,7 @@ import { formatDay, getCycleEnd, getCycleState, startOfToday } from '../lib/cycl
 import { orderTotal } from '../lib/orders'
 import { formatTime, money } from '../lib/format'
 import type { SystemSettings } from '../types'
+import ConfirmModal from './ui/ConfirmModal'
 
 // remembers the day we already asked, so each question shows once a day
 const today = () => new Date().toLocaleDateString('en-CA')
@@ -37,6 +38,7 @@ function CloseAsk({ cycleId }: { cycleId: string }) {
   const [asked, setAsked] = useState(wasAsked('bpm-close-asked'))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [confirming, setConfirming] = useState(false) // type the code before closing
 
   if (!cycle || asked) return null
 
@@ -98,10 +100,24 @@ function CloseAsk({ cycleId }: { cycleId: string }) {
         <p>Closing keeps everything saved. You can still read it in Analytics.</p>
         {error && <p>{error}</p>}
 
-        <button onClick={close} disabled={busy}>
+        <button onClick={() => setConfirming(true)} disabled={busy}>
           {busy ? 'Closing...' : 'Close This Cycle'}
         </button>
         <button onClick={later}>Not now</button>
+
+        <ConfirmModal
+          open={confirming}
+          title="Close this cycle?"
+          confirmLabel="Yes, close it"
+          requireCode
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => {
+            setConfirming(false)
+            close()
+          }}
+        >
+          <p>Closing keeps everything saved. You can still read it in Analytics.</p>
+        </ConfirmModal>
       </div>
     </div>
   )

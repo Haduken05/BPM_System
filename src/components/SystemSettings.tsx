@@ -62,7 +62,9 @@ export default function SystemSettings() {
             disabled={!isAdmin}
             onChange={(e) => change('auto_start_enabled', e.target.checked)}
           />
-          Start the cycle automatically on Thursday if none is open
+          {/* a shorter line on a phone */}
+          <span className="only-wide">Start the cycle automatically on Thursday if none is open</span>
+          <span className="only-phone">Automatically start the cycle on Thursday</span>
         </label>
       </div>
       <p className="auto-intro">
@@ -104,7 +106,11 @@ export default function SystemSettings() {
 
         {/* time zone and Save together, at the right end */}
         <div className="time-end">
-          <p className="time-zone">Time zone used by the automatic start: {values.timezone}</p>
+          <p className="time-zone">
+            <span className="only-wide">Time zone used by the automatic start: </span>
+            <span className="only-phone">Time Zone: </span>
+            {values.timezone}
+          </p>
           {isAdmin && (
             <button onClick={save} disabled={!draft || saving}>
               {saving ? 'Saving...' : 'Save Settings'}

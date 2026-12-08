@@ -2,10 +2,14 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAllVeggies } from '../lib/queries'
+import { useIsPhone } from '../lib/useIsPhone'
 import VeggiePanel from '../components/VeggiePanel'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import EmptyState from '../components/ui/EmptyState'
+import IconButton from '../components/ui/IconButton'
+import Modal from '../components/ui/Modal'
+import Tooltip from '../components/ui/Tooltip'
 import PageSkeleton from '../components/ui/Skeleton'
 import VeggieTile from '../components/VeggieTile'
 
@@ -20,6 +24,8 @@ export default function VegetablesSettings() {
   const [error, setError] = useState('')
   const [showHidden, setShowHidden] = useState(false)
   const [search, setSearch] = useState('')
+  const phone = useIsPhone()
+  const [dialog, setDialog] = useState(false) // phone: the hidden veggies pop-up
 
   // add new veggie
   async function addVeggie() {
@@ -45,20 +51,70 @@ export default function VegetablesSettings() {
   const text = search.trim().toLowerCase()
   const found = veggies.filter((v) => !text || v.name.toLowerCase().includes(text))
   const activeList = found.filter((v) => v.active)
-  const hiddenList = showHidden ? found.filter((v) => !v.active) : []
-  const selected = [...activeList, ...hiddenList].find((v) => v.id === selectedId)
+  const hiddenList = showHidden && !phone ? found.filter((v) => !v.active) : []
+  const allHidden = veggies.filter((v) => !v.active) // for the phone pop-up
+  const selected = veggies.find((v) => v.id === selectedId)
   const message = error || veggiesQuery.error?.message
 
   return (
     <div>
-      {/* title on the left, the hidden veggies option on the right */}
-      <div className="title-row">
+      {/* title on the left, the hidden veggies option on the right (an icon button on a phone) */}
+      <div className="title-row veggie-title">
         <h1>Vegetables Settings</h1>
-        <label>
-          <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} />
-          Show Hidden Veggies
-        </label>
+        {phone ? (
+          <Tooltip onButton content={<div className="tip-title">Show Hidden Veggies</div>}>
+            <IconButton
+              icon="eye"
+              label="Show hidden veggies"
+              title={undefined} // our own tooltip, not the browser's
+              className="eye-red"
+              onClick={() => setDialog(true)}
+            />
+          </Tooltip>
+        ) : (
+          <label>
+            <input
+              type="checkbox"
+              checked={showHidden}
+              onChange={(e) => {
+                setShowHidden(e.target.checked)
+                // unticking also closes a hidden veggie that was open
+                if (!e.target.checked && selected && !selected.active) setSelectedId(null)
+              }}
+            />
+            Show Hidden Veggies
+          </label>
+        )}
       </div>
+
+      <Modal open={phone && dialog} title="Hidden Veggies" onClose={() => setDialog(false)}>
+        {allHidden.length === 0 ? (
+          <p className="hint">No hidden veggies.</p>
+        ) : (
+          <>
+            <p className="hint">Tap a veggie to open it, then you can restore it.</p>
+            <div className="dialog-veggies">
+              {allHidden.map((v) => (
+                <VeggieTile
+                  key={v.id}
+                  name={v.name}
+                  selected={false}
+                  onClick={() => {
+                    setSelectedId(v.id)
+                    setAdding(false)
+                    setDialog(false)
+                  }}
+                />
+              ))}
+            </div>
+          </>
+        )}
+        <div className="modal-actions">
+          <Button variant="danger" onClick={() => setDialog(false)}>
+            Close
+          </Button>
+        </div>
+      </Modal>
       {message && <p>{message}</p>}
       {veggiesQuery.isLoading && <PageSkeleton kind="tiles" />}
 
@@ -73,7 +129,7 @@ export default function VegetablesSettings() {
       )}
 
       {/* veggie cards (same icon cards as the Harvest Log) */}
-      <div className="settings-veggies">
+      <div className={'settings-veggies' + (selected ? ' picked' : '')}>
         {/* a veggie is chosen: only it stays, with the Unselect card */}
         {(selected ? [selected] : activeList).map((v) => (
           <VeggieTile
@@ -97,18 +153,21 @@ export default function VegetablesSettings() {
           />
         )}
 
-        {/* unselect card: closes the settings of the chosen veggie */}
-        <VeggieTile
-          className="unselect"
-          icon="x"
-          name="Unselect"
-          selected={false}
-          onClick={() => {
-            setSelectedId(null)
-            setAdding(false) // also unselects Add New Veggie
-            setNewName('')
-          }}
-        />
+        {/* unselect card: closes the settings of the chosen veggie
+            (on a phone it only shows after a veggie is chosen) */}
+        {(!phone || selected) && (
+          <VeggieTile
+            className="unselect"
+            icon="x"
+            name="Unselect"
+            selected={false}
+            onClick={() => {
+              setSelectedId(null)
+              setAdding(false) // also unselects Add New Veggie
+              setNewName('')
+            }}
+          />
+        )}
       </div>
 
       {text && !selected && found.length === 0 && (
@@ -118,7 +177,7 @@ export default function VegetablesSettings() {
       )}
 
       {/* hidden veggies: under a dashed line (not shown while a veggie is chosen) */}
-      {showHidden && !selected && (
+      {showHidden && !phone && !selected && (
         <div className="hidden-section">
           {hiddenList.length === 0 && <p className="hint">No hidden veggies.</p>}
           <div className="settings-veggies">

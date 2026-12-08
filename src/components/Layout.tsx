@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../lib/AuthContext'
+import { useIsPhone } from '../lib/useIsPhone'
 import CycleStatus from './CycleStatus'
 import CyclePrompt from './CyclePrompt'
 import Badge from './ui/Badge'
 import Card from './ui/Card'
+import Drawer from './ui/Drawer'
 import Icon from './ui/Icon'
 import type { IconName } from './ui/Icon'
 import IconButton from './ui/IconButton'
@@ -28,87 +30,108 @@ export default function Layout() {
   const [open, setOpen] = useState(false) // the menu on a phone
   // the sidebar on a wide screen (remembered)
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('bpm-sidebar-collapsed') === 'yes')
-  const [phone, setPhone] = useState(() => window.matchMedia('(max-width: 800px)').matches)
+  const phone = useIsPhone()
 
-  // know when the screen is a phone
-  useEffect(() => {
-    const query = window.matchMedia('(max-width: 800px)')
-    const change = () => setPhone(query.matches)
-    query.addEventListener('change', change)
-    return () => query.removeEventListener('change', change)
-  }, [])
-
-  // the three lines: the menu on a phone, the whole sidebar on a wide screen
-  const isOpen = phone ? open : !collapsed
-  const buttonIcon: IconName = phone ? (open ? 'x' : 'menu') : collapsed ? 'arrow-right' : 'arrow-left'
-  function toggleMenu() {
-    if (phone) {
-      setOpen(!open)
-      return
-    }
+  // the arrow of the wide sidebar
+  function toggleSidebar() {
     localStorage.setItem('bpm-sidebar-collapsed', collapsed ? 'no' : 'yes')
     setCollapsed(!collapsed)
   }
 
+  // + New Order and the pages (a tap closes the phone menu)
+  const links = (
+    <>
+      <NavLink to="/orders/new" className="new-order" onClick={() => setOpen(false)}>
+        <span className="nav-icon">
+          <Icon name="plus" size={22} />
+        </span>
+        <span className="nav-label">+ New Order</span>
+      </NavLink>
+      <nav>
+        {NAV.filter((n) => !n.adminOnly || role === 'admin').map((n) => (
+          <div key={n.to}>
+            <NavLink to={n.to} end={n.to === '/orders'} onClick={() => setOpen(false)}>
+              <span className="nav-icon">
+                <Icon name={n.icon} size={22} />
+              </span>
+              <span className="nav-label">{n.label}</span>
+            </NavLink>
+          </div>
+        ))}
+      </nav>
+    </>
+  )
+
+  // who is logged in: name, role, logout
+  const account = (
+    <Card className="account" title={session?.user.email}>
+      <div className="account-info">
+        <strong>{displayName}</strong>
+        {role && (
+          <span
+            onClick={() => {
+              if (role === 'admin' && ADMIN_PILL_LINK) window.open(ADMIN_PILL_LINK, '_blank', 'noopener,noreferrer')
+            }}
+          >
+            <Badge kind={'role-' + role}>{role === 'admin' ? 'Admin' : 'Staff'}</Badge>
+          </span>
+        )}
+      </div>
+      <IconButton icon="logout" label="Log out" onClick={signOut} />
+    </Card>
+  )
+
   return (
     <div className="layout">
-      <aside className={"sidebar" + (open ? " open" : "") + (collapsed ? " collapsed" : "")}>
-        {/* title with the button beside it: arrow on a wide screen, three lines on a phone */}
-        <div className="side-head">
-          <h2>Suki Prototype</h2>
-          <button type="button" className="menu-btn" aria-label={isOpen ? 'Close menu' : 'Open menu'} onClick={toggleMenu}>
-            <Icon name={buttonIcon} size={26} />
-          </button>
-        </div>
-        <NavLink to="/orders/new" className="new-order" onClick={() => setOpen(false)}>
-          <span className="nav-icon">
-            <Icon name="plus" size={22} />
-          </span>
-          <span className="nav-label">+ New Order</span>
-        </NavLink>
-        <nav>
-          {NAV.filter((n) => !n.adminOnly || role === 'admin').map((n) => (
-            <div key={n.to}>
-              <NavLink to={n.to} end={n.to === '/orders'} onClick={() => setOpen(false)}>
-                <span className="nav-icon">
-                  <Icon name={n.icon} size={22} />
-                </span>
-                <span className="nav-label">{n.label}</span>
-              </NavLink>
-            </div>
-          ))}
-        </nav>
-
-        {/* who is logged in: name, role, logout */}
-        <Card className="account" title={session?.user.email}>
-          <div className="account-info">
-            <strong>{displayName}</strong>
-            {role && (
-              <span
-                onClick={() => {
-                  if (role === 'admin' && ADMIN_PILL_LINK) window.open(ADMIN_PILL_LINK, '_blank', 'noopener,noreferrer')
-                }}
-              >
-                <Badge kind={'role-' + role}>{role === 'admin' ? 'Admin' : 'Staff'}</Badge>
-              </span>
-            )}
+      {phone ? (
+        <>
+          {/* phone: a top bar, and the menu slides in from the left */}
+          <header className="sidebar mobile-bar">
+            <button type="button" className="menu-btn" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
+              <Icon name="menu" size={26} />
+            </button>
+            {account}
+          </header>
+          <Drawer open={open} onClose={() => setOpen(false)} label="Menu">
+            <aside className="sidebar">
+              <div className="side-head">
+                <h2>Suki Prototype</h2>
+                <button type="button" className="menu-btn" aria-label="Close menu" onClick={() => setOpen(false)}>
+                  <Icon name="x" size={26} />
+                </button>
+              </div>
+              {links}
+              {/* current cycle at the very bottom */}
+              <CycleStatus />
+            </aside>
+          </Drawer>
+        </>
+      ) : (
+        <aside className={'sidebar' + (collapsed ? ' collapsed' : '')}>
+          {/* title with the arrow beside it */}
+          <div className="side-head">
+            <h2>Suki Prototype</h2>
+            <button type="button" className="menu-btn" aria-label={collapsed ? 'Open menu' : 'Close menu'} onClick={toggleSidebar}>
+              <Icon name={collapsed ? 'arrow-right' : 'arrow-left'} size={26} />
+            </button>
           </div>
-          <IconButton icon="logout" label="Log out" onClick={signOut} />
-        </Card>
+          {links}
+          {account}
 
-        {/* collapsed sidebar: your account and the cycle are just icons (press one to open the sidebar) */}
-        <div className="rail-only">
-          <button type="button" className="rail-btn" title={displayName + (role ? ' (' + role + ')' : '')} onClick={toggleMenu}>
-            <Icon name="user" size={22} />
-          </button>
-          <button type="button" className="rail-btn" title="Current cycle" onClick={toggleMenu}>
-            <Icon name="cycle" size={22} />
-          </button>
-        </div>
+          {/* collapsed sidebar: your account and the cycle are just icons (press one to open the sidebar) */}
+          <div className="rail-only">
+            <button type="button" className="rail-btn" title={displayName + (role ? ' (' + role + ')' : '')} onClick={toggleSidebar}>
+              <Icon name="user" size={22} />
+            </button>
+            <button type="button" className="rail-btn" title="Current cycle" onClick={toggleSidebar}>
+              <Icon name="cycle" size={22} />
+            </button>
+          </div>
 
-        {/* current cycle at the very bottom */}
-        <CycleStatus />
-      </aside>
+          {/* current cycle at the very bottom */}
+          <CycleStatus />
+        </aside>
+      )}
       <main className="main">
         <Outlet />
       </main>

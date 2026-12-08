@@ -3,9 +3,16 @@ import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useVariants } from '../lib/queries'
 import type { Vegetable } from '../types'
-import { titleCase } from '../lib/format'
+import { useIsPhone } from '../lib/useIsPhone'
+import { veggieIcon } from '../lib/veggieIcon'
+import { money, titleCase, variantLabel } from '../lib/format'
 import Button from './ui/Button'
+import ConfirmModal from './ui/ConfirmModal'
+import Icon from './ui/Icon'
 import EmptyState from './ui/EmptyState'
+import CompactCard from './ui/CompactCard'
+import IconButton from './ui/IconButton'
+import Tooltip from './ui/Tooltip'
 import Pagination from './ui/Pagination'
 import MoneyInput from './ui/MoneyInput'
 import NumberInput from './ui/NumberInput'
@@ -18,15 +25,79 @@ type Props = {
 // prices on one page
 const PRICES_PER_PAGE = 5
 
-// the price of one row: type it, it is saved when you leave the box
-function PriceCell({ price, disabled, onSave }: { price: number; disabled: boolean; onSave: (value: string) => void }) {
+// the price of one row: type it, then press Enter or leave the box, and it asks before saving
+function PriceCell({
+  price,
+  disabled,
+  suffix,
+  veggie,
+  detail,
+  onSave,
+}: {
+  price: number
+  disabled: boolean
+  suffix?: string
+  veggie: string // which price this is, for the question
+  detail: string // size, quality and unit
+  onSave: (value: number) => Promise<boolean> // false = it was not saved
+}) {
   const [value, setValue] = useState(String(price))
-  return <MoneyInput value={value} disabled={disabled} onChange={setValue} onBlur={() => onSave(value)} />
+  const [asking, setAsking] = useState(false)
+
+  // put the old price back
+  function undo() {
+    setValue(String(price))
+    setAsking(false)
+  }
+
+  // only ask when the price really changed
+  function leave() {
+    if (value === '' || Number(value) === Number(price)) undo()
+    else setAsking(true)
+  }
+
+  async function save() {
+    setAsking(false)
+    const saved = await onSave(Number(value))
+    if (!saved) undo()
+  }
+
+  return (
+    <>
+      <MoneyInput
+        value={value}
+        disabled={disabled}
+        suffix={suffix}
+        onChange={setValue}
+        onBlur={leave}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      />
+      <ConfirmModal
+        open={asking}
+        title="Save this new price?"
+        confirmLabel="Yes, save"
+        onCancel={undo}
+        onConfirm={save}
+      >
+        <p className="hint">Old orders keep their price.</p>
+        {/* the line that says which veggie and price this is */}
+        <p>
+          {veggie}: {detail}
+        </p>
+        <div className="price-change">
+          <s>{money(Number(price))}</s>
+          <Icon name="arrow-right" size={28} />
+          <strong>{money(Number(value))}</strong>
+        </div>
+      </ConfirmModal>
+    </>
+  )
 }
 
 // settings of one veggie: shelf life + prices
 export default function VeggiePanel({ veggie, onClose }: Props) {
   const queryClient = useQueryClient()
+  const phone = useIsPhone()
   const variantsQuery = useVariants(veggie.id)
   const variants = variantsQuery.data ?? []
 
@@ -37,6 +108,8 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
   const [qualityFilter, setQualityFilter] = useState('')
   const [page, setPage] = useState(0)
   const [error, setError] = useState('')
+  const [hidingVeggie, setHidingVeggie] = useState(false) // the confirmations
+  const [removing, setRemoving] = useState<string | null>(null)
 
   // new variant form
   const [size, setSize] = useState('')
@@ -85,10 +158,16 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
   }
 
   // save new price of a variant
-  async function savePrice(id: string, value: string) {
-    if (!supabase || value === '' || Number(value) < 0) return
-    await supabase.from('variants').update({ price: Number(value) }).eq('id', id)
+  async function savePrice(id: string, value: number) {
+    if (!supabase || value < 0) return false
+    setError('')
+    const { error } = await supabase.from('variants').update({ price: value }).eq('id', id)
+    if (error) {
+      setError('Could not save the price. ' + error.message)
+      return false
+    }
     refresh()
+    return true
   }
 
   // remove a variant (hidden, old orders keep their price)
@@ -115,7 +194,6 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
   // hide the whole veggie
   async function hideVeggie() {
     if (!supabase) return
-    if (!confirm('Hide ' + veggie.name + '? Old orders are kept.')) return
     await supabase.from('vegetables').update({ active: false }).eq('id', veggie.id)
     refresh()
     onClose()
@@ -136,13 +214,70 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
   const qualityOptions = [...new Set(visible.map((v) => v.quality ?? 'any'))]
   const message = error || variantsQuery.error?.message
 
+  // the price box and Remove / Restore button, used by the table and the phone cards
+  const priceBox = (v: (typeof variants)[number]) => (
+    <PriceCell
+      key={v.id + ':' + v.price}
+      price={v.price}
+      disabled={!v.active}
+      suffix={phone ? 'per ' + v.unit : undefined} // the table has its own Unit column
+      veggie={veggie.name}
+      detail={variantLabel(v.size, v.quality) + ', per ' + v.unit}
+      onSave={(value) => savePrice(v.id, value)}
+    />
+  )
+  const priceButton = (v: (typeof variants)[number]) =>
+    v.active ? (
+      <button onClick={() => setRemoving(v.id)}>Remove</button>
+    ) : (
+      <button onClick={() => restoreVariant(v.id)}>Restore</button>
+    )
+
+  // the price that is asked about
+  const target = variants.find((v) => v.id === removing)
+
   return (
     <div className="box">
+      <ConfirmModal
+        open={hidingVeggie}
+        title="Hide this veggie?"
+        confirmLabel="Yes, hide"
+        requireCode
+        onCancel={() => setHidingVeggie(false)}
+        onConfirm={() => {
+          setHidingVeggie(false)
+          hideVeggie()
+        }}
+      >
+        <p>
+          Hide <strong>{veggie.name}</strong>? Old orders are kept, and you can restore it later.
+        </p>
+      </ConfirmModal>
+
+      <ConfirmModal
+        open={!!removing}
+        title="Remove this price?"
+        confirmLabel="Yes, remove"
+        requireCode
+        onCancel={() => setRemoving(null)}
+        onConfirm={() => {
+          if (removing) removeVariant(removing)
+          setRemoving(null)
+        }}
+      >
+        {target && (
+          <p>
+            Remove <strong>{variantLabel(target.size, target.quality)}</strong> ({money(Number(target.price))} per{' '}
+            {target.unit}) of {veggie.name}? Old orders keep their price, and you can restore it later.
+          </p>
+        )}
+      </ConfirmModal>
+
       {/* veggie name on the left, hide / restore on the right */}
       <div className="saved-head">
         <h2>{veggie.name}</h2>
         {veggie.active ? (
-          <Button variant="danger" onClick={hideVeggie}>
+          <Button variant="danger" onClick={() => setHidingVeggie(true)}>
             Hide This Veggie
           </Button>
         ) : (
@@ -153,9 +288,26 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
       {message && <p>{message}</p>}
 
       <div className="split veggie-columns">
-      {/* left: prices */}
-      <div className="box">
-        <h3 className="prices-head">Prices</h3>
+      {/* left: prices (2nd on a phone) */}
+      <div className="box part-prices">
+        {/* "Prices"; on a phone the eye on the right shows or hides the removed prices */}
+        <div className="prices-title">
+          <h3 className="prices-head">Prices</h3>
+          {phone && (
+            <Tooltip
+              onButton
+              content={<div className="tip-title">{showHiddenPrices ? 'Hide Removed Prices' : 'Show Removed Prices'}</div>}
+            >
+              <IconButton
+                icon={showHiddenPrices ? 'eye' : 'eye-off'} // slash = the removed prices are not showing
+                label="Show removed prices"
+                title={undefined} // our own tooltip, not the browser's
+                aria-pressed={showHiddenPrices}
+                onClick={() => setShowHiddenPrices(!showHiddenPrices)}
+              />
+            </Tooltip>
+          )}
+        </div>
 
         {/* filters */}
         <div className="log-filters">
@@ -198,57 +350,63 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
           >
             Clear
           </Button>
-          {/* removed prices option, at the right end of the filters */}
-          <label className="removed-option">
-            <input
-              type="checkbox"
-              checked={showHiddenPrices}
-              onChange={(e) => setShowHiddenPrices(e.target.checked)}
-            />
-            Show Removed Prices
-          </label>
+          {/* removed prices option, at the right end of the filters (wide screens) */}
+          {!phone && (
+            <label className="removed-option">
+              <input
+                type="checkbox"
+                checked={showHiddenPrices}
+                onChange={(e) => setShowHiddenPrices(e.target.checked)}
+              />
+              Show Removed Prices
+            </label>
+          )}
         </div>
 
-        <table>
-          <thead>
-            <tr>
-              <th>Size</th>
-              <th>Quality</th>
-              <th>Unit</th>
-              <th>Price</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
+        {phone ? (
+          // phone: one small card per price
+          <div className="price-cards">
             {onPage.map((v) => (
-              <tr key={v.id} className={v.active ? '' : 'hidden-item'}>
-                <td>{v.size ? titleCase(v.size) : 'Any'}</td>
-                <td>{v.quality ? titleCase(v.quality) : 'Any'}</td>
-                <td>{v.unit}</td>
-                <td>
-                  <PriceCell
-                    key={v.id + ':' + v.price}
-                    price={v.price}
-                    disabled={!v.active}
-                    onSave={(value) => savePrice(v.id, value)}
-                  />
-                </td>
-                <td>
-                  {v.active ? (
-                    <button onClick={() => removeVariant(v.id)}>Remove</button>
-                  ) : (
-                    <button onClick={() => restoreVariant(v.id)}>Restore</button>
-                  )}
-                </td>
-              </tr>
+              <CompactCard
+                key={v.id}
+                title={(v.size ? titleCase(v.size) : 'Any size') + ' - ' + (v.quality ? titleCase(v.quality) : 'Any quality')}
+                className={v.active ? '' : 'hidden-item'}
+              >
+                {priceBox(v)}
+                {priceButton(v)}
+              </CompactCard>
             ))}
-            {visible.length === 0 && (
+          </div>
+        ) : visible.length === 0 ? null : (
+          <table>
+            <thead>
               <tr>
-                <td colSpan={5}>No prices yet.</td>
+                <th>Size</th>
+                <th>Quality</th>
+                <th>Unit</th>
+                <th>Price</th>
+                <th></th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {onPage.map((v) => (
+                <tr key={v.id} className={v.active ? '' : 'hidden-item'}>
+                  <td>{v.size ? titleCase(v.size) : 'Any'}</td>
+                  <td>{v.quality ? titleCase(v.quality) : 'Any'}</td>
+                  <td>{v.unit}</td>
+                  <td>{priceBox(v)}</td>
+                  <td>{priceButton(v)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {/* nothing yet (phone and wide screen) */}
+        {!variantsQuery.isLoading && visible.length === 0 && (
+          <EmptyState compact icon={veggieIcon(veggie.name)} title="No Prices Yet">
+            Add one with the "Add a price" card.
+          </EmptyState>
+        )}
         {visible.length > 0 && shownVariants.length === 0 && (
           <EmptyState compact icon="search-x" title="No Prices Found">
             Try a different size or quality.
@@ -257,10 +415,10 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
         <Pagination page={current} pageCount={pageCount} onPage={setPage} summary={shownVariants.length + ' Prices'} />
       </div>
 
-      {/* right: days before expiration, and add a price */}
-      <div>
+      {/* right: days before expiration, and add a price (1st and 3rd on a phone) */}
+      <div className="part-side">
         {/* shelf life */}
-        <div className="box">
+        <div className="box part-days">
           <h3 className="days-title">Average Days Before Expiration</h3>
           {/* days, quick amounts and Save Changes in one row */}
           <div className="days-row">
@@ -293,7 +451,7 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
             </Button>
           </div>
         </div>
-        <div className="box">
+        <div className="box part-add">
           {/* add price form */}
           <h3>Add a price</h3>
           {/* line 1: size and quality */}

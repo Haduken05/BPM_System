@@ -7,6 +7,7 @@ import { formatDay, getCycleState } from '../lib/cycleDates'
 import { formatTime } from '../lib/format'
 import Badge from './ui/Badge'
 import Button from './ui/Button'
+import ConfirmModal from './ui/ConfirmModal'
 
 // sidebar box: the current cycle with real dates
 export default function CycleStatus() {
@@ -16,6 +17,7 @@ export default function CycleStatus() {
   const settings = useSettings().data ?? DEFAULT_SETTINGS
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [asking, setAsking] = useState(false) // the close confirmation
 
   // today's date, checked every minute so it changes at midnight
   const [now, setNow] = useState(new Date())
@@ -42,7 +44,6 @@ export default function CycleStatus() {
   // close the open cycle
   async function close() {
     if (!cycle) return
-    if (!confirm('Close this cycle? You can still read it in Analytics.')) return
     setBusy(true)
     setError('')
     const message = await closeCycle(cycle.id)
@@ -102,11 +103,24 @@ export default function CycleStatus() {
       </div>
       <div className="cycle-text">{text}</div>
       {button && (
-        <Button variant="outline" onClick={cycle ? close : start} disabled={busy}>
+        <Button variant="outline" onClick={cycle ? () => setAsking(true) : start} disabled={busy}>
           {busy ? 'Please wait...' : button}
         </Button>
       )}
       {error && <div>{error}</div>}
+      <ConfirmModal
+        open={asking}
+        title="Close this cycle?"
+        confirmLabel="Yes, close it"
+        requireCode
+        onCancel={() => setAsking(false)}
+        onConfirm={() => {
+          setAsking(false)
+          close()
+        }}
+      >
+        <p>Closing keeps everything saved. You can still read it in Analytics.</p>
+      </ConfirmModal>
     </div>
   )
 }

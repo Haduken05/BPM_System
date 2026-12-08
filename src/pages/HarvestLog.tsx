@@ -6,6 +6,7 @@ import { amountText, money, readableDate, variantLabel } from '../lib/format'
 import IntakeForm from '../components/IntakeForm'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
+import ConfirmModal from '../components/ui/ConfirmModal'
 import EmptyState from '../components/ui/EmptyState'
 import Pagination from '../components/ui/Pagination'
 import PageSkeleton from '../components/ui/Skeleton'
@@ -29,6 +30,7 @@ export default function HarvestLog() {
   const rows = intakeQuery.data ?? []
   const veggies = veggiesQuery.data ?? []
   const [error, setError] = useState('')
+  const [deleting, setDeleting] = useState<string | null>(null) // the line waiting for the confirmation
 
   // search, filters and the page of the list
   const [search, setSearch] = useState('')
@@ -46,7 +48,6 @@ export default function HarvestLog() {
   // delete a wrong line
   async function deleteRow(id: string) {
     if (!supabase) return
-    if (!confirm('Delete this harvest line?')) return
     const { error } = await supabase.from('supplier_intake').delete().eq('id', id)
     if (error) setError(error.message)
     else queryClient.invalidateQueries()
@@ -88,8 +89,32 @@ export default function HarvestLog() {
 
   if (!cycleId) return <NoCycle title="Harvest Log" />
 
+  // the line that is asked about, to show what gets deleted
+  const target = rows.find((r) => r.id === deleting)
+
   return (
     <div>
+      <ConfirmModal
+        open={!!deleting}
+        title="Delete this harvest line?"
+        confirmLabel="Yes, delete"
+        requireCode
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => {
+          if (deleting) deleteRow(deleting)
+          setDeleting(null)
+        }}
+      >
+        {target && (
+          <p>
+            <strong>
+              {amountText(Number(target.qty), target.variants.unit)} {target.variants.vegetables.name}
+            </strong>{' '}
+            from {target.source}, {readableDate(target.intake_date)}. This can not be undone.
+          </p>
+        )}
+      </ConfirmModal>
+
       <h1>Harvest Log</h1>
       {error && <p>{error}</p>}
 
@@ -201,7 +226,7 @@ export default function HarvestLog() {
                 <td>{amountText(Number(r.qty), r.variants.unit)}</td>
                 <td>{money(Number(r.cost))}</td>
                 <td>
-                  <button onClick={() => deleteRow(r.id)}>Delete</button>
+                  <button onClick={() => setDeleting(r.id)}>Delete</button>
                 </td>
               </tr>
             ))}

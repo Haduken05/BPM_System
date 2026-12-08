@@ -5,6 +5,7 @@ import { formatDay, getCycleEnd, parseDay } from '../lib/cycleDates'
 import type { OrderFull } from '../types'
 import Button from './ui/Button'
 import Card from './ui/Card'
+import ConfirmModal from './ui/ConfirmModal'
 
 type Props = {
   cycle: { id: string; week_start: string }
@@ -16,6 +17,7 @@ type Props = {
 export default function CycleProgress({ cycle, orders, harvestLines }: Props) {
   const queryClient = useQueryClient()
   const [error, setError] = useState('')
+  const [asking, setAsking] = useState(false) // the close confirmation
 
   const allAre = (list: string[]) => orders.length > 0 && orders.every((o) => list.includes(o.status))
 
@@ -28,11 +30,10 @@ export default function CycleProgress({ cycle, orders, harvestLines }: Props) {
   ]
   const doneCount = steps.filter((s) => s.done).length
 
+  const notDelivered = orders.filter((o) => o.status !== 'delivered').length
+
   // close the cycle
   async function close() {
-    const notDelivered = orders.filter((o) => o.status !== 'delivered').length
-    const warning = notDelivered > 0 ? `${notDelivered} order(s) are not delivered yet.\n\n` : ''
-    if (!confirm(warning + 'Close this cycle? You can still read it in Analytics.')) return
     const message = await closeCycle(cycle.id)
     if (message) setError(message)
     else queryClient.invalidateQueries()
@@ -58,9 +59,23 @@ export default function CycleProgress({ cycle, orders, harvestLines }: Props) {
         <strong>
           {doneCount} of {steps.length} steps done
         </strong>
-        <Button onClick={close}>Close This Cycle</Button>
+        <Button onClick={() => setAsking(true)}>Close This Cycle</Button>
       </div>
       {error && <p>{error}</p>}
+      <ConfirmModal
+        open={asking}
+        title="Close this cycle?"
+        confirmLabel="Yes, close it"
+        requireCode
+        onCancel={() => setAsking(false)}
+        onConfirm={() => {
+          setAsking(false)
+          close()
+        }}
+      >
+        {notDelivered > 0 && <p className="warning">{notDelivered} order(s) are not delivered yet.</p>}
+        <p>Closing keeps everything saved. You can still read it in Analytics.</p>
+      </ConfirmModal>
     </Card>
   )
 }

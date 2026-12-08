@@ -7,6 +7,7 @@ import type { CustomerValues } from '../components/CustomerForm'
 import CustomerOrders from '../components/CustomerOrders'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
+import ConfirmModal from '../components/ui/ConfirmModal'
 import PageSkeleton from '../components/ui/Skeleton'
 import EmptyState from '../components/ui/EmptyState'
 
@@ -21,6 +22,7 @@ export default function Customers() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [openOrdersId, setOpenOrdersId] = useState<string | null>(null)
   const [error, setError] = useState('')
+  const [hiding, setHiding] = useState<{ id: string; full_name: string } | null>(null) // waiting for the confirmation
 
   // reload the list after a change
   function reload() {
@@ -149,7 +151,7 @@ export default function Customers() {
               </h3>
               <div className="customer-buttons">
                 {c.active ? (
-                  <Button variant="danger" onClick={() => setActive(c.id, false)}>
+                  <Button variant="danger" onClick={() => setHiding(c)}>
                     Hide
                   </Button>
                 ) : (
@@ -188,6 +190,22 @@ export default function Customers() {
           </Card>
         )
       )}
+      <ConfirmModal
+        open={!!hiding}
+        title="Hide this customer?"
+        confirmLabel="Yes, hide"
+        requireCode
+        onCancel={() => setHiding(null)}
+        onConfirm={() => {
+          if (hiding) setActive(hiding.id, false)
+          setHiding(null)
+        }}
+      >
+        <p>
+          Hide <strong>{hiding?.full_name}</strong>? Their old orders are kept, and you can restore them later.
+        </p>
+      </ConfirmModal>
+
       {!customersQuery.isLoading && shown.length === 0 && (
         <EmptyState icon="search-x" title="No Customers Found">
           {customers.length === 0

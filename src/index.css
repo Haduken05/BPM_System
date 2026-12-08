@@ -401,16 +401,6 @@ button.veggie-box:hover {
     flex-direction: column;
   }
 
-  .sidebar {
-    width: auto;
-    height: auto;
-    position: static;
-  }
-
-  .sidebar .box {
-    margin-top: 0.889rem;
-  }
-
   .main {
     padding: 0.889rem;
   }
@@ -3353,62 +3343,29 @@ button:disabled:not(.lock-btn) {
    (above 800px the whole page just scales down instead)
    ========================================================= */
 @media (max-width: 800px) {
-  /* the sidebar becomes a navbar: [three lines] [title] ... [name and role] [log out]
-     the three lines open the pages, with the cycle at the bottom of the menu */
-  .sidebar {
+  /* the top bar: [three lines] ... [name and role] [log out], it stays on top while scrolling.
+     The pages are in a menu that slides in from the left (shared component: Drawer) */
+  .sidebar.mobile-bar {
+    width: auto;
+    height: auto;
     position: sticky;
     top: 0;
-    z-index: 50;
-    display: flex;
-    flex-direction: row; /* (the wide sidebar is a column) */
-    flex-wrap: wrap;
+    z-index: 40;
+    flex-direction: row;
     align-items: center;
     gap: 0.5rem;
-    max-height: 100vh;
-    overflow-y: auto;
+    overflow: visible;
     padding: 0.5rem 0.667rem;
   }
 
   .sidebar .menu-btn {
     display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
     align-self: center;
     margin: 0;
-    padding: 0;
-    color: var(--white);
-    background: transparent;
-    border-color: rgba(255, 255, 255, 0.5);
   }
 
-  .sidebar .side-head {
-    display: contents;
-  }
-
-  /* the title is inside the menu (only shown when the menu is open) */
-  .sidebar h2 {
-    display: none;
-    margin: 0.222rem 0;
-    font-size: 1.1rem;
-  }
-
-  .sidebar.open h2 {
-    display: block;
-    order: 3;
-    flex: 1 1 100%;
-  }
-
-  /* the bar is one row: the three lines on the left, name and role on the right */
-  .sidebar .menu-btn {
-    order: 1;
-  }
-
-  /* it takes the rest of the row (so it can never drop under the three lines),
-     and its content is pushed to the right end */
   .sidebar .account {
-    order: 2;
-    flex: 0 1 calc(100% - 3.5rem);
+    flex: 1;
     min-width: 0;
     justify-content: flex-end;
     margin: 0 0 0 auto;
@@ -3433,32 +3390,28 @@ button:disabled:not(.lock-btn) {
     white-space: nowrap;
   }
 
-  /* the menu: closed = hidden, open = the pages, then the cycle at the bottom */
-  .sidebar nav,
-  .sidebar a.new-order,
-  .sidebar .cycle-status {
+  /* the menu inside the drawer fills it and scrolls by itself */
+  .drawer-panel .sidebar {
+    width: 100%;
+    height: 100%;
+    position: static;
+    overflow-y: auto;
+    overscroll-behavior: contain; /* scrolling the menu never moves the page */
+  }
+
+  .drawer-panel .sidebar .cycle-status {
+    margin-top: auto;
+  }
+
+  /* the sidebar while it is only a skeleton: just the top bar */
+  .sidebar.sidebar-skeleton {
+    width: auto;
+    height: auto;
+    position: static;
+  }
+
+  .sidebar-skeleton .skeleton:not(:first-child) {
     display: none;
-  }
-
-  .sidebar.open nav,
-  .sidebar.open a.new-order,
-  .sidebar.open .cycle-status {
-    display: block;
-    order: 5;
-    flex: 1 1 100%;
-    margin: 0;
-  }
-
-  .sidebar.open a.new-order {
-    order: 4;
-  }
-
-  .sidebar.open .cycle-status {
-    order: 6;
-  }
-
-  .sidebar nav a {
-    margin-bottom: 0.222rem;
   }
 
   .main {
@@ -3469,8 +3422,6 @@ button:disabled:not(.lock-btn) {
   .title-row,
   .saved-head,
   .cycle-head,
-  .log-filters,
-  .toolbar,
   .name-row,
   .time-row,
   .days-row,
@@ -3480,20 +3431,6 @@ button:disabled:not(.lock-btn) {
   .pagination,
   .harvest-search {
     flex-wrap: wrap;
-  }
-
-  .log-filters .log-search,
-  .toolbar input:not([type='checkbox']) {
-    flex: 1 1 100%;
-  }
-
-  .log-filters select,
-  .toolbar select {
-    flex: 1 1 8rem;
-  }
-
-  .log-filters .removed-option {
-    margin-left: 0;
   }
 
   .time-row .time-end,
@@ -3775,14 +3712,6 @@ button:disabled:not(.lock-btn) {
     animation: fade-in 0.25s ease-out both;
   }
 
-  /* the phone menu slides down */
-
-  .sidebar.open nav,
-  .sidebar.open a.new-order,
-  .sidebar.open .cycle-status {
-    animation: rise-in 0.25s ease-out both;
-  }
-
   /* things you can press move a little when you hover and press them */
   button,
   .veggie-tile,
@@ -4010,4 +3939,470 @@ button:disabled:not(.lock-btn) {
   .skeleton {
     animation: sk-pulse 1.3s ease-in-out infinite;
   }
+}
+
+/* ---------- slide-in drawer (shared component: Drawer) ---------- */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 45; /* above the page and top bar, under pop-up windows */
+  visibility: hidden;
+}
+
+.drawer.open {
+  visibility: visible;
+}
+
+.drawer-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  touch-action: none;
+}
+
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(17.778rem, 82vw);
+  transform: translateX(-100%);
+}
+
+.drawer.open .drawer-bg {
+  opacity: 1;
+}
+
+.drawer.open .drawer-panel {
+  transform: translateX(0);
+}
+
+/* the page behind does not scroll while the drawer is open */
+html.no-scroll,
+html.no-scroll body {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* visibility waits until the panel has slid away */
+  .drawer {
+    transition: visibility 0s linear 0.25s;
+  }
+
+  .drawer.open {
+    transition-delay: 0s;
+  }
+
+  .drawer-bg {
+    transition: opacity 0.25s ease;
+  }
+
+  .drawer-panel {
+    transition: transform 0.25s ease;
+  }
+}
+
+/* ---------- type-the-code check inside ConfirmModal ---------- */
+.code-check {
+  margin: 1.333rem 0;
+  text-align: center;
+}
+
+.code-show {
+  margin: 0.889rem 0 1.111rem;
+  padding: 0.778rem 0 0.778rem 0.5rem; /* left = letter spacing, so the code stays centered */
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: 0.5rem;
+  user-select: none; /* it has to be typed, not copied */
+}
+
+/* the 4 boxes (shared component: CodeInput) */
+.code-input {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* as wide as the dashed box */
+  gap: 0.889rem;
+}
+
+.code-input input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
+  width: 100%;
+  max-width: none;
+  height: 4rem;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+/* space between the 4 boxes and the "not right" message */
+.code-input + .warning {
+  margin-top: 1.111rem;
+}
+
+/* ---------- password box with an eye (shared component: PasswordInput) ---------- */
+.password-input {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin-top: 0.222rem;
+}
+
+.password-input input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-right: 3rem; /* room for the eye */
+}
+
+/* Edge has its own eye, hide it so there are not two */
+.password-input input::-ms-reveal {
+  display: none;
+}
+
+.password-input button.eye-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.667rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  transform: none; /* it does not jump on hover like other buttons */
+}
+
+html.sketch .password-input button.eye-btn::before {
+  display: none;
+}
+
+/* Settings on a phone: the save buttons sit on the right */
+@media (max-width: 800px) {
+  /* (.box in front so it is stronger than the sketch button margin) */
+  .box .name-row > button {
+    margin: 0.222rem 0 0 auto;
+  }
+
+  /* the 2 times take the whole width */
+  .time-row > div:not(.time-end) {
+    flex: 1 1 100%;
+  }
+
+  .time-row input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
+    width: 100%;
+    max-width: none;
+    margin-right: 0;
+  }
+
+  /* time zone on the left, Save Settings on the right, in one row */
+  .time-row .time-end {
+    justify-content: space-between;
+  }
+
+  .time-row .time-end .time-zone {
+    min-width: 0;
+  }
+
+  .time-row .time-end button {
+    flex: none;
+    margin: 0 0 0 auto;
+  }
+}
+
+/* text that is different on a phone and on a wide screen */
+.only-phone {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .only-phone {
+    display: inline;
+  }
+
+  .only-wide {
+    display: none;
+  }
+}
+
+/* vegetables settings on a phone: the title and the hidden-veggies icon in one row */
+@media (max-width: 800px) {
+  .veggie-title {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .veggie-title h1 {
+    min-width: 0;
+  }
+
+  .veggie-title .tooltip-trigger {
+    flex: none;
+    margin-left: auto;
+  }
+
+  .veggie-title .icon-btn {
+    margin: 0;
+  }
+}
+
+/* the hidden veggies pop-up */
+.dialog-veggies {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.667rem;
+}
+
+.dialog-veggies .veggie-tile {
+  min-height: 6.111rem;
+  margin: 0;
+}
+
+/* a tooltip around a button: normal pointer, and holding it does not select text */
+.tooltip-trigger.on-button {
+  display: inline-flex;
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* the red eye (hidden veggies on a phone) */
+.tooltip-trigger .icon-btn.eye-red {
+  --pencil: var(--red);
+  color: var(--red);
+  border-color: var(--red);
+}
+
+/* vegetables settings on a phone */
+@media (max-width: 800px) {
+  /* a veggie is chosen: its card and Unselect share the whole row */
+  .settings-veggies.picked {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-veggies.picked .veggie-tile {
+    width: 100%;
+    margin: 0;
+  }
+
+  /* "Prices" on the left, the eye on the right */
+  .prices-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.667rem;
+  }
+
+  .prices-title .prices-head {
+    margin: 0;
+  }
+
+  .prices-title .icon-btn {
+    margin: 0;
+  }
+}
+
+/* filters on a phone: always one row, everything gets smaller to fit */
+@media (max-width: 800px) {
+  .log-filters,
+  .toolbar {
+    flex-wrap: nowrap;
+    gap: 0.333rem;
+  }
+
+  .log-filters > input.log-search,
+  .log-filters > select,
+  .toolbar > input:not([type='checkbox']),
+  .toolbar > select {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    margin: 0;
+    padding-left: 0.25rem;
+    padding-right: 0.1rem;
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+  }
+
+  .box .log-filters > button,
+  .box.toolbar > button {
+    flex: none;
+    margin: 0;
+    padding-left: 0.444rem;
+    padding-right: 0.444rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* the small dropdowns of that one row: a tiny arrow, so it does not cover the words */
+@media (max-width: 800px) {
+  .log-filters > select,
+  .toolbar > select {
+    padding-right: 0.8rem;
+    background-size: 0.444rem auto;
+    background-position: right 0.222rem center;
+    font-size: 0.7rem;
+  }
+}
+
+/* ---------- compact card (shared component: CompactCard) ---------- */
+.price-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.444rem;
+}
+
+.compact-card {
+  padding: 0.5rem 0.667rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.compact-card.hidden-item {
+  border-style: dashed;
+}
+
+.compact-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.444rem;
+  margin-bottom: 0.333rem;
+  font-size: 0.9rem;
+}
+
+.compact-top span {
+  flex: none;
+  color: var(--muted);
+}
+
+.compact-body {
+  display: flex;
+  align-items: center;
+  gap: 0.444rem;
+}
+
+.compact-body > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.compact-body input:not([type='checkbox']) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.compact-card .compact-body > button {
+  flex: none;
+  margin: 0;
+}
+
+/* pagination on a phone: (n) Prices   Page x of x  < > in one row */
+@media (max-width: 800px) {
+  .pagination {
+    flex-wrap: nowrap;
+    gap: 0.444rem;
+    font-size: 0.85rem;
+  }
+
+  .pagination-summary {
+    min-width: 0;
+  }
+
+  .pagination-buttons {
+    flex: none;
+    gap: 0.444rem;
+  }
+
+  .pagination .pagination-buttons .icon-btn {
+    margin: 0;
+  }
+}
+
+/* money box with a label on the right ("per 1 kg") */
+.money-box .money-input.has-suffix {
+  padding-right: 5rem;
+}
+
+/* old price (crossed out) -> new price, in the save question */
+.price-change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.889rem;
+  margin: 1.111rem 0;
+  font-size: 1.6rem;
+}
+
+.price-change s {
+  color: var(--muted);
+}
+
+.price-change strong {
+  color: var(--green-900);
+}
+
+/* veggie settings on a phone: 1 expiration, 2 prices, 3 add a price */
+@media (max-width: 800px) {
+  /* the right column opens up, so its 2 cards can be placed around Prices */
+  .veggie-columns > .part-side {
+    display: contents;
+  }
+
+  .veggie-columns .part-days {
+    order: 1;
+  }
+
+  .veggie-columns .part-prices {
+    order: 2;
+  }
+
+  .veggie-columns .part-add {
+    order: 3;
+  }
+}
+
+/* expiration card on a phone: line 1 = the days box, line 2 = quick days then Save Changes */
+@media (max-width: 800px) {
+  .days-row .number-box {
+    flex: 1 1 100%;
+  }
+
+  .days-row .days-presets {
+    flex: 1 1 0;
+    gap: 0.333rem;
+  }
+
+  .box .days-row .days-save {
+    flex: none;
+    margin: 0;
+    padding-left: 0.667rem;
+    padding-right: 0.667rem;
+  }
+}
+
+/* add a price: Add ends at the same edge as the dropdowns, and is as tall as the price box
+   (.box in front so it is stronger than the sketch button margin) */
+.box .add-price-end {
+  align-items: stretch;
+}
+
+.box .add-price-end > button {
+  margin: 0;
+}
+
+.box .add-price-end .money-input {
+  height: 100%;
 }

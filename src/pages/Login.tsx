@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/AuthContext'
+import PasswordInput from '../components/ui/PasswordInput'
 
 export default function Login() {
   const { session } = useAuth()
@@ -49,9 +50,8 @@ export default function Login() {
         </div>
         <div>
           <label>Password</label>
-          <br />
-          <input
-            type="password"
+          <PasswordInput
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required

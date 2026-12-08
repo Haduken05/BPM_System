@@ -556,3 +556,15 @@ html.sketch .veggie-tile.unselect.active,
 html.sketch .veggie-tile.unselect:hover {
   --fill: #dfe3dc;
 }
+
+/* hidden veggies are greyish, so they do not look like the active ones
+   (the sketch look paints cards with --fill, a normal background is ignored) */
+html.sketch .veggie-tile.hidden-item {
+  --fill: #dcdfd8;
+  color: var(--muted);
+}
+
+html.sketch .veggie-tile.hidden-item:hover {
+  --fill: #cfd3ca;
+  color: var(--ink);
+}
