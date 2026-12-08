@@ -5440,3 +5440,23 @@ html.sketch .btn.btn-text::before {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+/* the red eye is level with the page title (Customers and Vegetables Settings) */
+@media (max-width: 800px) {
+  .title-row.eye-title {
+    flex-direction: row;
+    align-items: center;
+    margin: 0 0 0.667rem;
+  }
+
+  .title-row.eye-title h1 {
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+  }
+
+  .title-row.eye-title > .tooltip-trigger {
+    display: flex;
+    margin: 0 0 0 auto;
+  }
+}
