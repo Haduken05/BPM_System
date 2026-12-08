@@ -3,12 +3,14 @@ import type { OrderFull } from '../types'
 import Amount from './Amount'
 import Card from './ui/Card'
 import Pagination from './ui/Pagination'
+import { useIsPhone } from '../lib/useIsPhone'
 
 // veggies shown on one page (2 columns of 5)
 const PER_PAGE = 10
 
 // "Needed the Most": total amount ordered per veggie, ranked
 export default function DemandSummary({ orders }: { orders: OrderFull[] }) {
+  const phone = useIsPhone()
   const [page, setPage] = useState(0)
 
   // add up the ordered amount per veggie and unit
@@ -33,8 +35,8 @@ export default function DemandSummary({ orders }: { orders: OrderFull[] }) {
   const current = Math.min(page, Math.max(pageCount - 1, 0))
   const shown = list.slice(current * PER_PAGE, (current + 1) * PER_PAGE)
 
-  // always 10 slots: an empty slot is drawn as a hollow card
-  const slots = Array.from({ length: PER_PAGE }, (_, n) => shown[n] ?? null)
+  // wide screen: always 10 slots (an empty one is a hollow card). Phone: only the real ones
+  const slots = Array.from({ length: phone ? shown.length : PER_PAGE }, (_, n) => shown[n] ?? null)
 
   return (
     <Card className="demand-card">
@@ -65,6 +67,7 @@ export default function DemandSummary({ orders }: { orders: OrderFull[] }) {
           )
         })}
       </div>
+      {phone && list.length === 0 && <p className="hint">Nothing ordered yet.</p>}
       <Pagination
         page={current}
         pageCount={pageCount}

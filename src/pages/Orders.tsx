@@ -63,17 +63,19 @@ export default function Orders() {
   }, [packingId])
 
   // change the progress of an order
-  async function changeStatus(id: string, status: string) {
+  async function changeStatus(id: string, status: string, reason?: string) {
     if (!supabase) return
     setError('')
-    const { error } = await supabase.from('orders').update({ status }).eq('id', id)
+    // becoming Packed also saves why the weights differ (null when they are exact)
+    const change = status === 'packed' ? { status, pack_reason: reason ?? null } : { status }
+    const { error } = await supabase.from('orders').update(change).eq('id', id)
     if (error) {
       setError(error.message)
       return
     }
     // show the new progress right away, then reload in the background
     queryClient.setQueryData<OrderFull[]>(['orders', cycleId], (old) =>
-      (old ?? []).map((o) => (o.id === id ? { ...o, status } : o))
+      (old ?? []).map((o) => (o.id === id ? { ...o, ...change } : o))
     )
     queryClient.invalidateQueries()
   }

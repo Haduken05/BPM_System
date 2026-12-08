@@ -5460,3 +5460,788 @@ html.sketch .btn.btn-text::before {
     margin: 0 0 0 auto;
   }
 }
+
+/* ---------- new order, picking the customer on a phone ----------
+   search, quick add, a dashed line, then one customer per line */
+@media (max-width: 800px) {
+  .box .picker-search {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.667rem;
+    padding-bottom: 0.889rem;
+    border-bottom: 2px dashed var(--line);
+  }
+
+  .box .picker-search input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
+    flex: none;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .box .picker-search > button {
+    width: 100%;
+    margin: 0;
+  }
+
+  .box .picker-list {
+    flex-direction: column;
+    gap: 0.556rem;
+    margin: 0.889rem 0 0;
+  }
+
+  .box .picker-list > button {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+/* ---------- veggie picker on a phone (Harvest Log and New Order) ---------- */
+@media (max-width: 800px) {
+  .veggie-picker .veggie-pick-grid .veggie-tile {
+    min-height: 4rem;
+    padding: 0.222rem;
+    font-size: 0.8rem;
+  }
+
+  .veggie-picker .veggie-tile svg {
+    width: 1.556rem;
+    height: 1.556rem;
+  }
+
+  .veggie-picker .harvest-pair .veggie-tile {
+    min-height: 4.444rem;
+    margin: 0;
+    padding: 0.333rem;
+    font-size: 0.85rem;
+  }
+
+  /* new order: the picker already shows the veggie, and no boxes inside boxes */
+  .produce-phone .veggie-top .veggie-left,
+  .produce-phone .no-price .veggie-icon,
+  .produce-phone .no-price h3 {
+    display: none;
+  }
+
+  .produce-phone .veggie-top {
+    display: block;
+    margin-top: 0.889rem;
+  }
+
+  .produce-phone .variant-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.556rem;
+  }
+
+  .produce-phone .variant-col .variant-btn {
+    width: 100%;
+    margin: 0;
+  }
+
+  .produce-phone .variant-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.444rem;
+    min-width: 0;
+  }
+
+  .produce-phone .box.qty-card {
+    margin: 0.889rem 0;
+    padding: 0.889rem 0 0;
+    border: 0;
+    border-top: 2px dashed var(--line);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  html.sketch .produce-phone .box.qty-card::before {
+    display: none;
+  }
+
+  /* nothing on this page may be wider than the screen */
+  .split > * {
+    min-width: 0;
+  }
+
+  /* the chosen customer: name on its own line, Change on the right under it */
+  .box .picker-selected {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.556rem;
+  }
+
+  .box .picker-selected .badge {
+    display: block;
+    margin: 0.333rem 0 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .box .picker-selected > button {
+    align-self: flex-end;
+    margin: 0;
+  }
+}
+
+/* the divider between the size/quality buttons and the amount */
+@media (max-width: 800px) {
+  .produce-phone .qty-block {
+    margin-top: 0.889rem;
+    border-top: 2px dashed var(--line);
+  }
+}
+
+@media (max-width: 800px) {
+  /* new order: a smaller customer pill, Change as red words */
+  .box .picker-selected .badge {
+    padding: 0.333rem 0.556rem;
+    font-size: 0.85rem;
+  }
+
+  .box .picker-selected > button.btn-text.text-red,
+  .box .picker-selected > button.btn-text.text-red:hover {
+    padding: 0;
+    color: var(--red);
+  }
+
+  /* locked veggies as small cards */
+  .compact-card.locked-compact .compact-top {
+    margin-bottom: 0.111rem;
+  }
+
+  .locked-compact .compact-body {
+    font-size: 0.85rem;
+  }
+}
+
+/* a little room between the veggie cards and "No price yet" */
+@media (max-width: 800px) {
+  .produce-phone .no-price {
+    padding-top: 1.111rem;
+  }
+}
+
+/* ---------- order summary on a phone ---------- */
+@media (max-width: 800px) {
+  .order-summary .summary-head {
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+
+  .order-summary .summary-head h2 {
+    font-size: 1.2rem;
+  }
+
+  .order-summary .summary-head label {
+    flex: none;
+    margin: 0;
+    font-size: 0.85rem;
+  }
+
+  /* name pill under its label */
+  .order-summary .summary-customer {
+    display: block;
+    margin: 0.889rem 0;
+    font-size: 0.9rem;
+  }
+
+  .order-summary .summary-customer .badge.customer {
+    display: block;
+    margin: 0.333rem 0 0;
+    font-size: 0.85rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .compact-card.summary-card .compact-body {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.444rem;
+    font-size: 0.85rem;
+  }
+
+  .compact-card.summary-card .compact-body > span {
+    flex: none;
+  }
+
+  /* total on its own line, then Back and Submit */
+  .order-summary .summary-foot {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 0.889rem;
+    padding-top: 0.889rem;
+    border-top: 2px dashed var(--line);
+  }
+
+  .order-summary .summary-total {
+    text-align: right;
+  }
+
+  .order-summary .summary-foot .modal-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+    gap: 0.556rem;
+    margin-top: 0.444rem;
+  }
+
+  .order-summary .summary-foot .modal-actions > button {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+/* order saved on a phone: Copy 70, New Order 30, on one line */
+@media (max-width: 800px) {
+  .box.saved-card .modal-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    align-items: stretch;
+    gap: 0.556rem;
+    margin-top: 0.889rem;
+  }
+
+  .box.saved-card .modal-actions > button {
+    width: 100%;
+    min-height: 3rem;
+    margin: 0;
+    padding-left: 0.222rem;
+    padding-right: 0.222rem;
+    font-size: 0.85rem;
+    line-height: 1.2;
+  }
+}
+
+/* ---------- order card on a phone: each line is a small card ---------- */
+@media (max-width: 800px) {
+  /* as tall as its cards, not the 5 table lines */
+  .order-card .lines-slider {
+    height: auto;
+  }
+
+  .order-card .order-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.444rem;
+  }
+
+  .compact-card.line-card .compact-top {
+    align-items: center;
+    margin-bottom: 0.111rem;
+  }
+
+  .line-card .compact-top strong .tooltip-trigger {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  .compact-card.line-card .compact-body {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.444rem;
+    font-size: 0.85rem;
+  }
+
+  .compact-card.line-card .compact-body > span {
+    flex: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .order-card .lines-slider .order-lines {
+    height: auto;
+  }
+}
+
+/* ---------- orders page on a phone: the top cards ---------- */
+@media (max-width: 800px) {
+  /* steps count and Close This Cycle on one line */
+  .box .cycle-foot {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.667rem;
+  }
+
+  .cycle-foot .steps-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.333rem;
+    white-space: nowrap;
+  }
+
+  .box .cycle-foot > button {
+    width: auto;
+    margin: 0;
+  }
+
+  /* week total on its own line, then Orders and Delivered side by side */
+  .orders-top .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.556rem;
+  }
+
+  .orders-top .stats > * {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .orders-top .stats > :nth-child(2) {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+}
+
+/* a white check in a green circle */
+.check-circle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.333rem;
+  height: 1.333rem;
+  border-radius: 50%;
+  background: var(--green-700);
+  color: var(--white);
+}
+
+/* a thicker check */
+.check-circle svg {
+  stroke-width: 4;
+}
+
+/* ---------- order cards on a phone: same width, each as tall as it needs ---------- */
+@media (max-width: 800px) {
+  .order-grid {
+    grid-auto-rows: auto;
+    align-items: start;
+  }
+
+  .order-grid .order-card {
+    height: auto;
+  }
+
+  /* code and status on the first line, the name under them on its own line */
+  .order-card .order-head,
+  .packed-card .order-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.333rem 0.444rem;
+  }
+
+  .order-card .order-head > div:first-child {
+    display: contents;
+  }
+
+  .order-card .order-head > div:last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .order-card .order-head h3 {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  /* the arrows are as tall as the step box */
+  .order-card .stepper {
+    align-items: stretch;
+  }
+
+  .order-card .order-actions .stepper .icon-btn {
+    align-self: stretch;
+    height: auto;
+    margin: 0;
+  }
+
+  .order-card .stepper .stepper-card {
+    margin: 0;
+  }
+
+  /* the pack mark keeps its color inside the small card */
+  .line-card .compact-top .check-same {
+    color: var(--green-700);
+  }
+
+  .line-card .compact-top .check-more {
+    color: #d9730d;
+  }
+
+  .line-card .compact-top .check-less {
+    color: #d9a400;
+  }
+
+  .line-card .compact-top .check-none {
+    color: var(--red);
+  }
+}
+
+@media (max-width: 800px) {
+  .order-card .stepper .stepper-card {
+    padding-left: 0.333rem;
+    padding-right: 0.333rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* order card top on a phone: code and status level on line 1, the name on line 2 */
+@media (max-width: 800px) {
+  .order-card .order-head .order-code {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .order-card .order-head > div:last-child {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.333rem;
+  }
+
+  .order-card .order-head .badge {
+    margin: 0;
+    white-space: nowrap;
+  }
+}
+
+/* with Pahabol there are 2 pills: smaller, and the code always keeps its room */
+@media (max-width: 800px) {
+  .order-card .order-head {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .order-card .order-head > div:last-child {
+    flex-wrap: wrap;
+  }
+
+  .order-card .order-head .badge {
+    padding: 0.222rem 0.333rem;
+    font-size: 0.72rem;
+  }
+}
+
+/* keep both pills on the same line as the code */
+@media (max-width: 800px) {
+  .order-card .order-head {
+    column-gap: 0.222rem;
+  }
+
+  .order-card .order-head .order-code {
+    font-size: 0.78rem;
+    letter-spacing: 0;
+  }
+
+  .order-card .order-head > div:last-child {
+    gap: 0.222rem;
+  }
+
+  .order-card .order-head .badge {
+    padding: 0.222rem;
+    font-size: 0.68rem;
+  }
+}
+
+/* ---------- packing weights on a phone ---------- */
+@media (max-width: 800px) {
+  /* code and the label on line 1, the name on line 2 (like the order card) */
+  .packed-card .order-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .packed-card .order-head > div:first-child {
+    display: contents;
+  }
+
+  .packed-card .order-head .order-code {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .packed-card .order-head .badge {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    padding: 0.222rem 0.333rem;
+    font-size: 0.72rem;
+  }
+
+  .packed-card .order-head h3 {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .compact-card.packed-compact {
+    background: var(--white);
+  }
+
+  .compact-card.packed-compact .compact-body {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.556rem;
+    font-size: 0.85rem;
+  }
+
+  .compact-card.packed-compact .compact-body > span:first-child {
+    flex: none;
+  }
+
+  .compact-card.packed-compact .number-box {
+    flex: 0 1 10rem;
+    min-width: 0;
+  }
+
+  .compact-card.packed-compact .number-box input {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+  }
+}
+
+/* more room in the order card and the packing card on a phone */
+@media (max-width: 800px) {
+  .order-card .order-head,
+  .packed-card .order-head {
+    row-gap: 0.667rem;
+    margin-bottom: 1.111rem;
+  }
+
+  .order-card .order-total {
+    margin-top: 0.889rem;
+    margin-bottom: 0.889rem;
+  }
+
+  .order-card .order-actions,
+  .order-card .order-actions.editing {
+    gap: 0.889rem;
+  }
+
+  .box.packed-card {
+    padding: 1.333rem 1.111rem;
+  }
+
+  .compact-card.packed-compact {
+    padding: 0.889rem;
+  }
+
+  .compact-card.packed-compact .compact-top {
+    margin-bottom: 0.667rem;
+  }
+
+  .order-grid .order-pair.editing {
+    gap: 1.333rem;
+  }
+}
+
+/* why the weights differ */
+.pack-diffs {
+  margin: 0;
+  padding-left: 1.111rem;
+}
+
+.pack-diffs li {
+  margin-bottom: 0.444rem;
+}
+
+.pack-diffs .check-more,
+.pack-diffs .check-none {
+  font-weight: 700;
+}
+
+/* pop-up buttons end exactly at the right edge of the fields above them */
+.modal .modal-actions {
+  gap: 0.889rem;
+}
+
+.modal .modal-actions button {
+  margin: 0;
+}
+
+/* "weights are not exact" on a phone */
+@media (max-width: 800px) {
+  .modal:has(.pack-cards) {
+    padding: 1.111rem;
+  }
+
+  .modal:has(.pack-cards) h2 {
+    margin: 0 0 0.667rem;
+    font-size: 1.2rem;
+  }
+
+  .modal:has(.pack-cards) p {
+    margin: 0 0 0.667rem;
+    font-size: 0.9rem;
+  }
+
+  .modal .pack-cards {
+    margin-bottom: 0.667rem;
+  }
+
+  .pack-cards .compact-top {
+    align-items: center;
+  }
+
+  .pack-cards .compact-body {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.444rem;
+    font-size: 0.85rem;
+  }
+
+  .pack-cards .compact-body > span {
+    flex: none;
+  }
+
+  .modal:has(.pack-cards) .remove-reason {
+    margin-top: 0.889rem;
+  }
+
+  /* Cancel 30, Move to Packed 70 */
+  .modal:has(.pack-cards) .modal-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+    gap: 0.556rem;
+    margin-top: 0.667rem;
+  }
+
+  .modal:has(.pack-cards) .modal-actions button {
+    width: 100%;
+    padding-left: 0.222rem;
+    padding-right: 0.222rem;
+  }
+}
+
+/* order card on a phone: tighter again */
+@media (max-width: 800px) {
+  .box.order-card {
+    padding: 0.889rem;
+  }
+
+  .order-card .order-head {
+    row-gap: 0.333rem;
+    margin-bottom: 0.556rem;
+  }
+
+  .order-card .order-total {
+    margin-top: 0.444rem;
+    margin-bottom: 0.444rem;
+  }
+
+  .order-card .order-actions,
+  .order-card .order-actions.editing {
+    gap: 0.444rem;
+  }
+
+  .order-grid .order-pair.editing {
+    gap: 0.889rem;
+  }
+
+  /* Save Weights and Cancel stay on one line */
+  .order-card .order-actions > button {
+    padding-left: 0.222rem;
+    padding-right: 0.222rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+}
+
+/* typing another reason: a text box */
+.remove-reason textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 0.444rem;
+  resize: vertical;
+  font: inherit;
+}
+
+/* ---------- customer details pop-up ---------- */
+.modal .details-list .stat-lines > span {
+  padding: 0.556rem 0;
+  font-size: 1rem;
+}
+
+.details-list .stat-lines > span strong {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.details-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.667rem;
+  padding-top: 0.667rem;
+  border-top: 2px dashed var(--line);
+  font-weight: 700;
+}
+
+.details-total strong {
+  font-size: 1.35rem;
+}
+
+.modal .details-list + .modal-actions {
+  margin-top: 1.111rem;
+}
+
+@media (max-width: 800px) {
+  .modal:has(.details-list) {
+    padding: 1.111rem;
+  }
+
+  .modal:has(.details-list) h2 {
+    margin: 0 0 0.444rem;
+    font-size: 1.2rem;
+  }
+
+  .modal:has(.details-list) p {
+    margin: 0 0 0.667rem;
+    font-size: 0.85rem;
+  }
+
+  .modal .details-list .stat-lines > span {
+    padding: 0.444rem 0;
+    font-size: 0.85rem;
+  }
+
+  /* Close takes the whole line */
+  .modal .details-list + .modal-actions > button {
+    width: 100%;
+  }
+}
+
+/* why the weight differs, inside the tip of the pack mark */
+.tip-reason {
+  max-width: 16rem;
+  margin-top: 0.333rem;
+  padding-top: 0.333rem;
+  border-top: 1px solid rgba(128, 128, 128, 0.5);
+  overflow-wrap: anywhere;
+}
+
+/* packed order on a phone: Customer Details and Deliver, equal halves */
+@media (max-width: 800px) {
+  .order-card .order-actions.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 0.556rem;
+  }
+
+  .order-card .order-actions.two .stepper {
+    grid-column: 1 / -1;
+  }
+
+  .order-card .order-actions.two > button {
+    width: 100%;
+    min-height: 2.667rem;
+    margin: 0;
+  }
+}

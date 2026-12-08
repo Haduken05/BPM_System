@@ -107,7 +107,7 @@ export function useOrders(cycleId: string | undefined) {
       const { data, error } = await getDb()
         .from('orders')
         .select(
-          `id, code, status, is_pahabol, created_at,
+          `*,
            suki(full_name, messenger_name, address, contact, delivery_notes),
            order_items(id, ordered_qty, packed_qty, unit_price,
              variants(unit, size, quality, vegetables(name)))`

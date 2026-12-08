@@ -6,6 +6,8 @@ import type { OrderFull } from '../types'
 import Button from './ui/Button'
 import Card from './ui/Card'
 import ConfirmModal from './ui/ConfirmModal'
+import Icon from './ui/Icon'
+import { useIsPhone } from '../lib/useIsPhone'
 
 type Props = {
   cycle: { id: string; week_start: string }
@@ -16,6 +18,7 @@ type Props = {
 // steps done so far in this cycle (worked out from the saved data)
 export default function CycleProgress({ cycle, orders, harvestLines }: Props) {
   const queryClient = useQueryClient()
+  const phone = useIsPhone()
   const [error, setError] = useState('')
   const [asking, setAsking] = useState(false) // the close confirmation
 
@@ -56,9 +59,19 @@ export default function CycleProgress({ cycle, orders, harvestLines }: Props) {
         ))}
       </div>
       <div className="cycle-foot">
-        <strong>
-          {doneCount} of {steps.length} steps done
-        </strong>
+        {phone ? (
+          // phone: short, with a check mark
+          <strong className="steps-count" aria-label={doneCount + ' of ' + steps.length + ' steps done'}>
+            <span className="check-circle">
+              <Icon name="check" size={16} />
+            </span>{' '}
+            {doneCount} of {steps.length}
+          </strong>
+        ) : (
+          <strong>
+            {doneCount} of {steps.length} steps done
+          </strong>
+        )}
         <Button onClick={() => setAsking(true)}>Close This Cycle</Button>
       </div>
       {error && <p>{error}</p>}

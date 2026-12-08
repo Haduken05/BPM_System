@@ -9,6 +9,8 @@ import EmptyState from './ui/EmptyState'
 import Icon from './ui/Icon'
 import { money, titleCase, unitName, variantLabel } from '../lib/format'
 import { veggieIcon } from '../lib/veggieIcon'
+import { useIsPhone } from '../lib/useIsPhone'
+import VeggiePicker from './VeggiePicker'
 
 type Props = {
   veggies: VegetableWithVariants[]
@@ -60,6 +62,8 @@ function QtyField({
 
 // choose how much of each veggie (search on top, veggie cards 2 in a row)
 export default function ProduceEncoder({ veggies, quantities, onChange, locked, onToggleLock }: Props) {
+  const phone = useIsPhone()
+  const [openId, setOpenId] = useState('') // phone: the veggie whose details are open
   const [search, setSearch] = useState('')
   const [picked, setPicked] = useState<Record<string, { size: string | null; quality: string | null }>>({}) // chosen size and quality of each veggie
   const text = search.trim().toLowerCase()
@@ -70,6 +74,171 @@ export default function ProduceEncoder({ veggies, quantities, onChange, locked, 
   const pageCount = Math.ceil(shown.length / PER_PAGE)
   const current = Math.min(page, Math.max(pageCount - 1, 0))
   const onPage = shown.slice(current * PER_PAGE, current * PER_PAGE + PER_PAGE)
+
+  // everything to order one veggie: size, quality, amount, price and lock
+  function details(v: VegetableWithVariants) {
+    const first = v.variants[0]
+    // a new veggie with no price yet: it shows, but can not be ordered
+    if (!first)
+      return (
+        <div className="no-price">
+          <div className="veggie-icon">
+            <Icon name={veggieIcon(v.name)} size={48} />
+          </div>
+          <h3>{v.name}</h3>
+          <p className="hint">No price yet, so it can not be ordered.</p>
+          <Link to="/vegetables">Add a price in Vegetables Settings</Link>
+        </div>
+      )
+
+    // size and quality are chosen on their own (the first price is the start)
+    const choice = picked[v.id] ?? { size: first.size, quality: first.quality }
+    // the price of that pair (there may be none)
+    const variant = v.variants.find((x) => x.size === choice.size && x.quality === choice.quality)
+    const qty = variant ? (quantities[variant.id] ?? 0) : 0
+    const isLocked = locked.includes(v.id) || !variant
+    // what is selected for this veggie (any size and quality)
+    const chosen = v.variants.filter((x) => (quantities[x.id] ?? 0) > 0)
+
+    // the different sizes and qualities of this veggie
+    const sizes = [...new Set(v.variants.map((x) => x.size))]
+    const qualities = [...new Set(v.variants.map((x) => x.quality))]
+
+    // pick a size or a quality, the other one stays as it is
+    function pick(kind: 'size' | 'quality', value: string | null) {
+      setPicked({ ...picked, [v.id]: { ...choice, [kind]: value } })
+    }
+
+    return (
+      <div>
+        {/* top: icon on the left, size and quality buttons on the right (2 columns) */}
+        <div className="veggie-top">
+          {/* icon and name in their own card */}
+          <Card className="veggie-left">
+            <div className="veggie-icon">
+              <Icon name={veggieIcon(v.name)} size={48} />
+            </div>
+            <h3>{v.name}</h3>
+          </Card>
+          <div className="variant-cols">
+            <div className="variant-col">
+              {sizes.map((size) => (
+                <Button
+                  key={size ?? 'none'}
+                  variant={size === choice.size ? 'primary' : 'outline'}
+                  className="variant-btn"
+                  disabled={locked.includes(v.id)}
+                  onClick={() => pick('size', size)}
+                >
+                  {titleCase(size)}
+                </Button>
+              ))}
+            </div>
+            <div className="variant-col">
+              {qualities.map((quality) => (
+                <Button
+                  key={quality ?? 'none'}
+                  variant={quality === choice.quality ? 'primary' : 'outline'}
+                  className="variant-btn"
+                  disabled={locked.includes(v.id)}
+                  onClick={() => pick('quality', quality)}
+                >
+                  {titleCase(quality)}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="qty-block">
+        {/* a card with the amount, Clear and the quick amounts */}
+        <Card className="qty-card">
+        {/* row 1: the amount (with its unit inside) and Clear */}
+        <div className="qty-row">
+          <QtyField
+            key={variant?.id ?? 'none'}
+            qty={qty}
+            unit={unitName((variant ?? first).unit)}
+            disabled={isLocked}
+            onChange={(q) => variant && onChange(variant.id, q)}
+          />
+          <Button
+            variant="danger"
+            disabled={isLocked}
+            onClick={() => variant && onChange(variant.id, 0)}
+          >
+            Clear
+          </Button>
+        </div>
+        {/* row 2: quick amounts, each click adds to the amount */}
+        <div className="qty-presets">
+          {PRESETS.map((p) => (
+            <Button
+              key={p}
+              variant="outline"
+              disabled={isLocked}
+              onClick={() => variant && onChange(variant.id, addQty(qty, p))}
+            >
+              {p}
+            </Button>
+          ))}
+        </div>
+        </Card>
+        {/* row 3: price and amount selected on the left, lock on the right */}
+        <div className="qty-foot">
+          <div className="qty-summary">
+            {variant
+              ? money(variant.price) + ' - ' + qty + unitName(variant.unit)
+              : 'No price for this pair'}
+          </div>
+          <Button
+            variant="outline"
+            className={'lock-btn' + (locked.includes(v.id) ? ' locked' : '')}
+            disabled={chosen.length === 0}
+            title={chosen.length === 0 ? 'Add an amount first, then you can lock this veggie' : undefined}
+            onClick={() => onToggleLock(v.id)}
+          >
+            <Icon name={locked.includes(v.id) ? 'lock' : 'unlock'} size={18} />
+            {locked.includes(v.id) ? 'Locked' : 'Lock'}
+          </Button>
+        </div>
+        {/* locked: show every size and quality with how many */}
+        {locked.includes(v.id) && (
+          <div className="lock-lines">
+            {chosen.map((x) => (
+              <div key={x.id}>
+                <span>{variantLabel(x.size, x.quality)}</span>
+                <strong>
+                  {quantities[x.id]}
+                  {unitName(x.unit)}
+                </strong>
+              </div>
+            ))}
+          </div>
+        )}
+        </div>
+      </div>
+    )
+  }
+
+  // phone: pick a veggie card first, then its details
+  if (phone) {
+    const open = veggies.find((v) => v.id === openId)
+    const added = (v: VegetableWithVariants) => v.variants.some((x) => (quantities[x.id] ?? 0) > 0)
+    return (
+      <Card className="produce-phone">
+        <VeggiePicker
+          veggies={veggies}
+          chosenId={openId}
+          onChoose={(v) => setOpenId(v.id)}
+          onUnselect={() => setOpenId('')}
+          note={(v) => (locked.includes(v.id) ? 'Locked' : added(v) ? 'Added' : undefined)}
+        >
+          {open && details(open)}
+        </VeggiePicker>
+        {veggies.length === 0 && <p>No veggies with prices yet. Add them in Vegetables Settings.</p>}
+      </Card>
+    )
+  }
 
   return (
     <Card>
@@ -86,149 +255,7 @@ export default function ProduceEncoder({ veggies, quantities, onChange, locked, 
       <div className="veggie-grid">
       {onPage.map((v) => (
         <Card key={v.id} className="veggie-card">
-          {(() => {
-            const first = v.variants[0]
-            // a new veggie with no price yet: it shows, but can not be ordered
-            if (!first)
-              return (
-                <div className="no-price">
-                  <div className="veggie-icon">
-                    <Icon name={veggieIcon(v.name)} size={48} />
-                  </div>
-                  <h3>{v.name}</h3>
-                  <p className="hint">No price yet, so it can not be ordered.</p>
-                  <Link to="/vegetables">Add a price in Vegetables Settings</Link>
-                </div>
-              )
-
-            // size and quality are chosen on their own (the first price is the start)
-            const choice = picked[v.id] ?? { size: first.size, quality: first.quality }
-            // the price of that pair (there may be none)
-            const variant = v.variants.find((x) => x.size === choice.size && x.quality === choice.quality)
-            const qty = variant ? (quantities[variant.id] ?? 0) : 0
-            const isLocked = locked.includes(v.id) || !variant
-            // what is selected for this veggie (any size and quality)
-            const chosen = v.variants.filter((x) => (quantities[x.id] ?? 0) > 0)
-
-            // the different sizes and qualities of this veggie
-            const sizes = [...new Set(v.variants.map((x) => x.size))]
-            const qualities = [...new Set(v.variants.map((x) => x.quality))]
-
-            // pick a size or a quality, the other one stays as it is
-            function pick(kind: 'size' | 'quality', value: string | null) {
-              setPicked({ ...picked, [v.id]: { ...choice, [kind]: value } })
-            }
-
-            return (
-              <div>
-                {/* top: icon on the left, size and quality buttons on the right (2 columns) */}
-                <div className="veggie-top">
-                  {/* icon and name in their own card */}
-                  <Card className="veggie-left">
-                    <div className="veggie-icon">
-                      <Icon name={veggieIcon(v.name)} size={48} />
-                    </div>
-                    <h3>{v.name}</h3>
-                  </Card>
-                  <div className="variant-cols">
-                    <div className="variant-col">
-                      {sizes.map((size) => (
-                        <Button
-                          key={size ?? 'none'}
-                          variant={size === choice.size ? 'primary' : 'outline'}
-                          className="variant-btn"
-                          disabled={locked.includes(v.id)}
-                          onClick={() => pick('size', size)}
-                        >
-                          {titleCase(size)}
-                        </Button>
-                      ))}
-                    </div>
-                    <div className="variant-col">
-                      {qualities.map((quality) => (
-                        <Button
-                          key={quality ?? 'none'}
-                          variant={quality === choice.quality ? 'primary' : 'outline'}
-                          className="variant-btn"
-                          disabled={locked.includes(v.id)}
-                          onClick={() => pick('quality', quality)}
-                        >
-                          {titleCase(quality)}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                <div className="qty-block">
-                {/* a card with the amount, Clear and the quick amounts */}
-                <Card className="qty-card">
-                {/* row 1: the amount (with its unit inside) and Clear */}
-                <div className="qty-row">
-                  <QtyField
-                    key={variant?.id ?? 'none'}
-                    qty={qty}
-                    unit={unitName((variant ?? first).unit)}
-                    disabled={isLocked}
-                    onChange={(q) => variant && onChange(variant.id, q)}
-                  />
-                  <Button
-                    variant="danger"
-                    disabled={isLocked}
-                    onClick={() => variant && onChange(variant.id, 0)}
-                  >
-                    Clear
-                  </Button>
-                </div>
-                {/* row 2: quick amounts, each click adds to the amount */}
-                <div className="qty-presets">
-                  {PRESETS.map((p) => (
-                    <Button
-                      key={p}
-                      variant="outline"
-                      disabled={isLocked}
-                      onClick={() => variant && onChange(variant.id, addQty(qty, p))}
-                    >
-                      {p}
-                    </Button>
-                  ))}
-                </div>
-                </Card>
-                {/* row 3: price and amount selected on the left, lock on the right */}
-                <div className="qty-foot">
-                  <div className="qty-summary">
-                    {variant
-                      ? money(variant.price) + ' - ' + qty + unitName(variant.unit)
-                      : 'No price for this pair'}
-                  </div>
-                  <Button
-                    variant="outline"
-                    className={'lock-btn' + (locked.includes(v.id) ? ' locked' : '')}
-                    disabled={chosen.length === 0}
-                    title={chosen.length === 0 ? 'Add an amount first, then you can lock this veggie' : undefined}
-                    onClick={() => onToggleLock(v.id)}
-                  >
-                    <Icon name={locked.includes(v.id) ? 'lock' : 'unlock'} size={18} />
-                    {locked.includes(v.id) ? 'Locked' : 'Lock'}
-                  </Button>
-                </div>
-                {/* locked: show every size and quality with how many */}
-                {locked.includes(v.id) && (
-                  <div className="lock-lines">
-                    {chosen.map((x) => (
-                      <div key={x.id}>
-                        <span>{variantLabel(x.size, x.quality)}</span>
-                        <strong>
-                          {quantities[x.id]}
-                          {unitName(x.unit)}
-                        </strong>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                </div>
-              </div>
-            )
-          })()}
+          {details(v)}
         </Card>
       ))}
       </div>

@@ -8,12 +8,16 @@ import type { OrderFull } from '../types'
 import Badge from './ui/Badge'
 import Button from './ui/Button'
 import Card from './ui/Card'
+import CompactCard from './ui/CompactCard'
+import { useIsPhone } from '../lib/useIsPhone'
 import Icon from './ui/Icon'
 import SlidePages from './ui/SlidePages'
 import Tooltip from './ui/Tooltip'
 import type { IconName } from './ui/Icon'
 import ProgressStepper from './ProgressStepper'
 import CustomerDetailsModal from './CustomerDetailsModal'
+import PackReasonModal, { offLines } from './PackReasonModal'
+import type { PackLine } from './PackReasonModal'
 import NumberInput from './ui/NumberInput'
 
 // lines shown at once (the height of 5 lines is in index.css)
@@ -31,17 +35,19 @@ type Props = {
   order: OrderFull
   packing: boolean // is this order in packing mode (the page decides, so only one at a time)
   onPacking: (open: boolean) => void
-  onStatus: (id: string, status: string) => void | Promise<void>
+  onStatus: (id: string, status: string, reason?: string) => void | Promise<void>
   onChanged: () => void
 }
 
 // one order box: lines, total, progress, packed weights
 export default function OrderCard({ order, packing, onPacking, onStatus, onChanged }: Props) {
+  const phone = useIsPhone()
   const editing = packing
   const [weights, setWeights] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [showCustomer, setShowCustomer] = useState(false)
+  const [packAsk, setPackAsk] = useState<PackLine[] | null>(null) // weights that differ, waiting for a reason
 
   // open the weight form, start with the saved weights
   function startEditing() {
@@ -87,6 +93,13 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
     // every line weighed: an order that is still confirmed or sourcing becomes "Packed"
     const allWeighed = order.order_items.every((i) => Number(weights[i.id]) > 0)
     if (allWeighed && (order.status === 'confirmed' || order.status === 'sourcing')) {
+      // not exact: ask why first (the weights are already saved)
+      const off = offLines(order.order_items, (id) => Number(weights[id]))
+      if (off.length > 0) {
+        setPackAsk(off)
+        onChanged()
+        return
+      }
       await onStatus(order.id, 'packed')
     }
     onPacking(false)
@@ -98,6 +111,14 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
 
   // change the step with an arrow. Going back from Sourcing to Order Confirmed erases the packed weights.
   async function changeStep(status: string) {
+    // the arrow to Packed: weights that differ need a reason
+    if (order.status === 'sourcing' && status === 'packed') {
+      const off = offLines(order.order_items, (id) => Number(order.order_items.find((i) => i.id === id)?.packed_qty))
+      if (off.length > 0) {
+        setPackAsk(off)
+        return
+      }
+    }
     if (order.status === 'sourcing' && status === 'confirmed' && hasSavedWeights) {
       const { error } = await supabase!
         .from('order_items')
@@ -130,31 +151,64 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
   // the lines cut into sets of 5 (the last set is what is left, nothing repeats)
   const sets = Array.from({ length: setCount }, (_, n) => items.slice(n * LINES_PER_SET, (n + 1) * LINES_PER_SET))
 
+  // the mark that says how a line was packed (hover or tap it for the numbers)
+  function packCheck(i: (typeof items)[number]) {
+    return (
+    <Tooltip
+      content={
+        <>
+          <div className="tip-title">{PACK_STATUS_TEXT[packStatus(i.ordered_qty, i.packed_qty)]}</div>
+          <div className="tip-row">
+            <span>Packed:</span>
+            <span>{i.packed_qty === null ? 'not yet' : i.packed_qty + ' x ' + i.variants.unit}</span>
+          </div>
+          <div className="tip-row">
+            <span>Ordered:</span>
+            <span>
+              {i.ordered_qty} x {i.variants.unit}
+            </span>
+          </div>
+          {order.pack_reason && packStatus(i.ordered_qty, i.packed_qty) !== 'same' && (
+            <div className="tip-reason">Reason: {order.pack_reason}</div>
+          )}
+        </>
+      }
+    >
+      <span className={'col-check check-' + packStatus(i.ordered_qty, i.packed_qty)}>
+        <Icon name={PACK_ICONS[packStatus(i.ordered_qty, i.packed_qty)]} size={20} />
+      </span>
+    </Tooltip>
+    )
+  }
+
   // one line of the order: check, qty, unit, veggie, variant, size
   function renderLine(i: (typeof items)[number]) {
+    // phone: a small card instead of the columns
+    if (phone) {
+      return (
+        <CompactCard
+          key={i.id}
+          className="line-card"
+          title={
+            <>
+              {packCheck(i)} {i.variants.vegetables.name}
+            </>
+          }
+          aside={<strong>{money((i.packed_qty ?? i.ordered_qty) * i.unit_price)}</strong>}
+        >
+          <span>
+            {i.packed_qty ?? i.ordered_qty} x {i.variants.unit}
+          </span>
+          <span>
+            {titleCase(i.variants.quality)} | {titleCase(i.variants.size)}
+          </span>
+        </CompactCard>
+      )
+    }
+
     return (
         <div className="order-line" key={i.id}>
-          <Tooltip
-            content={
-              <>
-                <div className="tip-title">{PACK_STATUS_TEXT[packStatus(i.ordered_qty, i.packed_qty)]}</div>
-                <div className="tip-row">
-                  <span>Packed:</span>
-                  <span>{i.packed_qty === null ? 'not yet' : i.packed_qty + ' x ' + i.variants.unit}</span>
-                </div>
-                <div className="tip-row">
-                  <span>Ordered:</span>
-                  <span>
-                    {i.ordered_qty} x {i.variants.unit}
-                  </span>
-                </div>
-              </>
-            }
-          >
-            <span className={'col-check check-' + packStatus(i.ordered_qty, i.packed_qty)}>
-              <Icon name={PACK_ICONS[packStatus(i.ordered_qty, i.packed_qty)]} size={20} />
-            </span>
-          </Tooltip>
+          {packCheck(i)}
           <span className="col-qty">{i.packed_qty ?? i.ordered_qty}</span>
           <span className="col-sep">-</span>
           <span className="col-unit">{i.variants.unit}</span>
@@ -230,7 +284,7 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
           // step 3: check the customer, then send it out
           <>
             <Button variant="outline" onClick={() => setShowCustomer(true)}>
-              See Customer Details
+              {phone ? 'Customer Details' : 'See Customer Details'}
             </Button>
             <Button onClick={() => onStatus(order.id, 'out_for_delivery')}>Deliver</Button>
           </>
@@ -243,6 +297,23 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
       </div>
       {error && <p>{error}</p>}
     </Card>
+
+    {packAsk && (
+      <PackReasonModal
+        code={order.code}
+        lines={packAsk}
+        onCancel={() => {
+          setPackAsk(null)
+          onPacking(false) // stays in Sourcing, the weights are kept
+        }}
+        onConfirm={async (reason) => {
+          setPackAsk(null)
+          await onStatus(order.id, 'packed', reason)
+          onPacking(false)
+          onChanged()
+        }}
+      />
+    )}
 
     <CustomerDetailsModal open={showCustomer} order={order} onClose={() => setShowCustomer(false)} />
 
@@ -258,28 +329,51 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
           <Badge kind="status-packed">Packing Weights</Badge>
         </div>
 
-        {/* one row per veggie: [box] x unit - veggie variant | size */}
-        <div className="packed-lines">
-          {items.map((i) => (
-            <div className="packed-line" key={i.id}>
-              <span className="packed-box">
+        {phone ? (
+          // phone: a small card per veggie, the box under its name
+          <div className="compact-list">
+            {items.map((i) => (
+              <CompactCard
+                key={i.id}
+                className="packed-compact"
+                title={i.variants.vegetables.name}
+                aside={titleCase(i.variants.quality) + ' | ' + titleCase(i.variants.size)}
+              >
+                <span>Ordered: {i.ordered_qty}</span>
                 <NumberInput
                   aria-label={'Packed weight of ' + i.variants.vegetables.name}
                   placeholder="packed"
+                  suffix={'x ' + i.variants.unit}
                   value={weights[i.id] ?? ''}
                   onChange={(value) => setWeights({ ...weights, [i.id]: value })}
                 />
-              </span>
-              <span className="col-sep">x</span>
-              <span className="col-unit">{i.variants.unit}</span>
-              <span className="col-sep">-</span>
-              <strong className="col-veggie">{i.variants.vegetables.name}</strong>
-              <span className="col-variant">{titleCase(i.variants.quality)}</span>
-              <span className="col-sep">|</span>
-              <span className="col-size">{titleCase(i.variants.size)}</span>
-            </div>
-          ))}
-        </div>
+              </CompactCard>
+            ))}
+          </div>
+        ) : (
+          // one row per veggie: [box] x unit - veggie variant | size
+          <div className="packed-lines">
+            {items.map((i) => (
+              <div className="packed-line" key={i.id}>
+                <span className="packed-box">
+                  <NumberInput
+                    aria-label={'Packed weight of ' + i.variants.vegetables.name}
+                    placeholder="packed"
+                    value={weights[i.id] ?? ''}
+                    onChange={(value) => setWeights({ ...weights, [i.id]: value })}
+                  />
+                </span>
+                <span className="col-sep">x</span>
+                <span className="col-unit">{i.variants.unit}</span>
+                <span className="col-sep">-</span>
+                <strong className="col-veggie">{i.variants.vegetables.name}</strong>
+                <span className="col-variant">{titleCase(i.variants.quality)}</span>
+                <span className="col-sep">|</span>
+                <span className="col-size">{titleCase(i.variants.size)}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </Card>
     )}
     </div>

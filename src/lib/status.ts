@@ -1,7 +1,7 @@
 // plain words for each order status
 export const STATUS_LABELS: Record<string, string> = {
   confirmed: 'Order Confirmed',
-  sourcing: 'Sourcing & Harvest Picked Up',
+  sourcing: 'Sourcing',
   packed: 'Weighed & Packed',
   out_for_delivery: 'Out for Delivery',
   delivered: 'Delivered',

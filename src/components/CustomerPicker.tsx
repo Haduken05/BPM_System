@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { useIsPhone } from '../lib/useIsPhone'
 import type { Suki } from '../types'
 import Badge from './ui/Badge'
 import Button from './ui/Button'
@@ -14,6 +15,7 @@ type Props = {
 
 // step 1: pick a suki, or quick add a new one
 export default function CustomerPicker({ customers, selectedId, onSelect, onAdded }: Props) {
+  const phone = useIsPhone()
   const [search, setSearch] = useState('')
   const [quickAdd, setQuickAdd] = useState(false)
   const [name, setName] = useState('')
@@ -69,7 +71,12 @@ export default function CustomerPicker({ customers, selectedId, onSelect, onAdde
                 {selected.messenger_name && ' (' + selected.messenger_name + ')'}
               </Badge>
             </span>
-            <Button variant="danger" onClick={() => onSelect(null)}>
+            {/* phone: red words only */}
+            <Button
+              variant={phone ? 'text' : 'danger'}
+              className={phone ? 'text-red' : ''}
+              onClick={() => onSelect(null)}
+            >
               Change
             </Button>
           </div>

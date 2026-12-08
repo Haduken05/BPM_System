@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import ConfirmModal from './ui/ConfirmModal'
+import ReasonSelect from './ui/ReasonSelect'
 
-// common reasons ("Other" opens a box to type it)
+// common reasons
 const REASONS = [
   'Stopped ordering',
   'Moved to another area',
@@ -18,9 +19,7 @@ type Props = {
 
 // asks why, then the code, before a customer is removed
 export default function RemoveCustomerModal({ name, onConfirm, onCancel }: Props) {
-  const [choice, setChoice] = useState('')
-  const [other, setOther] = useState('')
-  const reason = choice === 'other' ? other.trim() : choice
+  const [reason, setReason] = useState('')
 
   return (
     <ConfirmModal
@@ -35,27 +34,7 @@ export default function RemoveCustomerModal({ name, onConfirm, onCancel }: Props
       <p>
         Remove <strong>{name}</strong>? Their old orders are kept, and you can restore them later.
       </p>
-      <div className="remove-reason">
-        <label htmlFor="remove-reason">Reason</label>
-        <select id="remove-reason" value={choice} onChange={(e) => setChoice(e.target.value)}>
-          <option value="">Choose a reason</option>
-          {REASONS.map((r) => (
-            <option key={r} value={r}>
-              {r}
-            </option>
-          ))}
-          <option value="other">Other</option>
-        </select>
-        {choice === 'other' && (
-          <input
-            placeholder="Type the reason"
-            aria-label="Other reason"
-            maxLength={200}
-            value={other}
-            onChange={(e) => setOther(e.target.value)}
-          />
-        )}
-      </div>
+      <ReasonSelect reasons={REASONS} onChange={setReason} />
     </ConfirmModal>
   )
 }

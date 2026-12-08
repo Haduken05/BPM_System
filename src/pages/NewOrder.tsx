@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useCustomers, useCycle, useVeggiesWithPrices } from '../lib/queries'
 import type { Suki } from '../types'
 import { money, titleCase } from '../lib/format'
+import { trackLink } from '../lib/site'
 import CustomerPicker from '../components/CustomerPicker'
 import PastePad from '../components/PastePad'
 import ProduceEncoder from '../components/ProduceEncoder'
@@ -11,9 +12,11 @@ import NoCycle from '../components/NoCycle'
 import LockedVeggies from '../components/LockedVeggies'
 import { DRAFT_KEY, readDraft } from '../lib/draft'
 import { useHeight, useWide } from '../lib/useHeight'
+import { useIsPhone } from '../lib/useIsPhone'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
+import CompactCard from '../components/ui/CompactCard'
 import Icon from '../components/ui/Icon'
 import PageSkeleton from '../components/ui/Skeleton'
 import ConfirmModal from '../components/ui/ConfirmModal'
@@ -49,6 +52,7 @@ export default function NewOrder() {
   }
 
   // heights: the produce card, what the pad wants, and the Continue block (measured at the side)
+  const phone = useIsPhone() // a phone has no messenger paste pad
   const wide = useWide()
   const [produceRef, produceH] = useHeight()
   const [extrasRef, extrasH] = useHeight((el) => el.dataset.where === 'side')
@@ -72,7 +76,7 @@ export default function NewOrder() {
 
   // Continue: ask first when the messenger pad is empty or not all ticked
   function continueClicked() {
-    if (pad.total === 0 || pad.ticked < pad.total) setAsking(true)
+    if (!phone && (pad.total === 0 || pad.ticked < pad.total)) setAsking(true)
     else openSummary()
   }
 
@@ -184,7 +188,7 @@ export default function NewOrder() {
         `Total: ${money(total)}\n` +
         `(Final amount may change after weighing.)\n\n` +
         `Order code: ${order.code}\n` +
-        `Track your order: ${window.location.origin}/track?code=${order.code}\n\n` +
+        `Track your order: ${trackLink(order.code)}\n\n` +
         `Salamat po!`
     )
     setCode(order.code)
@@ -283,7 +287,7 @@ export default function NewOrder() {
   // order saved
   if (message) {
     return (
-      <Card>
+      <Card className="saved-card">
         <h1>Order Saved</h1>
         {/* order code on the left, Edit checkbox on the right */}
         <div className="saved-head">
@@ -348,16 +352,18 @@ export default function NewOrder() {
           />
         </div>
         <div>
-          <PastePad
-            text={padText}
-            done={padDone}
-            onChange={(text, done) => {
-              setPadText(text)
-              setPadDone(done)
-            }}
-            height={padFull ? produceH : null}
-            onNeed={onPadNeed}
-          />
+          {!phone && (
+            <PastePad
+              text={padText}
+              done={padDone}
+              onChange={(text, done) => {
+                setPadText(text)
+                setPadDone(done)
+              }}
+              height={padFull ? produceH : null}
+              onNeed={onPadNeed}
+            />
+          )}
           {!padFull && continueBlock('side')}
         </div>
       </div>
@@ -367,7 +373,7 @@ export default function NewOrder() {
 
       {/* order summary: opens after Continue */}
       {showSummary && (
-      <Card id="order-summary">
+      <Card id="order-summary" className="order-summary">
         {/* title on the left, Pahabol on the right */}
         <div className="summary-head">
           <h2>Order Summary</h2>
@@ -377,7 +383,7 @@ export default function NewOrder() {
               checked={isPahabol}
               onChange={(e) => setIsPahabol(e.target.checked)}
             />
-            Pahabol (Late Order)
+            Pahabol <span className="only-wide">(Late Order)</span>
           </label>
         </div>
 
@@ -389,24 +395,45 @@ export default function NewOrder() {
           </Badge>
         </p>
 
-        {/* one row per veggie in columns: (circle) qty - unit name variant size = price */}
-        <div className="summary-lines">
-          {lines.map((l) => (
-            <div className="summary-line" key={l.variantId}>
-              <span className="col-dot">
-                <Icon name="circle" size={14} />
-              </span>
-              <span className="col-qty">{l.qty}</span>
-              <span className="col-sep">-</span>
-              <span className="col-unit">{l.unit}</span>
-              <strong className="col-veggie">{l.name}</strong>
-              <span className="col-variant">{l.quality}</span>
-              <span className="col-size">{l.size}</span>
-              <span className="col-sep">=</span>
-              <span className="col-price">{money(l.total)}</span>
-            </div>
-          ))}
-        </div>
+        {phone ? (
+          // phone: one small card per veggie
+          <div className="compact-list">
+            {lines.map((l) => (
+              <CompactCard
+                key={l.variantId}
+                className="summary-card"
+                title={l.name}
+                aside={<strong>{money(l.total)}</strong>}
+              >
+                <span>
+                  {l.qty} x {l.unit}
+                </span>
+                <span>
+                  {l.quality} | {l.size}
+                </span>
+              </CompactCard>
+            ))}
+          </div>
+        ) : (
+        // one row per veggie in columns: (circle) qty - unit name variant size = price
+          <div className="summary-lines">
+            {lines.map((l) => (
+              <div className="summary-line" key={l.variantId}>
+                <span className="col-dot">
+                  <Icon name="circle" size={14} />
+                </span>
+                <span className="col-qty">{l.qty}</span>
+                <span className="col-sep">-</span>
+                <span className="col-unit">{l.unit}</span>
+                <strong className="col-veggie">{l.name}</strong>
+                <span className="col-variant">{l.quality}</span>
+                <span className="col-size">{l.size}</span>
+                <span className="col-sep">=</span>
+                <span className="col-price">{money(l.total)}</span>
+              </div>
+            ))}
+          </div>
+        )}
         {lines.length === 0 && <p>No items yet.</p>}
         {error && <p>{error}</p>}
 
@@ -415,7 +442,7 @@ export default function NewOrder() {
           <div className="summary-total">Total: {money(total)}</div>
           <div className="modal-actions">
             <Button variant="danger" onClick={() => setShowSummary(false)}>
-              Back to Selecting Veggies
+              {phone ? 'Back' : 'Back to Selecting Veggies'}
             </Button>
             <Button onClick={saveOrder} disabled={saving || !sukiId || lines.length === 0}>
               {saving ? 'Saving...' : 'Submit Order'}

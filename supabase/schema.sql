@@ -66,6 +66,7 @@ create table orders (
   status text not null default 'confirmed'
     check (status in ('confirmed', 'sourcing', 'packed', 'out_for_delivery', 'delivered')),
   is_pahabol boolean not null default false,
+  pack_reason text,                     -- why the packed weights differ (changes/009)
   created_at timestamptz not null default now()
 );
 
@@ -131,6 +132,32 @@ end $;
 create trigger suki_block_removal
   before update of active on suki
   for each row execute function block_suki_removal();
+
+-- packed weights that differ need a reason (changes/009)
+create function check_packing() returns trigger
+language plpgsql set search_path = public as $
+begin
+  -- back to an earlier step: the old reason no longer counts
+  if new.status in ('confirmed', 'sourcing') then
+    new.pack_reason := null;
+  end if;
+
+  if new.status = 'packed' and old.status in ('confirmed', 'sourcing') then
+    if exists (select 1 from order_items i where i.order_id = new.id and coalesce(i.packed_qty, 0) = 0) then
+      raise exception 'Weigh every item first.';
+    end if;
+    if coalesce(trim(new.pack_reason), '') = '' and exists (
+      select 1 from order_items i where i.order_id = new.id and i.packed_qty <> i.ordered_qty
+    ) then
+      raise exception 'The packed weight is not the same as ordered. A reason is needed.';
+    end if;
+  end if;
+  return new;
+end $;
+
+create trigger orders_check_packing
+  before update of status on orders
+  for each row execute function check_packing();
 
 -- ---------- 3. AUTO PROFILE ON SIGN UP ----------
 

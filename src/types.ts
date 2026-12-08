@@ -41,6 +41,7 @@ export type OrderFull = {
   id: string
   code: string
   status: string
+  pack_reason?: string | null // why the packed weights differ from the order
   is_pahabol: boolean
   created_at: string
   suki: {

@@ -4,6 +4,7 @@ import { orderTotal } from '../lib/orders'
 import type { OrderFull } from '../types'
 import Button from './ui/Button'
 import Modal from './ui/Modal'
+import StatGrid from './ui/StatGrid'
 
 type Props = {
   open: boolean
@@ -25,24 +26,19 @@ export default function CustomerDetailsModal({ open, order, onClose }: Props) {
   return (
     <Modal open={open} title="Customer details" onClose={onClose}>
       <p className="hint">
-        Order {order.code}. Check these before it goes out for delivery.
+        Order <strong>{order.code}</strong>. Check these before it goes out for delivery.
       </p>
-      <table>
-        <tbody>
-          {rows.map(([label, value]) => (
-            <tr key={label}>
-              <th>{label}</th>
-              <td className="keep-lines">{value || '-'}</td>
-            </tr>
-          ))}
-          <tr>
-            <th>Order total</th>
-            <td>
-              <strong>{money(orderTotal(order))}</strong>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      {/* one line each: label on the left, value on the right */}
+      <div className="details-list">
+        <StatGrid
+          plain
+          items={rows.map(([label, value]) => ({ label, value: <span className="keep-lines">{value || '-'}</span> }))}
+        />
+        <div className="details-total">
+          <span>Order total</span>
+          <strong>{money(orderTotal(order))}</strong>
+        </div>
+      </div>
       <div className="modal-actions">
         <Button variant="outline" onClick={onClose}>
           Close

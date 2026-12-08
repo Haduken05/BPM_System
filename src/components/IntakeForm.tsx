@@ -9,6 +9,7 @@ import DatePicker from './ui/DatePicker'
 import MoneyInput from './ui/MoneyInput'
 import NumberInput from './ui/NumberInput'
 import SlidePages from './ui/SlidePages'
+import VeggiePicker from './VeggiePicker'
 import VeggieTile from './VeggieTile'
 import type { VegetableWithVariants } from '../types'
 
@@ -19,9 +20,8 @@ type Props = {
   onSaved: () => void
 }
 
-// veggie cards on one page (wide: 3 x 3, the 9th card is Unselect. Phone: 3 x 2)
+// veggie cards on one page (wide screen: 3 x 3, the 9th card is Unselect)
 const VEGGIES_PER_PAGE = 8
-const VEGGIES_PER_PHONE_PAGE = 6
 
 // form to log what a farmer harvested
 export default function IntakeForm({ cycleId, veggies, sources, onSaved }: Props) {
@@ -75,9 +75,10 @@ export default function IntakeForm({ cycleId, veggies, sources, onSaved }: Props
   const shown = veggies.filter((v) => !text || v.name.toLowerCase().includes(text))
 
   // the veggies in pages (an empty search still has one page)
-  const perPage = phone ? VEGGIES_PER_PHONE_PAGE : VEGGIES_PER_PAGE
-  const pageCount = Math.max(Math.ceil(shown.length / perPage), 1)
-  const pages = Array.from({ length: pageCount }, (_, n) => shown.slice(n * perPage, (n + 1) * perPage))
+  const pageCount = Math.max(Math.ceil(shown.length / VEGGIES_PER_PAGE), 1)
+  const pages = Array.from({ length: pageCount }, (_, n) =>
+    shown.slice(n * VEGGIES_PER_PAGE, (n + 1) * VEGGIES_PER_PAGE)
+  )
 
   // a veggie with several sizes and qualities shows its prices and hides the other veggies
   const picking = !!chosen && chosen.variants.length > 1
@@ -180,15 +181,10 @@ export default function IntakeForm({ cycleId, veggies, sources, onSaved }: Props
         <div className="harvest-right">
           <label>Veggie</label>
 
-          {phone && chosen ? (
-            // phone: only the chosen veggie and Unselect, half a line each
-            <>
-              <div className="harvest-pair">
-                <VeggieTile name={chosen.name} selected onClick={() => {}} />
-                <VeggieTile className="unselect" name="Unselect" icon="x" selected={false} onClick={unselect} />
-              </div>
+          {phone ? (
+            <VeggiePicker veggies={veggies} chosenId={veggieId} onChoose={chooseVeggie} onUnselect={unselect}>
               {picking && variantList}
-            </>
+            </VeggiePicker>
           ) : picking && chosen ? (
             // a veggie with several sizes and qualities: its prices on the left, its card on the right,
             // the other veggies are gone, and a button to unselect
@@ -223,16 +219,14 @@ export default function IntakeForm({ cycleId, veggies, sources, onSaved }: Props
                         onClick={() => chooseVeggie(v)}
                       />
                     ))}
-                    {/* wide screen, the 9th card: unselect the chosen veggie */}
-                    {!phone && (
-                      <VeggieTile
-                        className="unselect"
-                        name="Unselect"
-                        icon="x"
-                        selected={false}
-                        onClick={unselect}
-                      />
-                    )}
+                    {/* the 9th card: unselect the chosen veggie */}
+                    <VeggieTile
+                      className="unselect"
+                      name="Unselect"
+                      icon="x"
+                      selected={false}
+                      onClick={unselect}
+                    />
                   </div>
                 ))}
               />
