@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../lib/AuthContext'
 import { useIsPhone } from '../lib/useIsPhone'
+import { useSwipe } from '../lib/useSwipe'
 import CycleStatus from './CycleStatus'
 import CyclePrompt from './CyclePrompt'
 import Badge from './ui/Badge'
@@ -31,6 +32,12 @@ export default function Layout() {
   // the sidebar on a wide screen (remembered)
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('bpm-sidebar-collapsed') === 'yes')
   const phone = useIsPhone()
+
+  // phone: swipe right opens the menu, swipe left closes it
+  useSwipe(
+    () => phone && setOpen(true),
+    () => setOpen(false)
+  )
 
   // the arrow of the wide sidebar
   function toggleSidebar() {

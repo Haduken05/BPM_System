@@ -4837,3 +4837,11 @@ html.sketch .btn.btn-text::before {
   margin: 0.444rem 0 0;
   text-align: center;
 }
+
+/* phone: a sideways swipe opens the menu, it should not also drag the page back or forward */
+@media (max-width: 800px) {
+  html,
+  body {
+    overscroll-behavior-x: none;
+  }
+}
