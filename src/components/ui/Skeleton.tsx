@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
 import Card from './Card'
+import PhoneSkeleton from './PhoneSkeleton'
+import { useIsPhone } from '../../lib/useIsPhone'
 
 // a grey block that pulses while the real thing is loading
 export function Skeleton({ width, height = '1.2rem', className = '' }: { width?: string; height?: string; className?: string }) {
@@ -50,12 +52,16 @@ function TableCard({ rows = 6 }: { rows?: number }) {
 type Props = {
   // orders = the Orders page, tables = pages with tables, form = a form and a table,
   // analytics = stat cards and tables, tiles = veggie cards, list = a list of cards, lines = a few lines
-  kind: 'orders' | 'tables' | 'form' | 'analytics' | 'tiles' | 'list' | 'lines'
+  // picker = New Order, settings = Settings (they have their own shapes on a phone)
+  kind: 'orders' | 'tables' | 'form' | 'analytics' | 'tiles' | 'list' | 'lines' | 'picker' | 'settings'
   title?: boolean // draw the page title row too
 }
 
 // the skeleton of a page: the same shapes as the real page, in grey, so nothing jumps when it loads
 export default function PageSkeleton({ kind, title = false }: Props) {
+  const phone = useIsPhone()
+  if (phone && kind !== 'lines') return <PhoneSkeleton kind={kind} title={title} />
+
   return (
     <div className="skeleton-page" role="status" aria-label="Loading">
       {title && <TitleRow />}
@@ -103,7 +109,7 @@ export default function PageSkeleton({ kind, title = false }: Props) {
         </>
       )}
 
-      {kind === 'form' && (
+      {(kind === 'form' || kind === 'picker') && (
         <>
           <Card className="sk-card">
             <div className="sk-grid two">
@@ -167,7 +173,7 @@ export default function PageSkeleton({ kind, title = false }: Props) {
         </>
       )}
 
-      {kind === 'lines' && (
+      {(kind === 'lines' || kind === 'settings') && (
         <>
           <Skeleton height="1.6rem" />
           <Skeleton height="1.6rem" />

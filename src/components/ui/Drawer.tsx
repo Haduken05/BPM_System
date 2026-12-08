@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
+import { useScrollLock } from '../../lib/useScrollLock'
 
 type Props = {
   open: boolean
@@ -17,10 +18,10 @@ export default function Drawer({ open, onClose, label, children }: Props) {
     closeRef.current = onClose
   })
 
+  useScrollLock(open)
+
   useEffect(() => {
     if (!open) return
-    const root = document.documentElement
-    root.classList.add('no-scroll')
 
     // close with the Esc key or the phone's back button
     const close = () => closeRef.current()
@@ -31,7 +32,6 @@ export default function Drawer({ open, onClose, label, children }: Props) {
     window.addEventListener('popstate', close)
 
     return () => {
-      root.classList.remove('no-scroll')
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('popstate', close)
     }

@@ -3981,7 +3981,7 @@ button:disabled:not(.lock-btn) {
   transform: translateX(0);
 }
 
-/* the page behind does not scroll while the drawer is open */
+/* the page behind does not scroll while a pop-up or the menu is open (useScrollLock) */
 html.no-scroll,
 html.no-scroll body {
   overflow: hidden;
@@ -6244,4 +6244,123 @@ html.sketch .btn.btn-text::before {
     min-height: 2.667rem;
     margin: 0;
   }
+}
+
+/* ---------- public tracker on a phone ---------- */
+@media (max-width: 800px) {
+  .track > h1,
+  .track > p {
+    text-align: center;
+  }
+
+  .track > h1 {
+    margin-bottom: 0.444rem;
+  }
+
+  .track > p {
+    margin: 0 0 1.111rem;
+    font-size: 0.9rem;
+  }
+
+  /* the code box on its own line, Track Order under it */
+  .box .track-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.667rem;
+  }
+
+  .box .track-row .track-code {
+    display: block;
+    flex: none;
+    width: 100%;
+  }
+
+  .box .track-row > button {
+    width: 100%;
+    min-height: 2.667rem;
+    margin: 0;
+  }
+
+  .track-progress .cycle-head h2 {
+    margin-bottom: 0.222rem;
+  }
+
+  .compact-card.track-item .compact-top {
+    margin-bottom: 0.111rem;
+  }
+
+  .track-item .compact-body {
+    font-size: 0.85rem;
+  }
+
+  .track-total {
+    margin-top: 0.889rem;
+  }
+}
+
+/* the whole hint fits in the code box */
+@media (max-width: 800px) {
+  .box .track-row .track-code .number-input::placeholder {
+    font-size: 0.85rem;
+  }
+}
+
+/* more room above "The final amount can change..." */
+@media (max-width: 800px) {
+  .box.track-order > .hint {
+    margin-top: 1.333rem;
+  }
+}
+
+/* ---------- phone skeletons (PhoneSkeleton) ---------- */
+.sk-line {
+  display: flex;
+  align-items: center;
+  gap: 0.556rem;
+}
+
+.sk-line > .skeleton {
+  min-width: 0;
+}
+
+.sk-line > .grow {
+  flex: 1;
+}
+
+.sk-line.apart {
+  justify-content: space-between;
+}
+
+.sk-line.end {
+  justify-content: flex-end;
+}
+
+.sk-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.444rem;
+}
+
+.sk-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.444rem;
+}
+
+.sk-dash {
+  border-top: 2px dashed var(--line);
+}
+
+.bar-skeleton {
+  justify-content: space-between;
+}
+
+.bar-skeleton .skeleton {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* scrolling to the end of a pop-up never moves the page behind */
+.modal-bg,
+.modal {
+  overscroll-behavior: contain;
 }

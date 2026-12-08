@@ -5,6 +5,7 @@ import { closeCycle, startCycle } from '../lib/cycles'
 import { formatDay, getCycleEnd, getCycleState, startOfToday } from '../lib/cycleDates'
 import { orderTotal } from '../lib/orders'
 import { formatTime, money } from '../lib/format'
+import { useScrollLock } from '../lib/useScrollLock'
 import type { SystemSettings } from '../types'
 import ConfirmModal from './ui/ConfirmModal'
 
@@ -40,6 +41,7 @@ function CloseAsk({ cycleId }: { cycleId: string }) {
   const [error, setError] = useState('')
   const [confirming, setConfirming] = useState(false) // type the code before closing
 
+  useScrollLock(!!cycle && !asked)
   if (!cycle || asked) return null
 
   const state = getCycleState(cycle.week_start)
@@ -154,6 +156,7 @@ function StartAsk({ isFinal, settings }: { isFinal: boolean; settings: SystemSet
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
+  useScrollLock(!asked)
   if (asked) return null
 
   const now = startOfToday()

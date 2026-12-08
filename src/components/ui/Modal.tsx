@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useScrollLock } from '../../lib/useScrollLock'
 
 type Props = {
   open: boolean
@@ -11,6 +12,8 @@ type Props = {
 
 // a pop-up drawn on the page itself (not inside a card), so no card can cover it
 export default function Modal({ open, title, children, onClose }: Props) {
+  useScrollLock(open)
+
   // Esc = close
   useEffect(() => {
     if (!open) return

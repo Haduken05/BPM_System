@@ -276,7 +276,7 @@ export default function NewOrder() {
     )
   }
 
-  if (loading) return <PageSkeleton kind="form" title />
+  if (loading) return <PageSkeleton kind="picker" title />
 
   const loadError = cycleQuery.error ?? customersQuery.error ?? veggiesQuery.error
   if (loadError) return <p>{loadError.message}</p>

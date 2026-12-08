@@ -5,6 +5,8 @@ import { PUBLIC_STEPS } from '../lib/status'
 import { amountText, money } from '../lib/format'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
+import CompactCard from '../components/ui/CompactCard'
+import { useIsPhone } from '../lib/useIsPhone'
 
 type TrackedOrder = {
   code: string
@@ -23,6 +25,7 @@ function fourLetters(text: string) {
 
 // public page, no login needed
 export default function Track() {
+  const phone = useIsPhone()
   const [params] = useSearchParams()
   const [input, setInput] = useState(fourLetters(params.get('code') ?? ''))
   const [order, setOrder] = useState<TrackedOrder | null>(null)
@@ -71,7 +74,7 @@ export default function Track() {
       <h1>Suki Order Tracker</h1>
       <p>Type the 4 letters of your order code (example: SUKI-K7M4, type K7M4)</p>
 
-      <Card>
+      <Card className="track-search">
         <div className="track-row">
           {/* SUKI- is already in the box, only the 4 letters are typed */}
           <span className="number-box track-code">
@@ -115,37 +118,59 @@ export default function Track() {
             </div>
           </Card>
 
-          <Card>
+          <Card className="track-order">
             <h2>Your Order</h2>
-            <table className="center-table">
-              <thead>
-                <tr>
-                  <th>Veggie</th>
-                  <th>Amount</th>
-                  <th>Price</th>
-                </tr>
-              </thead>
-              <tbody>
-                {order.items.map((item, i) => (
-                  <tr key={i}>
-                    <td>{item.name}</td>
-                    <td>{amountText(item.qty, item.unit)}</td>
-                    <td>{money(item.qty * item.price)}</td>
+            {phone ? (
+              // phone: a small card per veggie, the total under them
+              <>
+                <div className="compact-list">
+                  {order.items.map((item, i) => (
+                    <CompactCard
+                      key={i}
+                      className="track-item"
+                      title={item.name}
+                      aside={<strong>{money(item.qty * item.price)}</strong>}
+                    >
+                      <span>{amountText(item.qty, item.unit)}</span>
+                    </CompactCard>
+                  ))}
+                </div>
+                <div className="details-total track-total">
+                  <span>Total to pay</span>
+                  <strong>{money(order.total)}</strong>
+                </div>
+              </>
+            ) : (
+              <table className="center-table">
+                <thead>
+                  <tr>
+                    <th>Veggie</th>
+                    <th>Amount</th>
+                    <th>Price</th>
                   </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td>
-                    <strong>Total to pay</strong>
-                  </td>
-                  <td></td>
-                  <td>
-                    <strong>{money(order.total)}</strong>
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
+                </thead>
+                <tbody>
+                  {order.items.map((item, i) => (
+                    <tr key={i}>
+                      <td>{item.name}</td>
+                      <td>{amountText(item.qty, item.unit)}</td>
+                      <td>{money(item.qty * item.price)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>
+                      <strong>Total to pay</strong>
+                    </td>
+                    <td></td>
+                    <td>
+                      <strong>{money(order.total)}</strong>
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            )}
             <p className="hint">The final amount can change a little after we weigh your order.</p>
           </Card>
         </div>
