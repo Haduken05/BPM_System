@@ -4845,3 +4845,59 @@ html.sketch .btn.btn-text::before {
     overscroll-behavior-x: none;
   }
 }
+
+/* ---------- phone menu: smaller, so everything fits and it does not scroll ----------
+   (gaps use vh, so they shrink on a short screen) */
+@media (max-width: 800px) {
+  .drawer-panel .sidebar {
+    padding: 1.2vh 0.667rem;
+    font-size: 0.85rem;
+  }
+
+  .drawer-panel .sidebar .side-head {
+    flex: none;
+    margin: 0 0 0.8vh;
+  }
+
+  .drawer-panel .sidebar h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .drawer-panel .sidebar .menu-btn {
+    width: 2.222rem;
+    min-height: 2.222rem;
+  }
+
+  .drawer-panel .sidebar a.new-order {
+    flex: none;
+    margin: 0 0 0.8vh;
+    padding: 1vh 0.667rem;
+    font-size: 0.95rem;
+  }
+
+  .drawer-panel .sidebar nav {
+    flex: none;
+  }
+
+  .drawer-panel .sidebar nav a {
+    margin-bottom: 0;
+    padding: 1vh 0.667rem;
+  }
+
+  .drawer-panel .sidebar .cycle-status {
+    flex: none;
+    padding: 0.444rem 0.556rem;
+    font-size: 0.8rem;
+  }
+
+  .drawer-panel .sidebar .cycle-status .cycle-text {
+    margin: 0.222rem 0;
+  }
+
+  .drawer-panel .sidebar .cycle-status button {
+    min-height: 2rem;
+    margin: 0.222rem 0 0;
+    font-size: 0.8rem;
+  }
+}
