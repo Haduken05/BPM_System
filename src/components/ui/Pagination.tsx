@@ -8,17 +8,21 @@ type Props = {
   pageCount: number
   onPage: (page: number) => void
   summary?: ReactNode // text on the left, for example "7 Showing Veggies"
+  // or let it count: a phone shows how many are on this page, a wide screen shows the total
+  total?: number
+  showing?: number
+  noun?: string // for example "Weeks"
 }
 
 // a bottom line: summary on the left, Previous / Next on the right (arrows on a phone)
-export default function Pagination({ page, pageCount, onPage, summary }: Props) {
+export default function Pagination({ page, pageCount, onPage, summary, total, showing, noun }: Props) {
   const phone = useIsPhone()
   const first = page === 0
   const last = page >= pageCount - 1
 
   return (
     <div className="pagination">
-      <span className="pagination-summary">{summary}</span>
+      <span className="pagination-summary">{summary ?? (phone ? showing : total) + ' ' + noun}</span>
       <div className="pagination-buttons">
         <span>
           Page {page + 1} of {Math.max(pageCount, 1)}

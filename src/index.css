@@ -4249,9 +4249,9 @@ html.sketch .password-input button.eye-btn::before {
 @media (max-width: 800px) {
   .log-filters > select,
   .toolbar > select {
-    padding-right: 0.8rem;
-    background-size: 0.444rem auto;
-    background-position: right 0.222rem center;
+    padding-right: 1.222rem;
+    background-size: 0.7rem auto;
+    background-position: right 0.389rem center;
     font-size: 0.7rem;
   }
 }
@@ -4374,22 +4374,25 @@ html.sketch .password-input button.eye-btn::before {
   }
 }
 
-/* expiration card on a phone: line 1 = the days box, line 2 = quick days then Save Changes */
+/* expiration card on a phone: line 1 = the days box, line 2 = quick days, line 3 = Clear and Save Changes */
 @media (max-width: 800px) {
-  .days-row .number-box {
+  .days-row .number-box,
+  .days-row .days-presets {
     flex: 1 1 100%;
   }
 
   .days-row .days-presets {
-    flex: 1 1 0;
     gap: 0.333rem;
   }
 
+  /* (.box in front so it is stronger than the sketch button margin) */
+  .box .days-row .days-clear,
   .box .days-row .days-save {
-    flex: none;
+    flex: 1 1 0;
     margin: 0;
-    padding-left: 0.667rem;
-    padding-right: 0.667rem;
+    padding-left: 0.333rem;
+    padding-right: 0.333rem;
+    white-space: nowrap;
   }
 }
 
@@ -4405,4 +4408,400 @@ html.sketch .password-input button.eye-btn::before {
 
 .box .add-price-end .money-input {
   height: 100%;
+}
+
+/* ---------- phone: smaller page titles ---------- */
+@media (max-width: 800px) {
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  /* the code pop-up sits near the top, so the keyboard does not cover it */
+  .modal-bg:has(.code-check) {
+    align-items: flex-start;
+    padding-top: 3rem;
+  }
+}
+
+/* ---------- customers on a phone: nothing may be wider than the screen ---------- */
+@media (max-width: 800px) {
+  /* search on its own line, Add Customer under it */
+  .box.search-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-row input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
+    flex: none;
+    width: 100%;
+    max-width: none;
+  }
+
+  /* the name first, then the 3 buttons share one row */
+  .customer-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .customer-head h3 {
+    overflow-wrap: anywhere;
+  }
+
+  .customer-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.7fr;
+  }
+
+  .box .customer-buttons button {
+    margin: 0;
+    min-width: 0;
+    padding-left: 0.333rem;
+    padding-right: 0.333rem;
+    white-space: nowrap;
+    font-size: 0.85rem;
+  }
+}
+
+/* Add Customer as wide as the search box (stronger than the sketch button margin) */
+@media (max-width: 800px) {
+  .box.search-row > button {
+    margin: 0;
+  }
+}
+
+/* a list of compact cards (instead of a table on a phone) */
+.compact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.444rem;
+}
+
+/* weekly archive card: its lines are stacked, 2 equal columns in each */
+.week-card .compact-body {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+/* like a table: 2 x 2 boxes, a dashed line between the rows */
+.week-table {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+}
+
+.week-table > span {
+  padding: 0.333rem 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.week-table > span strong {
+  display: block; /* the number under its label */
+}
+
+.week-table > span:nth-child(even) {
+  border-left: 2px solid var(--line);
+}
+
+.week-table > span:nth-child(n + 3) {
+  border-top: 2px dashed var(--line);
+}
+
+/* View on the right (stronger than the sketch button margin) */
+.compact-card.week-card .compact-body > button {
+  align-self: flex-end;
+  margin: 0.333rem 0 0;
+}
+
+/* analytics on a phone: revenue and cost share a line, net profit takes the next one */
+@media (max-width: 800px) {
+  .split.money-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.667rem;
+    margin-bottom: 0.889rem;
+  }
+
+  .split.money-cards > .box {
+    margin: 0;
+    padding: 0.667rem;
+    font-size: 0.85rem;
+  }
+
+  .split.money-cards > .box:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .split.money-cards h2 {
+    margin: 0.333rem 0 0;
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* phone: a filter row with a search = 2 lines (search, then the dropdowns and Clear) */
+@media (max-width: 800px) {
+  .log-filters:has(> input.log-search),
+  .box.toolbar {
+    flex-wrap: wrap;
+  }
+
+  .log-filters > input.log-search,
+  .toolbar > input:not([type='checkbox']) {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* money in a compact card: bold and dark */
+.compact-top span strong {
+  color: var(--ink);
+}
+
+/* text button: only the words, no box (shared component: Button, variant "text") */
+.btn.btn-text,
+.btn.btn-text:hover {
+  min-height: 0;
+  padding: 0.222rem 0;
+  color: var(--green-900);
+  background: transparent;
+  border: 0;
+}
+
+html.sketch .btn.btn-text::before {
+  display: none;
+}
+
+/* a table card title with something beside it on the right */
+.table-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.444rem;
+}
+
+/* phone: keep the title and its total on one line */
+@media (max-width: 800px) {
+  .table-title {
+    flex-wrap: nowrap;
+  }
+
+  .table-title h2 {
+    min-width: 0;
+    font-size: 1.15rem;
+  }
+
+  .table-title .badge {
+    flex: none;
+    margin: 0;
+    font-size: 0.75rem;
+  }
+}
+
+/* ---------- week picker (shared component: WeekPicker) ---------- */
+.log-filters .week-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.444rem;
+  margin: 0;
+  color: var(--ink);
+  background: var(--white);
+  text-align: left;
+}
+
+.log-filters .week-trigger.log-search {
+  flex: 1;
+}
+
+.week-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.667rem;
+}
+
+.modal .week-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.444rem;
+  margin: 0;
+  padding: 0;
+}
+
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.222rem;
+}
+
+.week-weekday {
+  text-align: center;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.modal .week-day {
+  min-width: 0;
+  min-height: 2.222rem;
+  margin: 0;
+  padding: 0;
+}
+
+.week-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.333rem;
+  margin-top: 0.889rem;
+  padding-top: 0.667rem;
+  border-top: 2px dashed var(--line);
+}
+
+.modal .week-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.444rem;
+  margin: 0;
+  text-align: left;
+}
+
+@media (max-width: 800px) {
+  /* its own line, like the other search boxes */
+  .log-filters:has(> .week-trigger) {
+    flex-wrap: wrap;
+  }
+
+  .box .log-filters > .week-trigger {
+    flex: 1 1 100%;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* the week picker is tighter on a phone, so it fits without scrolling */
+@media (max-width: 800px) {
+  .modal .week-day {
+    min-height: 1.889rem;
+    font-size: 0.85rem;
+  }
+
+  .modal .week-row {
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .week-head {
+    margin-bottom: 0.333rem;
+  }
+
+  .week-list {
+    margin-top: 0.556rem;
+    padding-top: 0.444rem;
+  }
+}
+
+/* week picker: color legend */
+.week-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.889rem;
+  margin-top: 0.667rem;
+  font-size: 0.85rem;
+}
+
+.week-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.333rem;
+}
+
+.week-legend i {
+  width: 0.889rem;
+  height: 0.889rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+}
+
+.week-legend .open {
+  background: #cfe8c9;
+}
+
+.week-legend .recent {
+  background: #ffd59e;
+}
+
+.week-legend .closed {
+  background: #f7c9c4;
+}
+
+/* wide screen: a wider week picker with bigger days */
+@media (min-width: 801px) {
+  .modal:has(.week-grid) {
+    max-width: 40rem;
+  }
+
+  .week-grid {
+    gap: 0.444rem;
+  }
+
+  .modal .week-day {
+    min-height: 2.889rem;
+  }
+}
+
+/* week picker: a long list scrolls by itself, so the calendar and buttons stay in view */
+.week-list {
+  max-height: 11rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.week-list .week-row {
+  flex: none;
+}
+
+@media (max-width: 800px) {
+  .week-list {
+    max-height: 8rem;
+  }
+}
+
+/* phone: legend on one line and a shorter list, so the buttons are in view */
+@media (max-width: 800px) {
+  .week-legend {
+    flex-wrap: nowrap;
+    gap: 0.556rem;
+    margin-top: 0.333rem;
+    font-size: 0.72rem;
+  }
+
+  .week-list {
+    max-height: 5.5rem;
+  }
+
+  .modal:has(.week-grid) h2 {
+    margin: 0 0 0.333rem;
+    font-size: 1.15rem;
+  }
+
+  .modal:has(.week-grid) {
+    padding: 0.889rem;
+    max-height: 96vh;
+  }
+
+  .modal .week-row {
+    min-height: 2.222rem;
+    padding-top: 0.222rem;
+    padding-bottom: 0.222rem;
+  }
 }

@@ -412,7 +412,14 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
             Try a different size or quality.
           </EmptyState>
         )}
-        <Pagination page={current} pageCount={pageCount} onPage={setPage} summary={shownVariants.length + ' Prices'} />
+        <Pagination
+          page={current}
+          pageCount={pageCount}
+          onPage={setPage}
+          total={shownVariants.length}
+          showing={onPage.length}
+          noun="Prices"
+        />
       </div>
 
       {/* right: days before expiration, and add a price (1st and 3rd on a phone) */}
@@ -420,7 +427,7 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
         {/* shelf life */}
         <div className="box part-days">
           <h3 className="days-title">Average Days Before Expiration</h3>
-          {/* days, quick amounts and Save Changes in one row */}
+          {/* days, quick amounts and Save Changes in one row (3 lines on a phone) */}
           <div className="days-row">
             <NumberInput
               aria-label="Days before expiration"
@@ -432,7 +439,7 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
             />
             {/* quick amounts: each click adds days to the box */}
             <div className="qty-presets days-presets">
-              {[1, 2, 5, 10].map((n) => (
+              {(phone ? [1, 2, 5, 10, 20] : [1, 2, 5, 10]).map((n) => (
                 <Button
                   key={n}
                   variant="outline"
@@ -442,9 +449,15 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
                 </Button>
               ))}
             </div>
+            {/* phone: Clear empties the box (3rd line, beside Save Changes) */}
+            {phone && (
+              <Button variant="danger" className="days-clear" disabled={!daysText} onClick={() => setDaysText('')}>
+                Clear
+              </Button>
+            )}
             <Button
               className="days-save"
-              disabled={(Math.max(1, Math.round(Number(daysText)) || 1)) === shelfLife}
+              disabled={!daysText || Math.max(1, Math.round(Number(daysText)) || 1) === shelfLife}
               onClick={() => saveShelfLife(Number(daysText))}
             >
               Save Changes

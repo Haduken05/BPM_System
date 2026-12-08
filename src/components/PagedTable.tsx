@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import Button from './ui/Button'
 import EmptyState from './ui/EmptyState'
 import Pagination from './ui/Pagination'
+import { useIsPhone } from '../lib/useIsPhone'
 
 // one filter: a dropdown. "test" says if a row passes the chosen option.
 export type TableFilter<T> = {
@@ -13,12 +14,16 @@ export type TableFilter<T> = {
 
 type Props<T> = {
   title: string
+  titleAside?: ReactNode // something beside the title, on the right (for example a total)
   headers: string[]
   rows: T[]
   rowKey: (row: T) => string
   renderRow: (row: T) => ReactNode // the cells (<td>) of one row
+  renderCard?: (row: T) => ReactNode // one row as a CompactCard, used instead of the table on a phone
   searchText: (row: T) => string // what the search looks in
   searchPlaceholder: string
+  // another control used instead of the search box (for example the week picker)
+  customSearch?: { box: ReactNode; test: (row: T) => boolean; active: boolean; clear: () => void }
   filters: TableFilter<T>[]
   emptyText: string // when there are no rows at all
   summary: string // for example "Veggies" (shows "3 Veggies")
@@ -28,12 +33,15 @@ type Props<T> = {
 // a card with a table: search, filters, 10 rows per page
 export default function PagedTable<T>({
   title,
+  titleAside,
   headers,
   rows,
   rowKey,
   renderRow,
+  renderCard,
   searchText,
   searchPlaceholder,
+  customSearch,
   filters,
   emptyText,
   summary,
@@ -42,11 +50,12 @@ export default function PagedTable<T>({
   const [search, setSearch] = useState('')
   const [chosen, setChosen] = useState<string[]>(() => filters.map(() => ''))
   const [page, setPage] = useState(0)
+  const phone = useIsPhone()
 
   const text = search.trim().toLowerCase()
   const shown = rows.filter(
     (r) =>
-      (!text || searchText(r).toLowerCase().includes(text)) &&
+      (customSearch ? customSearch.test(r) : !text || searchText(r).toLowerCase().includes(text)) &&
       filters.every((f, n) => !chosen[n] || f.test(r, chosen[n]))
   )
   const pageCount = Math.ceil(shown.length / perPage)
@@ -55,18 +64,25 @@ export default function PagedTable<T>({
 
   return (
     <div className="box">
-      <h2>{title}</h2>
+      <div className="table-title">
+        <h2>{title}</h2>
+        {titleAside}
+      </div>
 
       <div className="log-filters">
-        <input
-          className="log-search"
-          placeholder={searchPlaceholder}
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value)
-            setPage(0)
-          }}
-        />
+        {customSearch ? (
+          customSearch.box
+        ) : (
+          <input
+            className="log-search"
+            placeholder={searchPlaceholder}
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(0)
+            }}
+          />
+        )}
         {filters.map((f, n) => (
           <select
             key={n}
@@ -86,9 +102,10 @@ export default function PagedTable<T>({
         ))}
         <Button
           variant="danger"
-          disabled={!search && chosen.every((c) => !c)}
+          disabled={!search && !customSearch?.active && chosen.every((c) => !c)}
           onClick={() => {
             setSearch('')
+            customSearch?.clear()
             setChosen(filters.map(() => ''))
             setPage(0)
           }}
@@ -97,31 +114,48 @@ export default function PagedTable<T>({
         </Button>
       </div>
 
-      <table className="center-table">
-        <thead>
-          <tr>
-            {headers.map((h) => (
-              <th key={h}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
+      {phone && renderCard ? (
+        // phone: one small card per row
+        <div className="compact-list">
           {onPage.map((r) => (
-            <tr key={rowKey(r)}>{renderRow(r)}</tr>
+            <div key={rowKey(r)}>{renderCard(r)}</div>
           ))}
-          {rows.length === 0 && (
+          {rows.length === 0 && <p className="hint">{emptyText}</p>}
+        </div>
+      ) : (
+        <table className="center-table">
+          <thead>
             <tr>
-              <td colSpan={headers.length}>{emptyText}</td>
+              {headers.map((h) => (
+                <th key={h}>{h}</th>
+              ))}
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {onPage.map((r) => (
+              <tr key={rowKey(r)}>{renderRow(r)}</tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={headers.length}>{emptyText}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      )}
       {rows.length > 0 && shown.length === 0 && (
         <EmptyState compact icon="search-x" title="Nothing Found">
           Try a different search or filter.
         </EmptyState>
       )}
-      <Pagination page={current} pageCount={pageCount} onPage={setPage} summary={shown.length + ' ' + summary} />
+      <Pagination
+        page={current}
+        pageCount={pageCount}
+        onPage={setPage}
+        total={shown.length}
+        showing={onPage.length}
+        noun={summary}
+      />
     </div>
   )
 }

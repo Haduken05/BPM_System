@@ -568,3 +568,81 @@ html.sketch .veggie-tile.hidden-item:hover {
   --fill: #cfd3ca;
   color: var(--ink);
 }
+
+/* week picker: the sketch look paints buttons with --fill */
+html.sketch .log-filters .week-trigger {
+  --fill: var(--white);
+  color: var(--ink);
+}
+
+html.sketch .modal .week-day,
+html.sketch .modal .week-nav,
+html.sketch .modal .week-row {
+  --fill: var(--white);
+  color: var(--ink);
+}
+
+/* the week colors: open = green, just closed = orange, closed = red */
+html.sketch .modal .week-day.open,
+html.sketch .modal .week-row.open {
+  --fill: #cfe8c9;
+}
+
+html.sketch .modal .week-day.recent,
+html.sketch .modal .week-row.recent {
+  --fill: #ffd59e;
+}
+
+html.sketch .modal .week-day.closed,
+html.sketch .modal .week-row.closed {
+  --fill: #f7c9c4;
+}
+
+/* a second shade, so two neighbor weeks of the same color can be told apart */
+html.sketch .modal .week-day.closed.odd {
+  --fill: #eda59e;
+}
+
+/* the chosen (or hovered) week is the dark version of its color */
+html.sketch .modal .week-day.open.selected,
+html.sketch .modal .week-row.open.selected {
+  --fill: var(--green-700);
+  color: var(--white);
+}
+
+html.sketch .modal .week-day.recent.selected,
+html.sketch .modal .week-row.recent.selected {
+  --fill: #b85c00;
+  color: var(--white);
+}
+
+html.sketch .modal .week-day.closed.selected,
+html.sketch .modal .week-row.closed.selected {
+  --fill: var(--red);
+  color: var(--white);
+}
+
+html.sketch .modal .week-day:disabled::before {
+  border-color: transparent;
+}
+
+html.sketch .modal .week-day.today {
+  text-decoration: underline;
+}
+
+/* a day with no cycle is faded */
+html.sketch .modal .week-day:disabled {
+  color: var(--muted);
+  opacity: 0.4;
+}
+
+/* pop-ups can scroll, so their white box and border are on the pop-up itself.
+   (the drawn ::before box is only as tall as the screen, and the rest spilled out of it) */
+html.sketch .modal {
+  background: var(--white) !important;
+  border: 2px solid var(--pencil) !important;
+}
+
+html.sketch .modal::before {
+  display: none;
+}

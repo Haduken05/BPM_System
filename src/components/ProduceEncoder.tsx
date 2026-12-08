@@ -242,7 +242,9 @@ export default function ProduceEncoder({ veggies, quantities, onChange, locked, 
         page={current}
         pageCount={pageCount}
         onPage={setPage}
-        summary={shown.length + ' Showing Veggies'}
+        total={shown.length}
+        showing={onPage.length}
+        noun="Showing Veggies"
       />
     </Card>
   )

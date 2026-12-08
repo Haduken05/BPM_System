@@ -246,7 +246,9 @@ export default function HarvestLog() {
           page={current}
           pageCount={pageCount}
           onPage={setPage}
-          summary={shown.length + ' Harvest Records'}
+          total={shown.length}
+          showing={onPage.length}
+          noun="Harvest Records"
         />
       </div>
     </div>

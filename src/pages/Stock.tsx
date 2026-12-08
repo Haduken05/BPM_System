@@ -279,7 +279,9 @@ export default function Stock() {
           page={rCurrent}
           pageCount={rCount}
           onPage={setRPage}
-          summary={rShown.length + ' Veggies'}
+          total={rShown.length}
+          showing={rOnPage.length}
+          noun="Veggies"
         />
       </div>
 
@@ -391,7 +393,9 @@ export default function Stock() {
           page={dCurrent}
           pageCount={dCount}
           onPage={setDPage}
-          summary={dShown.length + ' Harvest Records'}
+          total={dShown.length}
+          showing={dOnPage.length}
+          noun="Harvest Records"
         />
       </div>
 

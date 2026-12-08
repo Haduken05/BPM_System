@@ -1,11 +1,16 @@
 import { useState } from 'react'
 import { useAnalytics } from '../lib/queries'
-import { money } from '../lib/format'
+import { useIsPhone } from '../lib/useIsPhone'
+import { money, titleCase } from '../lib/format'
 import Amount from './Amount'
 import PagedTable from './PagedTable'
 import type { TableFilter } from './PagedTable'
+import Badge from './ui/Badge'
+import Button from './ui/Button'
+import CompactCard from './ui/CompactCard'
 import Icon from './ui/Icon'
 import Tooltip from './ui/Tooltip'
+import WeekPicker from './ui/WeekPicker'
 import { formatCycle } from '../lib/cycleDates'
 import PageSkeleton from './ui/Skeleton'
 import type { AnalyticsIntake, AnalyticsOrder } from '../types'
@@ -62,11 +67,13 @@ function moneyFilter<T>(get: (row: T) => number, all: string): TableFilter<T> {
 export default function AnalyticsView() {
   // all weeks, orders and harvest (loaded at the same time)
   const analyticsQuery = useAnalytics()
+  const phone = useIsPhone()
   const cycles = analyticsQuery.data?.cycles ?? []
   const orders = analyticsQuery.data?.orders ?? []
   const intake = analyticsQuery.data?.intake ?? []
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [pickedWeek, setPickedWeek] = useState('') // week picker of the archive ('' = all)
 
 
   if (analyticsQuery.isLoading) return <PageSkeleton kind="analytics" />
@@ -126,8 +133,8 @@ export default function AnalyticsView() {
 
   return (
     <div>
-      {/* money cards */}
-      <div className="split">
+      {/* money cards (on a phone: revenue and cost side by side, profit under them) */}
+      <div className="split money-cards">
         <div className="box">
           <div className="label-info">
             Gross Revenue
@@ -157,6 +164,13 @@ export default function AnalyticsView() {
           filters={[amountFilter<(typeof sellingList)[number]>(), moneyFilter<(typeof sellingList)[number]>((r) => r.revenue, 'Any Revenue')]}
           emptyText="No orders this week."
           summary="Veggies"
+          renderCard={(r) => (
+            <CompactCard title={'#' + r.rank + ' ' + r.name} aside={<strong>{money(r.revenue)}</strong>}>
+              <span>
+                Sold: <Amount qty={r.qty} unit={r.unit} />
+              </span>
+            </CompactCard>
+          )}
           renderRow={(r) => (
             <>
               <td>
@@ -181,6 +195,13 @@ export default function AnalyticsView() {
           filters={[amountFilter<(typeof gatheredList)[number]>(), moneyFilter<(typeof gatheredList)[number]>((r) => r.cost, 'Any Cost')]}
           emptyText="No harvest logged this week."
           summary="Veggies"
+          renderCard={(r) => (
+            <CompactCard title={'#' + r.rank + ' ' + r.name} aside={<strong>{money(r.cost)}</strong>}>
+              <span>
+                Gathered: <Amount qty={r.qty} unit={r.unit} />
+              </span>
+            </CompactCard>
+          )}
           renderRow={(r) => (
             <>
               <td>
@@ -218,6 +239,13 @@ export default function AnalyticsView() {
         ]}
         emptyText="No orders this week."
         summary="Customers"
+        renderCard={(b) => (
+          <CompactCard title={b.name} aside={<strong>{money(b.total)}</strong>}>
+            <span>
+              {b.orders} {b.orders === 1 ? 'Order' : 'Orders'}
+            </span>
+          </CompactCard>
+        )}
         renderRow={(b) => (
           <>
             <td>{b.name}</td>
@@ -230,15 +258,34 @@ export default function AnalyticsView() {
       {/* all weeks */}
       <PagedTable
         title="Weekly Archive"
+        titleAside={
+          <Badge kind="customer">
+            Total: {archive.length} {archive.length === 1 ? 'Week' : 'Weeks'}
+          </Badge>
+        }
         headers={['Week', 'Status', 'Orders', 'Revenue', 'Cost', 'Profit', '']}
         rows={archive}
         rowKey={(w) => w.cycle.id}
         searchText={(w) => formatCycle(w.cycle.week_start)}
         searchPlaceholder="Search week"
+        customSearch={{
+          box: (
+            <WeekPicker
+              key="weeks"
+              className="log-search"
+              weeks={cycles.map((c) => ({ id: c.id, start: c.week_start, status: c.status, closedAt: c.closed_at }))}
+              value={pickedWeek}
+              onChange={setPickedWeek}
+            />
+          ),
+          test: (w) => !pickedWeek || w.cycle.id === pickedWeek,
+          active: !!pickedWeek,
+          clear: () => setPickedWeek(''),
+        }}
         filters={[
           {
             all: 'Any Status',
-            options: [...new Set(cycles.map((c) => c.status))].map((s) => ({ value: s, label: s })),
+            options: [...new Set(cycles.map((c) => c.status))].map((s) => ({ value: s, label: titleCase(s) })),
             test: (w, v) => w.cycle.status === v,
           },
           {
@@ -252,10 +299,33 @@ export default function AnalyticsView() {
         ]}
         emptyText="No weeks yet."
         summary="Weeks"
+        perPage={phone ? 5 : 10} // the phone cards are tall
+        renderCard={(w) => (
+          // line 1: week and status, lines 2 and 3: a small 2 x 2 table, line 4: View
+          <CompactCard title={formatCycle(w.cycle.week_start)} aside={titleCase(w.cycle.status)} className="week-card">
+            <div className="week-table">
+              <span>
+                Revenue: <strong>{money(w.revenue)}</strong>
+              </span>
+              <span>
+                Cost: <strong>{money(w.cost)}</strong>
+              </span>
+              <span>
+                Orders: <strong>{w.orders}</strong>
+              </span>
+              <span>
+                Profit: <strong>{money(w.profit)}</strong>
+              </span>
+            </div>
+            <Button variant="text" onClick={() => setSelectedId(w.cycle.id)}>
+              View
+            </Button>
+          </CompactCard>
+        )}
         renderRow={(w) => (
           <>
             <td>{formatCycle(w.cycle.week_start)}</td>
-            <td>{w.cycle.status}</td>
+            <td>{titleCase(w.cycle.status)}</td>
             <td>{w.orders}</td>
             <td>{money(w.revenue)}</td>
             <td>{money(w.cost)}</td>
