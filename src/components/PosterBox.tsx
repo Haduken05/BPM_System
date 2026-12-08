@@ -3,6 +3,7 @@ import Button from './ui/Button'
 import Card from './ui/Card'
 import { toPng } from 'html-to-image'
 import { money } from '../lib/format'
+import { useIsPhone } from '../lib/useIsPhone'
 
 export type PosterItem = { name: string; label: string; unit: string; price: number }
 
@@ -13,6 +14,7 @@ type Props = {
 
 // Friday poster for the suki: copy as text or download as picture
 export default function PosterBox({ weekStart, items }: Props) {
+  const phone = useIsPhone()
   const posterRef = useRef<HTMLDivElement>(null)
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState('')
@@ -56,18 +58,34 @@ export default function PosterBox({ weekStart, items }: Props) {
     }
   }
 
-  return (
-    <Card>
-      <h2>Friday Poster</h2>
+  const editBox = (
+    <label>
+      <input type="checkbox" checked={editing} onChange={(e) => setEditing(e.target.checked)} />
+      Edit
+    </label>
+  )
 
-      {/* the line on the left, Edit checkbox on the right */}
-      <div className="saved-head poster-sub">
-        <p>Veggies with harvest logged this week.</p>
-        <label>
-          <input type="checkbox" checked={editing} onChange={(e) => setEditing(e.target.checked)} />
-          Edit
-        </label>
-      </div>
+  return (
+    <Card className="poster-card">
+      {phone ? (
+        <>
+          {/* phone: Edit beside the title */}
+          <div className="poster-head">
+            <h2>Friday Poster</h2>
+            {editBox}
+          </div>
+          <p className="poster-note">Veggies with harvest logged this week.</p>
+        </>
+      ) : (
+        <>
+          <h2>Friday Poster</h2>
+          {/* the line on the left, Edit checkbox on the right */}
+          <div className="saved-head poster-sub">
+            <p>Veggies with harvest logged this week.</p>
+            {editBox}
+          </div>
+        </>
+      )}
 
       <textarea
         rows={12}
@@ -81,16 +99,18 @@ export default function PosterBox({ weekStart, items }: Props) {
       />
 
       {/* the picture is drawn from the text, off the screen */}
-      <div ref={posterRef} className="poster poster-hidden">
-        {text}
+      <div className="poster-off">
+        <div ref={posterRef} className="poster poster-hidden">
+          {text}
+        </div>
       </div>
 
       <div className="modal-actions">
-        <Button onClick={copyText} disabled={items.length === 0 && edited === null}>
+        <Button className="poster-copy" onClick={copyText} disabled={items.length === 0 && edited === null}>
           {copied ? 'Copied!' : 'Copy Poster Text'}
         </Button>
         <Button variant="outline" onClick={downloadImage} disabled={items.length === 0 && edited === null}>
-          Download Poster Image
+          {phone ? 'Download Img' : 'Download Poster Image'}
         </Button>
       </div>
       {error && <p>{error}</p>}

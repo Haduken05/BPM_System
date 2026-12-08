@@ -7,9 +7,8 @@ import VeggiePanel from '../components/VeggiePanel'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import EmptyState from '../components/ui/EmptyState'
-import IconButton from '../components/ui/IconButton'
 import Modal from '../components/ui/Modal'
-import Tooltip from '../components/ui/Tooltip'
+import HiddenButton from '../components/ui/HiddenButton'
 import PageSkeleton from '../components/ui/Skeleton'
 import VeggieTile from '../components/VeggieTile'
 
@@ -59,18 +58,10 @@ export default function VegetablesSettings() {
   return (
     <div>
       {/* title on the left, the hidden veggies option on the right (an icon button on a phone) */}
-      <div className="title-row veggie-title">
+      <div className="title-row eye-title">
         <h1>Vegetables Settings</h1>
         {phone ? (
-          <Tooltip onButton content={<div className="tip-title">Show Hidden Veggies</div>}>
-            <IconButton
-              icon="eye"
-              label="Show hidden veggies"
-              title={undefined} // our own tooltip, not the browser's
-              className="eye-red"
-              onClick={() => setDialog(true)}
-            />
-          </Tooltip>
+          <HiddenButton label="Show Hidden Veggies" onClick={() => setDialog(true)} />
         ) : (
           <label>
             <input

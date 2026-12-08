@@ -2,27 +2,35 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useCustomers } from '../lib/queries'
+import { formatPhone } from '../lib/phone'
 import CustomerForm from '../components/CustomerForm'
 import type { CustomerValues } from '../components/CustomerForm'
 import CustomerOrders from '../components/CustomerOrders'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
-import ConfirmModal from '../components/ui/ConfirmModal'
+import CompactCard from '../components/ui/CompactCard'
+import Modal from '../components/ui/Modal'
+import RemoveCustomerModal from '../components/RemoveCustomerModal'
 import PageSkeleton from '../components/ui/Skeleton'
 import EmptyState from '../components/ui/EmptyState'
+import HiddenButton from '../components/ui/HiddenButton'
+import { useIsPhone } from '../lib/useIsPhone'
 
 export default function Customers() {
   const queryClient = useQueryClient()
+  const phone = useIsPhone()
   const customersQuery = useCustomers()
   const customers = customersQuery.data ?? []
 
   const [search, setSearch] = useState('')
-  const [showHidden, setShowHidden] = useState(false)
+  const [showHidden, setShowHidden] = useState(false) // the checkbox on a wide screen
+  const [dialog, setDialog] = useState(false) // the hidden customers pop-up on a phone
   const [adding, setAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [openOrdersId, setOpenOrdersId] = useState<string | null>(null)
   const [error, setError] = useState('')
-  const [hiding, setHiding] = useState<{ id: string; full_name: string } | null>(null) // waiting for the confirmation
+  const [removing, setRemoving] = useState<{ id: string; full_name: string } | null>(null) // waiting for the reason
+  const [blocked, setBlocked] = useState<{ name: string; codes: string[] } | null>(null) // has an order now
 
   // reload the list after a change
   function reload() {
@@ -85,17 +93,36 @@ export default function Customers() {
     reload()
   }
 
-  // hide or restore a customer
-  async function setActive(id: string, active: boolean) {
+  // a customer with an order in the current cycle cannot be removed
+  async function askRemove(c: { id: string; full_name: string }) {
     if (!supabase) return
-    await supabase.from('suki').update({ active }).eq('id', id)
+    setError('')
+    const { data, error } = await supabase
+      .from('orders')
+      .select('code, cycles!inner(status)')
+      .eq('suki_id', c.id)
+      .eq('cycles.status', 'open')
+    if (error) setError(error.message)
+    else if (data.length > 0) setBlocked({ name: c.full_name, codes: data.map((o) => o.code) })
+    else setRemoving(c)
+  }
+
+  // remove (with the reason) or restore a customer
+  async function setActive(id: string, active: boolean, reason: string | null = null) {
+    if (!supabase) return
+    setError('')
+    const { error } = await supabase
+      .from('suki')
+      .update({ active, removed_reason: reason, removed_at: active ? null : new Date().toISOString() })
+      .eq('id', id)
+    if (error) setError(error.message)
     reload()
   }
 
   // search by name, messenger name or address
   const text = search.trim().toLowerCase()
   const shown = customers.filter((c) => {
-    if (!c.active && !showHidden) return false
+    if (!c.active && (phone || !showHidden)) return false
     if (!text) return true
     return [c.full_name, c.messenger_name, c.address].some((f) =>
       f?.toLowerCase().includes(text)
@@ -103,21 +130,49 @@ export default function Customers() {
   })
 
   const message = error || customersQuery.error?.message
+  const hidden = customers.filter((c) => !c.active)
 
   return (
     <div>
-      {/* title on the left, Show Hidden Customers on the right */}
-      <div className="title-row">
+      {/* title on the left, the hidden customers option on the right (an eye button on a phone) */}
+      <div className="title-row eye-title">
         <h1>Customer Profiles</h1>
-        <label>
-          <input
-            type="checkbox"
-            checked={showHidden}
-            onChange={(e) => setShowHidden(e.target.checked)}
-          />
-          Show Hidden Customers
-        </label>
+        {phone ? (
+          <HiddenButton label="Show Removed Customers" onClick={() => setDialog(true)} />
+        ) : (
+          <label>
+            <input
+              type="checkbox"
+              checked={showHidden}
+              onChange={(e) => setShowHidden(e.target.checked)}
+            />
+            Show Removed Customers
+          </label>
+        )}
       </div>
+
+      <Modal open={phone && dialog} title="Removed Customers" onClose={() => setDialog(false)}>
+        {hidden.length === 0 ? (
+          <p className="hint">No removed customers.</p>
+        ) : (
+          <div className="compact-list">
+            {hidden.map((c) => (
+              <CompactCard key={c.id} className="removed-card" title={c.full_name}>
+                <span>
+                  {c.messenger_name ?? (c.contact ? formatPhone(c.contact) : '-')}
+                  <small>Reason: {c.removed_reason ?? '-'}</small>
+                </span>
+                <Button onClick={() => setActive(c.id, true)}>Restore</Button>
+              </CompactCard>
+            ))}
+          </div>
+        )}
+        <div className="modal-actions">
+          <Button variant="danger" onClick={() => setDialog(false)}>
+            Close
+          </Button>
+        </div>
+      </Modal>
       {message && <p>{message}</p>}
       {customersQuery.isLoading && <PageSkeleton kind="list" />}
 
@@ -144,15 +199,15 @@ export default function Customers() {
           />
         ) : (
           <Card key={c.id} className={c.active ? '' : 'hidden-item'}>
-            {/* name on the left, buttons on the right: Hide, Edit, Show Orders */}
+            {/* name on the left, buttons on the right: Remove, Edit, Show Orders */}
             <div className="customer-head">
               <h3>
-                {c.full_name} {!c.active && '(hidden)'}
+                {c.full_name} {!c.active && '(removed)'}
               </h3>
               <div className="customer-buttons">
                 {c.active ? (
-                  <Button variant="danger" onClick={() => setHiding(c)}>
-                    Hide
+                  <Button variant="danger" onClick={() => askRemove(c)}>
+                    Remove
                   </Button>
                 ) : (
                   <Button onClick={() => setActive(c.id, true)}>Restore</Button>
@@ -166,6 +221,8 @@ export default function Customers() {
               </div>
             </div>
 
+            {!c.active && c.removed_reason && <p className="hint">Reason: {c.removed_reason}</p>}
+
             {/* details: box table, 2 x 2 */}
             <div className="customer-details">
               <div>
@@ -174,7 +231,7 @@ export default function Customers() {
               </div>
               <div>
                 <span className="label">Contact</span>
-                {c.contact ?? '-'}
+                {c.contact ? formatPhone(c.contact) : '-'}
               </div>
               <div>
                 <span className="label">Address</span>
@@ -182,7 +239,7 @@ export default function Customers() {
               </div>
               <div>
                 <span className="label">Delivery notes</span>
-                {c.delivery_notes ?? '-'}
+                <span className="keep-lines">{c.delivery_notes ?? '-'}</span>
               </div>
             </div>
 
@@ -190,27 +247,35 @@ export default function Customers() {
           </Card>
         )
       )}
-      <ConfirmModal
-        open={!!hiding}
-        title="Hide this customer?"
-        confirmLabel="Yes, hide"
-        requireCode
-        onCancel={() => setHiding(null)}
-        onConfirm={() => {
-          if (hiding) setActive(hiding.id, false)
-          setHiding(null)
-        }}
-      >
+      {removing && (
+        <RemoveCustomerModal
+          key={removing.id}
+          name={removing.full_name}
+          onCancel={() => setRemoving(null)}
+          onConfirm={(reason) => {
+            setActive(removing.id, false, reason)
+            setRemoving(null)
+          }}
+        />
+      )}
+
+      <Modal open={!!blocked} title="Cannot remove yet" onClose={() => setBlocked(null)}>
         <p>
-          Hide <strong>{hiding?.full_name}</strong>? Their old orders are kept, and you can restore them later.
+          <strong>{blocked?.name}</strong> has an order in the current cycle ({blocked?.codes.join(', ')}). You can
+          remove them after this cycle is closed.
         </p>
-      </ConfirmModal>
+        <div className="modal-actions">
+          <Button onClick={() => setBlocked(null)}>OK</Button>
+        </div>
+      </Modal>
 
       {!customersQuery.isLoading && shown.length === 0 && (
         <EmptyState icon="search-x" title="No Customers Found">
           {customers.length === 0
             ? 'There are no customers yet. Press + Add Customer.'
-            : 'Try a different search, or tick Show Hidden Customers.'}
+            : phone
+              ? 'Try a different search, or check the removed customers (eye button).'
+              : 'Try a different search, or tick Show Removed Customers.'}
         </EmptyState>
       )}
     </div>

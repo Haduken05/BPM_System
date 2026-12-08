@@ -52,6 +52,13 @@ export function formatCycle(weekStart: string) {
   return formatDay(start) + ' to ' + formatDay(getCycleEnd(start))
 }
 
+// "Dec 3 - Dec 8" (for small screens)
+export function formatCycleShort(weekStart: string) {
+  const start = parseDay(weekStart)
+  const short = (d: Date) => d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
+  return short(start) + ' - ' + short(getCycleEnd(start))
+}
+
 export type CycleState =
   | {
       kind: 'running' | 'ends-tomorrow' | 'ends-today' | 'overdue'

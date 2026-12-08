@@ -2,11 +2,15 @@ import { useState } from 'react'
 import { useCycle, useOrderedLines, useSupply, useVeggiesWithPrices } from '../lib/queries'
 import { badgeClass, getFreshness } from '../lib/freshness'
 import { readableDate, variantLabel } from '../lib/format'
-import { formatCycle } from '../lib/cycleDates'
+import { formatCycle, formatCycleShort } from '../lib/cycleDates'
+import { useIsPhone } from '../lib/useIsPhone'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
+import CompactCard from '../components/ui/CompactCard'
 import EmptyState from '../components/ui/EmptyState'
 import Pagination from '../components/ui/Pagination'
+import StatGrid from '../components/ui/StatGrid'
+import Tooltip from '../components/ui/Tooltip'
 import Amount from '../components/Amount'
 import PosterBox from '../components/PosterBox'
 import NoCycle from '../components/NoCycle'
@@ -28,6 +32,8 @@ type PoolRow = {
 }
 
 export default function Stock() {
+  const phone = useIsPhone() // cards instead of tables
+
   // these 4 load at the same time
   const cycleQuery = useCycle()
   const cycle = cycleQuery.data
@@ -151,6 +157,18 @@ export default function Stock() {
       }))
     )
 
+  // what is left to sell
+  const remaining = (r: (typeof poolList)[number]) =>
+    r.short > 0 ? (
+      <strong className="short-text">
+        SHORT by <Amount qty={r.short} unit={r.unit} />
+      </strong>
+    ) : r.freshLeft === 0 ? (
+      'None left'
+    ) : (
+      <Amount qty={r.freshLeft} unit={r.unit} />
+    )
+
   if (
     cycleQuery.isLoading ||
     supplyQuery.isLoading ||
@@ -167,9 +185,16 @@ export default function Stock() {
 
   return (
     <div>
-      <div className="title-row">
+      <div className="title-row stock-title">
         <h1>Stock</h1>
-        <Badge kind="customer">Cycle: {formatCycle(cycle.week_start)}</Badge>
+        {phone ? (
+          // short dates, tap for the full ones
+          <Tooltip content={'Cycle: ' + formatCycle(cycle.week_start)}>
+            <Badge kind="customer">Cycle: {formatCycleShort(cycle.week_start)}</Badge>
+          </Tooltip>
+        ) : (
+          <Badge kind="customer">Cycle: {formatCycle(cycle.week_start)}</Badge>
+        )}
       </div>
 
       {/* supply minus orders */}
@@ -225,51 +250,70 @@ export default function Stock() {
             Clear
           </Button>
         </div>
-        <table className="center-table">
-          <thead>
-            <tr>
-              <th>Veggie</th>
-              <th>Total Supply</th>
-              <th>Ordered</th>
-              <th>Remaining</th>
-              <th>Expired (do not sell)</th>
-              <th>Freshness</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rOnPage.map((r) => {
-              return (
-                <tr key={r.key}>
-                  <td>{r.name}</td>
-                  <td>
-                    <Amount qty={r.supply} unit={r.unit} />
-                  </td>
-                  <td>
-                    <Amount qty={r.ordered} unit={r.unit} />
-                  </td>
-                  <td>
-                    {r.short > 0 ? (
-                      <strong className="short-text">
-                        SHORT by <Amount qty={r.short} unit={r.unit} />
-                      </strong>
-                    ) : r.freshLeft === 0 ? (
-                      'None left'
-                    ) : (
-                      <Amount qty={r.freshLeft} unit={r.unit} />
-                    )}
-                  </td>
-                  <td>{r.expiredLeft > 0 ? <Amount qty={r.expiredLeft} unit={r.unit} /> : '-'}</td>
-                  <td>{r.label === '' ? '-' : <span className={'badge ' + badgeClass(r.label)}>{r.label}</span>}</td>
-                </tr>
-              )
-            })}
-            {poolList.length === 0 && (
+        {phone ? (
+          <div className="compact-list">
+            {rOnPage.map((r) => (
+              <CompactCard
+                key={r.key}
+                className="stock-card"
+                title={r.name}
+                aside={r.label && <span className={'badge ' + badgeClass(r.label)}>{r.label}</span>}
+              >
+                <StatGrid
+                  plain
+                  items={[
+                    { label: 'Total Supply', value: <Amount qty={r.supply} unit={r.unit} /> },
+                    { label: 'Ordered', value: <Amount qty={r.ordered} unit={r.unit} /> },
+                    { label: 'Remaining', value: remaining(r) },
+                    {
+                      label: 'Expired (do not sell)',
+                      value: r.expiredLeft > 0 ? <Amount qty={r.expiredLeft} unit={r.unit} /> : '-',
+                    },
+                  ]}
+                />
+              </CompactCard>
+            ))}
+            {poolList.length === 0 && <p>No harvest or orders yet.</p>}
+          </div>
+        ) : (
+          <table className="center-table">
+            <thead>
               <tr>
-                <td colSpan={6}>No harvest or orders yet.</td>
+                <th>Veggie</th>
+                <th>Total Supply</th>
+                <th>Ordered</th>
+                <th>Remaining</th>
+                <th>Expired (do not sell)</th>
+                <th>Freshness</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rOnPage.map((r) => {
+                return (
+                  <tr key={r.key}>
+                    <td>{r.name}</td>
+                    <td>
+                      <Amount qty={r.supply} unit={r.unit} />
+                    </td>
+                    <td>
+                      <Amount qty={r.ordered} unit={r.unit} />
+                    </td>
+                    <td>
+                      {remaining(r)}
+                    </td>
+                    <td>{r.expiredLeft > 0 ? <Amount qty={r.expiredLeft} unit={r.unit} /> : '-'}</td>
+                    <td>{r.label === '' ? '-' : <span className={'badge ' + badgeClass(r.label)}>{r.label}</span>}</td>
+                  </tr>
+                )
+              })}
+              {poolList.length === 0 && (
+                <tr>
+                  <td colSpan={6}>No harvest or orders yet.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        )}
         {poolList.length > 0 && rShown.length === 0 && (
           <EmptyState compact icon="search-x" title="No Stock Found">
             Try a different search or filter.
@@ -353,37 +397,61 @@ export default function Stock() {
             Clear
           </Button>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Veggie</th>
-              <th>Source</th>
-              <th>Harvested</th>
-              <th>Deadline</th>
-              <th className="center-cell">Days Left</th>
-              <th className="center-cell">Status</th>
-            </tr>
-          </thead>
-          <tbody>
+        {phone ? (
+          <div className="compact-list">
             {dOnPage.map((b) => (
-              <tr key={b.id}>
-                <td>{b.variants.vegetables.name}</td>
-                <td>{b.source}</td>
-                <td>{readableDate(b.intake_date)}</td>
-                <td>{readableDate(b.fresh.deadline)}</td>
-                <td className="center-cell">{b.fresh.daysLeft}</td>
-                <td className="center-cell">
-                  <span className={'badge ' + badgeClass(b.fresh.label)}>{b.fresh.label}</span>
-                </td>
-              </tr>
+              <CompactCard
+                key={b.id}
+                className="stock-card"
+                title={b.variants.vegetables.name}
+                aside={<span className={'badge ' + badgeClass(b.fresh.label)}>{b.fresh.label}</span>}
+              >
+                <StatGrid
+                  plain
+                  items={[
+                    { label: 'Source', value: b.source },
+                    { label: 'Harvested', value: readableDate(b.intake_date) },
+                    { label: 'Deadline', value: readableDate(b.fresh.deadline) },
+                    { label: 'Days Left', value: b.fresh.daysLeft },
+                  ]}
+                />
+              </CompactCard>
             ))}
-            {batches.length === 0 && (
+            {batches.length === 0 && <p>Nothing logged yet. Add harvest in the Harvest Log page.</p>}
+          </div>
+        ) : (
+          <table>
+            <thead>
               <tr>
-                <td colSpan={6}>Nothing logged yet. Add harvest in the Harvest Log page.</td>
+                <th>Veggie</th>
+                <th>Source</th>
+                <th>Harvested</th>
+                <th>Deadline</th>
+                <th className="center-cell">Days Left</th>
+                <th className="center-cell">Status</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {dOnPage.map((b) => (
+                <tr key={b.id}>
+                  <td>{b.variants.vegetables.name}</td>
+                  <td>{b.source}</td>
+                  <td>{readableDate(b.intake_date)}</td>
+                  <td>{readableDate(b.fresh.deadline)}</td>
+                  <td className="center-cell">{b.fresh.daysLeft}</td>
+                  <td className="center-cell">
+                    <span className={'badge ' + badgeClass(b.fresh.label)}>{b.fresh.label}</span>
+                  </td>
+                </tr>
+              ))}
+              {batches.length === 0 && (
+                <tr>
+                  <td colSpan={6}>Nothing logged yet. Add harvest in the Harvest Log page.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        )}
         {batches.length > 0 && dShown.length === 0 && (
           <EmptyState compact icon="search-x" title="No Harvest Found">
             Try a different search or filter.

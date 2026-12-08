@@ -2917,10 +2917,13 @@ button:disabled:not(.lock-btn) {
 }
 
 /* the poster picture is drawn off the screen (it has the text of the box above) */
-.poster-hidden {
+.poster-off {
   position: absolute;
   left: -555.5rem;
   top: 0;
+}
+
+.poster-hidden {
   width: 28.889rem;
   white-space: pre-wrap;
   font-size: 1rem;
@@ -4138,21 +4141,21 @@ html.sketch .password-input button.eye-btn::before {
 
 /* vegetables settings on a phone: the title and the hidden-veggies icon in one row */
 @media (max-width: 800px) {
-  .veggie-title {
+  .eye-title {
     flex-wrap: nowrap;
     align-items: center;
   }
 
-  .veggie-title h1 {
+  .eye-title h1 {
     min-width: 0;
   }
 
-  .veggie-title .tooltip-trigger {
+  .eye-title .tooltip-trigger {
     flex: none;
     margin-left: auto;
   }
 
-  .veggie-title .icon-btn {
+  .eye-title .icon-btn {
     margin: 0;
   }
 }
@@ -4924,4 +4927,516 @@ html.sketch .btn.btn-text::before {
     padding-top: 1.5vh;
     padding-bottom: 1.5vh;
   }
+}
+
+/* stock on a phone */
+.stock-card .compact-body {
+  display: block;
+}
+
+@media (max-width: 800px) {
+  /* the cycle pill stays beside the page title */
+  .title-row.stock-title {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .title-row.stock-title h1 {
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 800px) {
+  .title-row.stock-title {
+    flex-wrap: nowrap;
+  }
+
+  .title-row.stock-title h1 {
+    flex: none;
+    width: auto;
+  }
+
+  .title-row.stock-title > .tooltip-trigger {
+    flex: none;
+    width: auto;
+  }
+
+  .title-row.stock-title .badge {
+    margin: 0;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+}
+
+/* right next to the title, not at the far side */
+@media (max-width: 800px) {
+  .title-row.stock-title {
+    justify-content: flex-start;
+  }
+
+  .title-row.stock-title h1 {
+    margin-right: 0;
+  }
+}
+
+/* label and value lines (StatGrid plain) */
+.stat-lines > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.667rem;
+  padding: 0.111rem 0;
+  font-size: 0.85rem;
+}
+
+.stat-lines > span strong {
+  text-align: right;
+}
+
+/* stock title on a phone: pill on the right, in line with the word "Stock" */
+@media (max-width: 800px) {
+  .title-row.stock-title {
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 0 0.667rem;
+  }
+
+  .title-row.stock-title h1 {
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+  }
+
+  .title-row.stock-title > .tooltip-trigger {
+    display: flex;
+    margin: 0;
+  }
+}
+
+/* thin see-through gray lines between them */
+.stat-lines > span {
+  padding: 0.333rem 0;
+  border-top: 1px solid rgba(90, 100, 90, 0.22);
+}
+
+/* friday poster on a phone */
+@media (max-width: 800px) {
+  .poster-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.667rem;
+  }
+
+  .poster-head h2 {
+    margin: 0;
+  }
+
+  .poster-head label {
+    display: flex;
+    align-items: center;
+    gap: 0.444rem;
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .poster-head input {
+    margin: 0;
+  }
+
+  .poster-note {
+    margin: 0.444rem 0 0.667rem;
+  }
+
+  .box.poster-card textarea {
+    margin: 0;
+  }
+
+  .box.poster-card .modal-actions {
+    gap: 0.444rem;
+    margin-top: 0.667rem;
+  }
+
+  .box.poster-card .modal-actions > button {
+    margin: 0;
+  }
+}
+
+@media (max-width: 800px) {
+  /* both buttons on one line, Copy on the right */
+  .box.poster-card .modal-actions {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+
+  .box.poster-card .modal-actions > .poster-copy {
+    order: 1;
+  }
+
+  /* smaller poster text (16px, so iPhones do not zoom in when typing) */
+  .box.poster-card textarea {
+    font-size: 0.889rem;
+  }
+}
+
+/* each button label stays on one line */
+@media (max-width: 800px) {
+  .box.poster-card .modal-actions > button {
+    padding-left: 0.667rem;
+    padding-right: 0.667rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 800px) {
+  /* more room inside the poster card */
+  .box.poster-card .poster-note {
+    margin: 0.889rem 0 1.111rem;
+  }
+
+  .box.poster-card .modal-actions {
+    gap: 0.667rem;
+    margin-top: 1.111rem;
+  }
+
+  /* the buttons fill the line (the shares are set further down) */
+  .box.poster-card .modal-actions > button {
+    flex: 3 1 0;
+    min-width: 0;
+    min-height: 2.667rem;
+    padding-left: 0.222rem;
+    padding-right: 0.222rem;
+    font-size: 0.74rem;
+  }
+
+  .box.poster-card .modal-actions > .poster-copy {
+    flex-grow: 7;
+    font-size: 0.89rem;
+  }
+}
+
+/* the narrow button may use two lines, both stay the same height */
+@media (max-width: 800px) {
+  .box.poster-card .modal-actions {
+    align-items: stretch;
+  }
+
+  .box.poster-card .modal-actions > button {
+    min-height: 3rem;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .box.poster-card .modal-actions > .poster-copy {
+    font-size: 0.89rem;
+  }
+}
+
+/* Download takes 70, Copy takes 30 (still on the right) */
+@media (max-width: 800px) {
+  .box.poster-card .modal-actions > button {
+    flex-grow: 7;
+    font-size: 0.89rem;
+  }
+
+  .box.poster-card .modal-actions > .poster-copy {
+    flex-grow: 3;
+    font-size: 0.8rem;
+  }
+}
+
+/* harvest log on a phone: the veggie cards first, the inputs under them */
+@media (max-width: 800px) {
+  .harvest-sides .harvest-right {
+    order: -1;
+    width: 100%;
+  }
+
+  .harvest-sides .harvest-left {
+    width: 100%;
+  }
+}
+
+/* harvest log on a phone: smaller veggie cards */
+@media (max-width: 800px) {
+  .harvest-right .veggie-pick-grid .veggie-tile {
+    min-height: 4rem;
+    padding: 0.222rem;
+    font-size: 0.8rem;
+  }
+
+  .harvest-right .veggie-tile svg {
+    width: 1.556rem; /* 28px instead of 36px */
+    height: 1.556rem;
+  }
+}
+
+/* harvest log on a phone: the chosen veggie and Unselect share the line */
+.harvest-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.667rem;
+  margin-top: 0.444rem;
+}
+
+@media (max-width: 800px) {
+  .harvest-right .harvest-pair .veggie-tile {
+    min-height: 4.444rem;
+    margin: 0;
+    padding: 0.333rem;
+    font-size: 0.85rem;
+  }
+
+  .harvest-right .harvest-variants {
+    margin-bottom: 0.444rem;
+  }
+}
+
+/* harvest log cards on a phone */
+.compact-card.cost-card .compact-top {
+  margin-bottom: 0;
+}
+
+.harvest-card .compact-body {
+  display: block;
+  text-align: right; /* the Delete button */
+}
+
+.harvest-card .stat-lines {
+  text-align: left;
+}
+
+.compact-card.harvest-card .compact-body > button {
+  margin: 0.444rem 0 0;
+}
+
+/* ---------- phone filter button (shared component: FilterBar) ---------- */
+@media (max-width: 800px) {
+  .filter-fold {
+    margin: 0.667rem 0;
+  }
+
+  /* search 70, Filter 30 */
+  .filter-top {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    gap: 0.444rem;
+    align-items: stretch;
+  }
+
+  .box .filter-fold .filter-top > input.log-search:not([type='checkbox']) {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .box .filter-fold .filter-top > button {
+    margin: 0;
+    padding-left: 0.222rem;
+    padding-right: 0.222rem;
+  }
+
+  /* open: 2 dropdowns, then the third one and Clear */
+  .box .filter-fold .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.444rem;
+    align-items: stretch;
+    margin: 0.444rem 0 0;
+  }
+
+  .box .filter-fold .filter-grid > select,
+  .box .filter-fold .filter-grid > button {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+/* Delete as red words only */
+.compact-card .compact-body > button.btn-text.text-red,
+.compact-card .compact-body > button.btn-text.text-red:hover {
+  color: var(--red);
+}
+
+/* the same thin line above Delete */
+.harvest-card .stat-lines {
+  border-bottom: 1px solid rgba(90, 100, 90, 0.22);
+}
+
+/* a removed customer in the pop-up: details on the left, Restore on the right */
+.compact-card.removed-card .compact-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.444rem;
+}
+
+.compact-card.removed-card .compact-body > button {
+  flex: none;
+  margin: 0;
+}
+
+/* remove customer: the reason */
+.remove-reason label {
+  display: block;
+  margin-bottom: 0.222rem;
+  font-weight: 700;
+}
+
+.remove-reason select,
+.remove-reason input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0 0 0.444rem;
+}
+
+.code-input input:disabled {
+  opacity: 0.5;
+}
+
+.removed-card small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+/* more room in the confirmation pop-ups */
+.modal .remove-reason {
+  margin-top: 1.333rem;
+}
+
+.modal .remove-reason label {
+  margin-bottom: 0.556rem;
+}
+
+.modal .code-check {
+  margin: 1.778rem 0;
+}
+
+.modal .code-check .code-show {
+  margin: 1.111rem 0 1.333rem;
+}
+
+.modal .code-check .hint {
+  margin: 1.111rem 0 0;
+}
+
+.modal .code-check ~ .modal-actions {
+  margin-top: 1.778rem;
+}
+
+/* on a phone: a bit smaller parts, so the spacing and the buttons both fit */
+@media (max-width: 800px) {
+  .modal:has(.code-check) {
+    max-height: 96vh;
+  }
+
+  .modal:has(.code-check) h2 {
+    margin-top: 0;
+    font-size: 1.2rem;
+  }
+
+  .modal .code-check {
+    margin: 1.333rem 0 1.111rem;
+  }
+
+  .modal .code-check .code-show {
+    margin: 0.889rem 0 1.111rem;
+    padding-top: 0.556rem;
+    padding-bottom: 0.556rem;
+  }
+
+  .modal .code-check .code-input input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
+    height: 3.333rem;
+  }
+
+  .modal .code-check .hint {
+    margin-top: 0.889rem;
+  }
+
+  .modal .code-check ~ .modal-actions {
+    margin-top: 1.111rem;
+  }
+}
+
+/* customer form on a wide screen: 2 boxes per line, the notes take a whole line */
+@media (min-width: 801px) {
+  .customer-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.889rem 1.333rem;
+  }
+
+  .customer-fields > div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .box .customer-fields input:not([type='checkbox']):not([type='number']):not([type='date']):not(.number-input) {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+}
+
+/* a customer's orders as small cards (as many per line as fit) */
+.order-history {
+  margin-top: 0.667rem;
+}
+
+.order-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.444rem;
+}
+
+.order-cards .compact-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.333rem;
+}
+
+.history-total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.333rem 1.333rem;
+  margin-top: 0.667rem;
+}
+
+/* the pills are only as wide as their words */
+.order-cards .compact-body > .badge {
+  flex: none;
+}
+
+/* wide screen: under the table, on the left */
+.history-total.wide {
+  justify-content: flex-start;
+}
+
+/* phone: Orders on the left, Running bill on the right */
+@media (max-width: 800px) {
+  .history-total {
+    justify-content: space-between;
+  }
+}
+
+/* delivery notes: a bigger text box that fills its line */
+.customer-fields textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  resize: vertical;
+  font: inherit;
+}
+
+.keep-lines {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }

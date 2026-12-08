@@ -10,6 +10,8 @@ type Props = {
   children: ReactNode // the question
   confirmLabel?: string
   requireCode?: boolean // also ask to type a code shown on screen (for hide, delete, close...)
+  ready?: boolean // false = something must be filled in first (the code and Yes are locked)
+  notReady?: string // says what is missing
   onConfirm: () => void
   onCancel: () => void
 }
@@ -34,6 +36,8 @@ function Question({
   children,
   confirmLabel = 'Yes',
   requireCode = false,
+  ready = true,
+  notReady,
   onConfirm,
   onCancel,
 }: Omit<Props, 'open' | 'title'>) {
@@ -45,7 +49,7 @@ function Question({
   // the Yes button or the Enter key (without a code)
   function submit(e: FormEvent) {
     e.preventDefault()
-    if (!requireCode) onConfirm()
+    if (!requireCode && ready) onConfirm()
   }
 
   // the right code confirms by itself, a wrong one starts over
@@ -70,7 +74,8 @@ function Question({
         <div className="code-check">
           <p>Type this code to confirm:</p>
           <div className="code-show">{code}</div>
-          <CodeInput value={typed} onChange={check} label="Confirmation code" />
+          <CodeInput value={typed} onChange={check} label="Confirmation code" disabled={!ready} />
+          {!ready && notReady && <p className="hint">{notReady}</p>}
           {wrong && <p className="warning">That code is not right. Try again.</p>}
         </div>
       )}
@@ -80,7 +85,11 @@ function Question({
           Cancel
         </Button>
         {/* with a code there is no button, typing it is the confirmation */}
-        {!requireCode && <Button type="submit">{confirmLabel}</Button>}
+        {!requireCode && (
+          <Button type="submit" disabled={!ready}>
+            {confirmLabel}
+          </Button>
+        )}
       </div>
     </form>
   )

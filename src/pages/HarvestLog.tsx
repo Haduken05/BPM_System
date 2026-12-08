@@ -6,10 +6,14 @@ import { amountText, money, readableDate, variantLabel } from '../lib/format'
 import IntakeForm from '../components/IntakeForm'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
+import CompactCard from '../components/ui/CompactCard'
 import ConfirmModal from '../components/ui/ConfirmModal'
 import EmptyState from '../components/ui/EmptyState'
+import FilterBar from '../components/ui/FilterBar'
 import Pagination from '../components/ui/Pagination'
 import PageSkeleton from '../components/ui/Skeleton'
+import StatGrid from '../components/ui/StatGrid'
+import { useIsPhone } from '../lib/useIsPhone'
 import NoCycle from '../components/NoCycle'
 
 // records on one page
@@ -20,6 +24,7 @@ const DEFAULT_SOURCES = ['Farm Staff GC', 'Dasma Kadiwa', 'Local Farmers', 'TJ']
 
 export default function HarvestLog() {
   const queryClient = useQueryClient()
+  const phone = useIsPhone() // cards instead of tables
 
   // these 3 load at the same time
   const cycleQuery = useCycle()
@@ -132,27 +137,36 @@ export default function HarvestLog() {
           <Badge kind="customer">Total: {money(totalCost)}</Badge>
         </div>
         {/* cost of each source (same table as the harvest list) */}
-        <table>
-          <thead>
-            <tr>
-              <th>Source</th>
-              <th>Cost</th>
-            </tr>
-          </thead>
-          <tbody>
+        {phone ? (
+          <div className="compact-list">
             {Object.entries(perSource).map(([source, cost]) => (
-              <tr key={source}>
-                <td>{source}</td>
-                <td>{money(cost)}</td>
-              </tr>
+              <CompactCard key={source} className="cost-card" title={source} aside={<strong>{money(cost)}</strong>} />
             ))}
-            {Object.keys(perSource).length === 0 && (
+            {Object.keys(perSource).length === 0 && <p>Nothing logged yet.</p>}
+          </div>
+        ) : (
+          <table>
+            <thead>
               <tr>
-                <td colSpan={2}>Nothing logged yet.</td>
+                <th>Source</th>
+                <th>Cost</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {Object.entries(perSource).map(([source, cost]) => (
+                <tr key={source}>
+                  <td>{source}</td>
+                  <td>{money(cost)}</td>
+                </tr>
+              ))}
+              {Object.keys(perSource).length === 0 && (
+                <tr>
+                  <td colSpan={2}>Nothing logged yet.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        )}
       </div>
 
       {/* intake list */}
@@ -160,13 +174,17 @@ export default function HarvestLog() {
         <h2>Harvest Log</h2>
 
         {/* search and filters */}
-        <div className="log-filters">
-          <input
-            className="log-search"
-            placeholder="Search source, veggie or date"
-            value={search}
-            onChange={(e) => change(setSearch, e.target.value)}
-          />
+        <FilterBar
+          active={[sourceFilter, veggieFilter, amountFilter].filter(Boolean).length}
+          search={
+            <input
+              className="log-search"
+              placeholder="Search source, veggie or date"
+              value={search}
+              onChange={(e) => change(setSearch, e.target.value)}
+            />
+          }
+        >
           <select value={sourceFilter} onChange={(e) => change(setSourceFilter, e.target.value)}>
             <option value="">All Sources</option>
             {[...new Set(rows.map((r) => r.source))].map((s) => (
@@ -202,41 +220,68 @@ export default function HarvestLog() {
           >
             Clear
           </Button>
-        </div>
+        </FilterBar>
 
-        <table className="center-table">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Source</th>
-              <th>Veggie</th>
-              <th>Amount</th>
-              <th>Cost</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
+        {phone ? (
+          <div className="compact-list">
             {onPage.map((r) => (
-              <tr key={r.id}>
-                <td>{readableDate(r.intake_date)}</td>
-                <td>{r.source}</td>
-                <td>
-                  {r.variants.vegetables.name} ({variantLabel(r.variants.size, r.variants.quality)})
-                </td>
-                <td>{amountText(Number(r.qty), r.variants.unit)}</td>
-                <td>{money(Number(r.cost))}</td>
-                <td>
-                  <button onClick={() => setDeleting(r.id)}>Delete</button>
-                </td>
-              </tr>
+              <CompactCard
+                key={r.id}
+                className="harvest-card"
+                title={r.variants.vegetables.name}
+                aside={readableDate(r.intake_date)}
+              >
+                <StatGrid
+                  plain
+                  items={[
+                    { label: 'Size & Quality', value: variantLabel(r.variants.size, r.variants.quality) },
+                    { label: 'Source', value: r.source },
+                    { label: 'Amount', value: amountText(Number(r.qty), r.variants.unit) },
+                    { label: 'Cost', value: money(Number(r.cost)) },
+                  ]}
+                />
+                <Button variant="text" className="text-red" onClick={() => setDeleting(r.id)}>
+                  Delete
+                </Button>
+              </CompactCard>
             ))}
-            {rows.length === 0 && (
+            {rows.length === 0 && <p>Nothing logged yet.</p>}
+          </div>
+        ) : (
+          <table className="center-table">
+            <thead>
               <tr>
-                <td colSpan={6}>Nothing logged yet.</td>
+                <th>Date</th>
+                <th>Source</th>
+                <th>Veggie</th>
+                <th>Amount</th>
+                <th>Cost</th>
+                <th></th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {onPage.map((r) => (
+                <tr key={r.id}>
+                  <td>{readableDate(r.intake_date)}</td>
+                  <td>{r.source}</td>
+                  <td>
+                    {r.variants.vegetables.name} ({variantLabel(r.variants.size, r.variants.quality)})
+                  </td>
+                  <td>{amountText(Number(r.qty), r.variants.unit)}</td>
+                  <td>{money(Number(r.cost))}</td>
+                  <td>
+                    <button onClick={() => setDeleting(r.id)}>Delete</button>
+                  </td>
+                </tr>
+              ))}
+              {rows.length === 0 && (
+                <tr>
+                  <td colSpan={6}>Nothing logged yet.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        )}
         {rows.length > 0 && shown.length === 0 && (
           <EmptyState compact icon="search-x" title="No Harvest Found">
             Try a different search or filter.

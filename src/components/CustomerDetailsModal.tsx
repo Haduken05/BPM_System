@@ -1,3 +1,4 @@
+import { formatPhone } from '../lib/phone'
 import { money } from '../lib/format'
 import { orderTotal } from '../lib/orders'
 import type { OrderFull } from '../types'
@@ -16,7 +17,7 @@ export default function CustomerDetailsModal({ open, order, onClose }: Props) {
   const rows: [string, string | null | undefined][] = [
     ['Name', c?.full_name],
     ['Messenger name', c?.messenger_name],
-    ['Contact', c?.contact],
+    ['Contact', c?.contact && formatPhone(c.contact)],
     ['Address', c?.address],
     ['Delivery notes', c?.delivery_notes],
   ]
@@ -31,7 +32,7 @@ export default function CustomerDetailsModal({ open, order, onClose }: Props) {
           {rows.map(([label, value]) => (
             <tr key={label}>
               <th>{label}</th>
-              <td>{value || '-'}</td>
+              <td className="keep-lines">{value || '-'}</td>
             </tr>
           ))}
           <tr>

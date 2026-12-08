@@ -26,6 +26,7 @@ export type Suki = {
   contact: string | null
   delivery_notes: string | null
   active: boolean
+  removed_reason?: string | null // why they were removed
 }
 
 // a vegetable with its prices (used in the order encoder)

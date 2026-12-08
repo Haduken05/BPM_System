@@ -4,7 +4,7 @@ type Props = {
   title: ReactNode // bold, top left
   aside?: ReactNode // small text, top right
   className?: string
-  children: ReactNode // the second row (inputs, buttons)
+  children?: ReactNode // the second row (inputs, buttons)
 }
 
 // a small card with two tight rows, used instead of a table row on a phone
@@ -15,7 +15,7 @@ export default function CompactCard({ title, aside, className = '', children }: 
         <strong>{title}</strong>
         {aside && <span>{aside}</span>}
       </div>
-      <div className="compact-body">{children}</div>
+      {children && <div className="compact-body">{children}</div>}
     </div>
   )
 }

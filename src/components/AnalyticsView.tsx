@@ -10,6 +10,7 @@ import Button from './ui/Button'
 import Card from './ui/Card'
 import CompactCard from './ui/CompactCard'
 import Icon from './ui/Icon'
+import StatGrid from './ui/StatGrid'
 import Tooltip from './ui/Tooltip'
 import WeekPicker from './ui/WeekPicker'
 import { formatCycle } from '../lib/cycleDates'
@@ -325,20 +326,14 @@ export default function AnalyticsView() {
         renderCard={(w) => (
           // line 1: week and status, lines 2 and 3: a small 2 x 2 table, line 4: View
           <CompactCard title={formatCycle(w.cycle.week_start)} aside={titleCase(w.cycle.status)} className="week-card">
-            <div className="week-table">
-              <span>
-                Revenue: <strong>{money(w.revenue)}</strong>
-              </span>
-              <span>
-                Cost: <strong>{money(w.cost)}</strong>
-              </span>
-              <span>
-                Orders: <strong>{w.orders}</strong>
-              </span>
-              <span>
-                Profit: <strong>{money(w.profit)}</strong>
-              </span>
-            </div>
+            <StatGrid
+              items={[
+                { label: 'Revenue:', value: money(w.revenue) },
+                { label: 'Cost:', value: money(w.cost) },
+                { label: 'Orders:', value: w.orders },
+                { label: 'Profit:', value: money(w.profit) },
+              ]}
+            />
             <Button variant="text" onClick={() => viewWeek(w.cycle.id)}>
               View
             </Button>

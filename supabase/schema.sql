@@ -21,7 +21,9 @@ create table suki (
   address text,
   contact text,
   delivery_notes text,
-  active boolean not null default true,   -- false = hidden (added by changes/002)
+  active boolean not null default true,   -- false = removed (added by changes/002)
+  removed_reason text,                    -- why they were removed (changes/008)
+  removed_at timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -111,6 +113,24 @@ end $$;
 create trigger orders_make_code
   before insert on orders
   for each row execute function make_order_code();
+
+-- a customer with an order in the open cycle cannot be removed (changes/008)
+create function block_suki_removal() returns trigger
+language plpgsql set search_path = public as $
+begin
+  if old.active and not new.active and exists (
+    select 1 from orders o
+    join cycles c on c.id = o.cycle_id
+    where o.suki_id = new.id and c.status = 'open'
+  ) then
+    raise exception 'This customer has an order in the current cycle.';
+  end if;
+  return new;
+end $;
+
+create trigger suki_block_removal
+  before update of active on suki
+  for each row execute function block_suki_removal();
 
 -- ---------- 3. AUTO PROFILE ON SIGN UP ----------
 

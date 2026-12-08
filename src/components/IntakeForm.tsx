@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { money, titleCase, unitName, variantLabel } from '../lib/format'
+import { useIsPhone } from '../lib/useIsPhone'
 import Button from './ui/Button'
 import Card from './ui/Card'
 import EmptyState from './ui/EmptyState'
@@ -18,11 +19,13 @@ type Props = {
   onSaved: () => void
 }
 
-// veggie cards on one page (3 x 3, the 9th card is Unselect)
+// veggie cards on one page (wide: 3 x 3, the 9th card is Unselect. Phone: 3 x 2)
 const VEGGIES_PER_PAGE = 8
+const VEGGIES_PER_PHONE_PAGE = 6
 
 // form to log what a farmer harvested
 export default function IntakeForm({ cycleId, veggies, sources, onSaved }: Props) {
+  const phone = useIsPhone()
   const [source, setSource] = useState('')
   const [variantId, setVariantId] = useState('')
   const [veggieId, setVeggieId] = useState('') // the chosen veggie card
@@ -71,11 +74,10 @@ export default function IntakeForm({ cycleId, veggies, sources, onSaved }: Props
   const text = search.trim().toLowerCase()
   const shown = veggies.filter((v) => !text || v.name.toLowerCase().includes(text))
 
-  // pages of 9 cards: 8 veggies and the last one is the Unselect card (an empty search still has one page)
-  const pageCount = Math.max(Math.ceil(shown.length / VEGGIES_PER_PAGE), 1)
-  const pages = Array.from({ length: pageCount }, (_, n) =>
-    shown.slice(n * VEGGIES_PER_PAGE, (n + 1) * VEGGIES_PER_PAGE)
-  )
+  // the veggies in pages (an empty search still has one page)
+  const perPage = phone ? VEGGIES_PER_PHONE_PAGE : VEGGIES_PER_PAGE
+  const pageCount = Math.max(Math.ceil(shown.length / perPage), 1)
+  const pages = Array.from({ length: pageCount }, (_, n) => shown.slice(n * perPage, (n + 1) * perPage))
 
   // a veggie with several sizes and qualities shows its prices and hides the other veggies
   const picking = !!chosen && chosen.variants.length > 1
@@ -91,6 +93,26 @@ export default function IntakeForm({ cycleId, veggies, sources, onSaved }: Props
     setVeggieId(v.id)
     setVariantId(v.variants.length === 1 ? v.variants[0].id : '')
   }
+
+  // the size and quality buttons of the chosen veggie
+  const variantList = chosen && (
+    <div className="harvest-variants">
+      <div className="hint">Size and quality of {chosen.name}:</div>
+      <div className="harvest-variant-buttons">
+        {chosen.variants.map((x) => (
+          <Button
+            key={x.id}
+            variant={x.id === variantId ? 'primary' : 'outline'}
+            className="variant-btn"
+            onClick={() => setVariantId(x.id)}
+          >
+            {titleCase(x.size)} - {titleCase(x.quality)} : {money(x.price)} - per{' '}
+            {/^\d/.test(x.unit) ? x.unit : '1' + x.unit}
+          </Button>
+        ))}
+      </div>
+    </div>
+  )
 
   return (
     <Card>
@@ -158,28 +180,22 @@ export default function IntakeForm({ cycleId, veggies, sources, onSaved }: Props
         <div className="harvest-right">
           <label>Veggie</label>
 
-          {picking && chosen ? (
+          {phone && chosen ? (
+            // phone: only the chosen veggie and Unselect, half a line each
+            <>
+              <div className="harvest-pair">
+                <VeggieTile name={chosen.name} selected onClick={() => {}} />
+                <VeggieTile className="unselect" name="Unselect" icon="x" selected={false} onClick={unselect} />
+              </div>
+              {picking && variantList}
+            </>
+          ) : picking && chosen ? (
             // a veggie with several sizes and qualities: its prices on the left, its card on the right,
             // the other veggies are gone, and a button to unselect
             <>
               <div className="harvest-chosen">
                 <VeggieTile className="chosen-tile" name={chosen.name} selected onClick={() => {}} />
-                <div className="harvest-variants">
-                  <div className="hint">Size and quality of {chosen.name}:</div>
-                  <div className="harvest-variant-buttons">
-                    {chosen.variants.map((x) => (
-                      <Button
-                        key={x.id}
-                        variant={x.id === variantId ? 'primary' : 'outline'}
-                        className="variant-btn"
-                        onClick={() => setVariantId(x.id)}
-                      >
-                        {titleCase(x.size)} - {titleCase(x.quality)} : {money(x.price)} - per{' '}
-                        {/^\d/.test(x.unit) ? x.unit : '1' + x.unit}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
+                {variantList}
               </div>
               <Button variant="danger" className="unselect-btn" onClick={unselect}>
                 Unselect
@@ -194,7 +210,7 @@ export default function IntakeForm({ cycleId, veggies, sources, onSaved }: Props
                 </Button>
               </div>
 
-              {/* pages of 9 cards (8 veggies and Unselect) that slide sideways, circles under them */}
+              {/* pages of cards that slide sideways, circles under them */}
               <SlidePages
                 dotLabel={(n) => 'Veggies page ' + (n + 1)}
                 pages={pages.map((group) => (
@@ -207,14 +223,16 @@ export default function IntakeForm({ cycleId, veggies, sources, onSaved }: Props
                         onClick={() => chooseVeggie(v)}
                       />
                     ))}
-                    {/* the 9th card: unselect the chosen veggie */}
-                    <VeggieTile
-                      className="unselect"
-                      name="Unselect"
-                      icon="x"
-                      selected={false}
-                      onClick={unselect}
-                    />
+                    {/* wide screen, the 9th card: unselect the chosen veggie */}
+                    {!phone && (
+                      <VeggieTile
+                        className="unselect"
+                        name="Unselect"
+                        icon="x"
+                        selected={false}
+                        onClick={unselect}
+                      />
+                    )}
                   </div>
                 ))}
               />

@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { getDb, useCycle } from '../lib/queries'
 import { STATUS_LABELS } from '../lib/status'
+import { useIsPhone } from '../lib/useIsPhone'
+import Badge from './ui/Badge'
+import CompactCard from './ui/CompactCard'
 import PageSkeleton from './ui/Skeleton'
 import { money } from '../lib/format'
 
@@ -14,6 +17,7 @@ type OrderRow = {
 
 // orders of one customer in the current weekly cycle
 export default function CustomerOrders({ sukiId }: { sukiId: string }) {
+  const phone = useIsPhone()
   const cycleQuery = useCycle()
   const cycleId = cycleQuery.data?.id
 
@@ -48,29 +52,57 @@ export default function CustomerOrders({ sukiId }: { sukiId: string }) {
   if (ordersQuery.error) return <p>{ordersQuery.error.message}</p>
   if (orders.length === 0) return <p>No orders this week.</p>
 
-  return (
-    <div>
-      <table>
-        <thead>
-          <tr>
-            <th>Code</th>
-            <th>Status</th>
-            <th>Bill</th>
-          </tr>
-        </thead>
-        <tbody>
-          {orders.map((o) => (
-            <tr key={o.id}>
-              <td>
-                {o.code} {o.is_pahabol && '(Pahabol)'}
-              </td>
-              <td>{STATUS_LABELS[o.status]}</td>
-              <td>{money(getBill(o))}</td>
+  // wide screen: a table
+  if (!phone) {
+    return (
+      <div>
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Status</th>
+              <th>Bill</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <strong>Running bill: {money(total)}</strong>
+          </thead>
+          <tbody>
+            {orders.map((o) => (
+              <tr key={o.id}>
+                <td>
+                  {o.code} {o.is_pahabol && '(Pahabol)'}
+                </td>
+                <td>{STATUS_LABELS[o.status]}</td>
+                <td>{money(getBill(o))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="history-total wide">
+          <strong>Orders: {orders.length}</strong>
+          <strong>Running bill: {money(total)}</strong>
+        </div>
+      </div>
+    )
+  }
+
+  // phone: small cards, code and bill, then the status
+  return (
+    <div className="order-history">
+      <div className="order-cards">
+        {orders.map((o) => (
+          <CompactCard key={o.id} title={o.code} aside={<strong>{money(getBill(o))}</strong>}>
+            <Badge kind={'status-' + o.status}>{STATUS_LABELS[o.status]}</Badge>
+            {o.is_pahabol && <Badge kind="pahabol">Pahabol</Badge>}
+          </CompactCard>
+        ))}
+      </div>
+      <div className="history-total">
+        <span>
+          Orders: <strong>{orders.length}</strong>
+        </span>
+        <span>
+          Running bill: <strong>{money(total)}</strong>
+        </span>
+      </div>
     </div>
   )
 }

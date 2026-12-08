@@ -5,10 +5,11 @@ type Props = {
   value: string[] // one letter per box ('' = empty)
   onChange: (value: string[]) => void
   label: string // read by screen readers
+  disabled?: boolean
 }
 
 // separate boxes for a code, like an OTP: typing jumps to the next box
-export default function CodeInput({ value, onChange, label }: Props) {
+export default function CodeInput({ value, onChange, label, disabled }: Props) {
   const boxes = useRef<(HTMLInputElement | null)[]>([])
   const focus = (n: number) => boxes.current[n]?.focus()
 
@@ -43,7 +44,8 @@ export default function CodeInput({ value, onChange, label }: Props) {
             boxes.current[n] = el
           }}
           value={letter}
-          autoFocus={n === 0}
+          autoFocus={n === 0 && !disabled}
+          disabled={disabled}
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
