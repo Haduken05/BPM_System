@@ -168,9 +168,8 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
               {i.ordered_qty} x {i.variants.unit}
             </span>
           </div>
-          {order.pack_reason && packStatus(i.ordered_qty, i.packed_qty) !== 'same' && (
-            <div className="tip-reason">Reason: {order.pack_reason}</div>
-          )}
+          {/* the order's reason, on every mark */}
+          {order.pack_reason && <div className="tip-reason">Weight reason: {order.pack_reason}</div>}
         </>
       }
     >
