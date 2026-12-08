@@ -7,6 +7,7 @@ import PagedTable from './PagedTable'
 import type { TableFilter } from './PagedTable'
 import Badge from './ui/Badge'
 import Button from './ui/Button'
+import Card from './ui/Card'
 import CompactCard from './ui/CompactCard'
 import Icon from './ui/Icon'
 import Tooltip from './ui/Tooltip'
@@ -131,8 +132,29 @@ export default function AnalyticsView() {
     return { cycle: c, orders: os.length, ...n }
   })
 
+  // show another week: its numbers are at the top, so go up there
+  function viewWeek(id: string) {
+    setSelectedId(id)
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })
+  }
+
   return (
     <div>
+      {/* which week is being viewed (after pressing View) */}
+      {selectedId && (
+        <Card className="viewing-week">
+          {/* line 1: "Week" and the way back, line 2: the dates */}
+          <div className="viewing-head">
+            <strong>Week</strong>
+            <Button variant="text" onClick={() => setSelectedId(null)}>
+              Back to Current
+            </Button>
+          </div>
+          <Badge kind="customer">{formatCycle(cycle.week_start).replace(' to ', ' - ')}</Badge>
+        </Card>
+      )}
+
       {/* money cards (on a phone: revenue and cost side by side, profit under them) */}
       <div className="split money-cards">
         <div className="box">
@@ -317,7 +339,7 @@ export default function AnalyticsView() {
                 Profit: <strong>{money(w.profit)}</strong>
               </span>
             </div>
-            <Button variant="text" onClick={() => setSelectedId(w.cycle.id)}>
+            <Button variant="text" onClick={() => viewWeek(w.cycle.id)}>
               View
             </Button>
           </CompactCard>
@@ -331,7 +353,7 @@ export default function AnalyticsView() {
             <td>{money(w.cost)}</td>
             <td>{money(w.profit)}</td>
             <td>
-              <button onClick={() => setSelectedId(w.cycle.id)}>View</button>
+              <button onClick={() => viewWeek(w.cycle.id)}>View</button>
             </td>
           </>
         )}

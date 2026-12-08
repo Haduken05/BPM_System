@@ -4805,3 +4805,35 @@ html.sketch .btn.btn-text::before {
     padding-bottom: 0.222rem;
   }
 }
+
+/* analytics: the card that says which week is shown */
+.viewing-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.444rem;
+}
+
+.box .viewing-head .btn-text {
+  margin: 0;
+}
+
+/* week picker on a phone: taller days and a longer list (grows with the screen) */
+@media (max-width: 800px) {
+  .modal .week-day {
+    min-height: 2.333rem;
+  }
+
+  .week-list {
+    max-height: 22vh;
+  }
+}
+
+/* the date pill of that card takes the whole second line */
+.box.viewing-week .badge {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0.444rem 0 0;
+  text-align: center;
+}
