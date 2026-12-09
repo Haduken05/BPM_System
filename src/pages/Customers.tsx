@@ -15,6 +15,7 @@ import PageSkeleton from '../components/ui/Skeleton'
 import EmptyState from '../components/ui/EmptyState'
 import HiddenButton from '../components/ui/HiddenButton'
 import { useIsPhone } from '../lib/useIsPhone'
+import SearchInput from '../components/ui/SearchInput'
 
 export default function Customers() {
   const queryClient = useQueryClient()
@@ -178,10 +179,10 @@ export default function Customers() {
 
       {/* search takes the whole row, Add Customer on its right */}
       <Card className="search-row">
-        <input
+        <SearchInput
           placeholder="Search name, messenger name or address"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={setSearch}
         />
         <Button onClick={() => setAdding(true)}>+ Add Customer</Button>
       </Card>

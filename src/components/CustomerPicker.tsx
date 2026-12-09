@@ -5,6 +5,7 @@ import type { Suki } from '../types'
 import Badge from './ui/Badge'
 import Button from './ui/Button'
 import Card from './ui/Card'
+import SearchInput from './ui/SearchInput'
 
 type Props = {
   customers: Suki[]
@@ -85,10 +86,10 @@ export default function CustomerPicker({ customers, selectedId, onSelect, onAdde
             <h2>Select your Suki Customer</h2>
             {/* search bar with the quick add button beside it */}
             <div className="picker-search">
-              <input
+              <SearchInput
                 placeholder="Search name or messenger name"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={setSearch}
               />
               {!quickAdd && (
                 <Button variant="outline" onClick={() => setQuickAdd(true)}>

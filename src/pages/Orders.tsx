@@ -16,6 +16,7 @@ import EmptyState from '../components/ui/EmptyState'
 import Stat from '../components/ui/Stat'
 import PageSkeleton from '../components/ui/Skeleton'
 import ToggleButton from '../components/ui/ToggleButton'
+import SearchInput from '../components/ui/SearchInput'
 
 export default function Orders() {
   const queryClient = useQueryClient()
@@ -153,11 +154,11 @@ export default function Orders() {
 
       {/* sort and filter (paused while packing) */}
       <Card className="toolbar">
-        <input
+        <SearchInput
           placeholder="Search code or customer"
           value={search}
           disabled={!!focus}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={setSearch}
         />
         <select value={sort} disabled={!!focus} onChange={(e) => setSort(e.target.value)}>
           <option value="big">Big to small</option>

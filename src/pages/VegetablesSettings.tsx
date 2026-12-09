@@ -11,6 +11,7 @@ import Modal from '../components/ui/Modal'
 import HiddenButton from '../components/ui/HiddenButton'
 import PageSkeleton from '../components/ui/Skeleton'
 import VeggieTile from '../components/VeggieTile'
+import SearchInput from '../components/ui/SearchInput'
 
 export default function VegetablesSettings() {
   const queryClient = useQueryClient()
@@ -112,7 +113,7 @@ export default function VegetablesSettings() {
       {/* search (not shown while a veggie is chosen) */}
       {!selected && (
         <div className="harvest-search">
-          <input placeholder="Search veggie" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <SearchInput placeholder="Search veggie" value={search} onChange={setSearch} />
           <Button variant="danger" disabled={!search} onClick={() => setSearch('')}>
             Clear
           </Button>

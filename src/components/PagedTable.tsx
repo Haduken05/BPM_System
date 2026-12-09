@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import Button from './ui/Button'
 import EmptyState from './ui/EmptyState'
 import Pagination from './ui/Pagination'
+import SearchInput from './ui/SearchInput'
 import { useIsPhone } from '../lib/useIsPhone'
 
 // one filter: a dropdown. "test" says if a row passes the chosen option.
@@ -73,12 +74,12 @@ export default function PagedTable<T>({
         {customSearch ? (
           customSearch.box
         ) : (
-          <input
+          <SearchInput
             className="log-search"
             placeholder={searchPlaceholder}
             value={search}
-            onChange={(e) => {
-              setSearch(e.target.value)
+            onChange={(value) => {
+              setSearch(value)
               setPage(0)
             }}
           />

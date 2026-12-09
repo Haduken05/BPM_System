@@ -117,7 +117,7 @@ create trigger orders_make_code
 
 -- a customer with an order in the open cycle cannot be removed (changes/008)
 create function block_suki_removal() returns trigger
-language plpgsql set search_path = public as $
+language plpgsql set search_path = public as $$
 begin
   if old.active and not new.active and exists (
     select 1 from orders o
@@ -127,7 +127,7 @@ begin
     raise exception 'This customer has an order in the current cycle.';
   end if;
   return new;
-end $;
+end $$;
 
 create trigger suki_block_removal
   before update of active on suki
@@ -135,7 +135,7 @@ create trigger suki_block_removal
 
 -- packed weights that differ need a reason (changes/009)
 create function check_packing() returns trigger
-language plpgsql set search_path = public as $
+language plpgsql set search_path = public as $$
 begin
   -- back to an earlier step: the old reason no longer counts
   if new.status in ('confirmed', 'sourcing') then
@@ -153,7 +153,7 @@ begin
     end if;
   end if;
   return new;
-end $;
+end $$;
 
 create trigger orders_check_packing
   before update of status on orders

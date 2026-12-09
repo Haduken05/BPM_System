@@ -16,6 +16,7 @@ import PosterBox from '../components/PosterBox'
 import NoCycle from '../components/NoCycle'
 import PageSkeleton from '../components/ui/Skeleton'
 import type { PosterItem } from '../components/PosterBox'
+import SearchInput from '../components/ui/SearchInput'
 
 // records on one page of a table
 const PER_PAGE = 10
@@ -201,12 +202,12 @@ export default function Stock() {
       <div className="box">
         <h2>Remaining Stock</h2>
         <div className="log-filters">
-          <input
+          <SearchInput
             className="log-search"
             placeholder="Search veggie"
             value={rSearch}
-            onChange={(e) => {
-              setRSearch(e.target.value)
+            onChange={(value) => {
+              setRSearch(value)
               setRPage(0)
             }}
           />
@@ -333,12 +334,12 @@ export default function Stock() {
       <div className="box">
         <h2>Freshness Deadlines</h2>
         <div className="log-filters">
-          <input
+          <SearchInput
             className="log-search"
             placeholder="Search veggie or source"
             value={dSearch}
-            onChange={(e) => {
-              setDSearch(e.target.value)
+            onChange={(value) => {
+              setDSearch(value)
               setDPage(0)
             }}
           />

@@ -11,6 +11,7 @@ import { money, titleCase, unitName, variantLabel } from '../lib/format'
 import { veggieIcon } from '../lib/veggieIcon'
 import { useIsPhone } from '../lib/useIsPhone'
 import VeggiePicker from './VeggiePicker'
+import SearchInput from './ui/SearchInput'
 
 type Props = {
   veggies: VegetableWithVariants[]
@@ -242,12 +243,12 @@ export default function ProduceEncoder({ veggies, quantities, onChange, locked, 
 
   return (
     <Card>
-      <input
+      <SearchInput
         className="produce-search"
         placeholder="Search veggies"
         value={search}
-        onChange={(e) => {
-          setSearch(e.target.value)
+        onChange={(value) => {
+          setSearch(value)
           setPage(0)
         }}
       />

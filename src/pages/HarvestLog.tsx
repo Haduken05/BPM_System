@@ -15,6 +15,7 @@ import PageSkeleton from '../components/ui/Skeleton'
 import StatGrid from '../components/ui/StatGrid'
 import { useIsPhone } from '../lib/useIsPhone'
 import NoCycle from '../components/NoCycle'
+import SearchInput from '../components/ui/SearchInput'
 
 // records on one page
 const PER_PAGE = 10
@@ -177,11 +178,11 @@ export default function HarvestLog() {
         <FilterBar
           active={[sourceFilter, veggieFilter, amountFilter].filter(Boolean).length}
           search={
-            <input
+            <SearchInput
               className="log-search"
               placeholder="Search source, veggie or date"
               value={search}
-              onChange={(e) => change(setSearch, e.target.value)}
+              onChange={(value) => change(setSearch, value)}
             />
           }
         >

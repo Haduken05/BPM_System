@@ -12,6 +12,7 @@ import SlidePages from './ui/SlidePages'
 import VeggiePicker from './VeggiePicker'
 import VeggieTile from './VeggieTile'
 import type { VegetableWithVariants } from '../types'
+import SearchInput from './ui/SearchInput'
 
 type Props = {
   cycleId: string
@@ -200,7 +201,7 @@ export default function IntakeForm({ cycleId, veggies, sources, onSaved }: Props
           ) : (
             <>
               <div className="harvest-search">
-                <input placeholder="Search veggie" value={search} onChange={(e) => setSearch(e.target.value)} />
+                <SearchInput placeholder="Search veggie" value={search} onChange={setSearch} />
                 <Button variant="danger" disabled={!search} onClick={() => setSearch('')}>
                   Clear
                 </Button>

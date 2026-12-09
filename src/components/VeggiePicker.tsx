@@ -5,6 +5,7 @@ import Button from './ui/Button'
 import EmptyState from './ui/EmptyState'
 import SlidePages from './ui/SlidePages'
 import VeggieTile from './VeggieTile'
+import SearchInput from './ui/SearchInput'
 
 type Props = {
   veggies: VegetableWithVariants[]
@@ -45,11 +46,11 @@ export default function VeggiePicker({ veggies, chosenId, onChoose, onUnselect, 
   return (
     <div className="veggie-picker">
       <div className="harvest-search">
-        <input
+        <SearchInput
           placeholder="Search veggie"
           value={search}
-          onChange={(e) => {
-            setSearch(e.target.value)
+          onChange={(value) => {
+            setSearch(value)
             setPage(0)
           }}
         />
