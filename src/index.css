@@ -6527,3 +6527,14 @@ html.sketch .btn.btn-text::before {
   border-top: 1px solid rgba(128, 128, 128, 0.5);
   font-size: 0.95rem;
 }
+
+/* a veggie with no price yet: its message sits in the middle of the card */
+.veggie-card:has(.no-price) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.veggie-card .no-price {
+  margin: 0 auto;
+}
