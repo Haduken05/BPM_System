@@ -6538,3 +6538,10 @@ html.sketch .btn.btn-text::before {
 .veggie-card .no-price {
   margin: 0 auto;
 }
+
+/* the error under an order card's buttons: space above it */
+.card-error {
+  margin-top: 1.111rem;
+  color: var(--red);
+  font-weight: 700;
+}

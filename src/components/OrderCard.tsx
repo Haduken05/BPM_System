@@ -72,6 +72,11 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
         setError('Weights must be 0 or more.')
         return
       }
+      // packing more than ordered is not allowed (same or less only; per-piece lines are weighed, so they are skipped)
+      if (!i.by_piece && parseWeight(value) > Number(i.ordered_qty) + 0.0001) {
+        setError('You can not pack more than ordered. Pack the exact amount or less.')
+        return
+      }
     }
 
     setSaving(true)
@@ -297,7 +302,13 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
             <Button onClick={saveWeights} disabled={saving}>
               {saving ? 'Saving...' : 'Save Weights'}
             </Button>
-            <Button variant="danger" onClick={() => onPacking(false)}>
+            <Button
+              variant="danger"
+              onClick={() => {
+                setError('') // the error goes away with Cancel
+                onPacking(false)
+              }}
+            >
               Cancel
             </Button>
           </>
@@ -321,7 +332,7 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
           </Button>
         ) : null /* step 1 (Order Confirmed) and step 5 (Delivered): no button */}
       </div>
-      {error && <p>{error}</p>}
+      {error && <p className="card-error">{error}</p>}
     </Card>
 
     {packAsk && (
@@ -330,6 +341,7 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
         lines={packAsk}
         onCancel={() => {
           setPackAsk(null)
+          setError('')
           onPacking(false) // stays in Sourcing, the weights are kept
         }}
         onConfirm={async (reason) => {

@@ -16,7 +16,7 @@ import Stock from './pages/Stock'
 import Analytics from './pages/Analytics'
 import Track from './pages/Track'
 
-const SKETCH_UI = false
+const SKETCH_UI = true
 document.documentElement.classList.toggle('sketch', SKETCH_UI)
 
 const ONE_DAY = 1000 * 60 * 60 * 24
