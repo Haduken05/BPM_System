@@ -48,7 +48,10 @@ export default function PosterBox({ weekStart, items }: Props) {
     if (!posterRef.current) return
     setError('')
     try {
-      const url = await toPng(posterRef.current, { backgroundColor: '#ffffff' })
+      // a small window shrinks the page text, so make the picture bigger by the same amount (same picture on every screen)
+      const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+      const pixelRatio = (window.devicePixelRatio || 1) * Math.max(1, 16 / rootPx)
+      const url = await toPng(posterRef.current, { backgroundColor: '#ffffff', pixelRatio })
       const link = document.createElement('a')
       link.download = 'poster-' + weekStart + '.png'
       link.href = url

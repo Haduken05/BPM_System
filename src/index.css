@@ -6364,3 +6364,13 @@ html.sketch .btn.btn-text::before {
 .modal {
   overscroll-behavior: contain;
 }
+
+/* ---------- desktop scales with the window ----------
+   16px at 1280px wide and up, then smaller and smaller down to 12.8px at 801px.
+   Every size is in rem, so text, boxes and the sidebar shrink together,
+   and the phone layout (18px) takes over at 800px. */
+@media (min-width: 801px) {
+  html {
+    font-size: clamp(12.8px, calc(12.8px + (100vw - 801px) * 0.00668), 16px);
+  }
+}

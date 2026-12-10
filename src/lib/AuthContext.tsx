@@ -10,6 +10,7 @@ type AuthValue = {
   profileStatus: 'loading' | 'ready' | 'error' // reading the role: loading, done, or could not read it
   firstName: string
   lastName: string
+  username: string // what they type to log in ('' = none yet)
   displayName: string // "First Last", or the email when no name is saved yet
   reloadProfile: () => void
   signOut: () => Promise<void>
@@ -22,6 +23,7 @@ const AuthContext = createContext<AuthValue>({
   profileStatus: 'loading',
   firstName: '',
   lastName: '',
+  username: '',
   displayName: '',
   reloadProfile: () => {},
   signOut: async () => {},
@@ -34,6 +36,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profileStatus, setProfileStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
+  const [username, setUsername] = useState('')
   const [profileTick, setProfileTick] = useState(0) // change it to load the profile again
   const queryClient = useQueryClient()
 
@@ -61,12 +64,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setRole(null)
       setFirstName('')
       setLastName('')
+      setUsername('')
       return
     }
     setProfileStatus('loading')
     supabase
       .from('profiles')
-      .select('role, first_name, last_name')
+      .select('role, first_name, last_name, username')
       .eq('id', session.user.id)
       .maybeSingle()
       .then(({ data, error }) => {
@@ -75,6 +79,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setRole(data?.role ?? null)
         setFirstName(data?.first_name ?? '')
         setLastName(data?.last_name ?? '')
+        setUsername(data?.username ?? '')
         // no role (a problem or no profile row) = we can not tell what this person may see
         setProfileStatus(error || !data?.role ? 'error' : 'ready')
       })
@@ -99,6 +104,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         profileStatus,
         firstName,
         lastName,
+        username,
         displayName,
         reloadProfile: () => setProfileTick((n) => n + 1),
         signOut,

@@ -8,7 +8,7 @@ import PasswordInput from '../components/ui/PasswordInput'
 export default function Login() {
   const { session } = useAuth()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
+  const [name, setName] = useState('') // username or email
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -16,7 +16,7 @@ export default function Login() {
   // already logged in, go to the app
   if (session) return <Navigate to="/orders" replace />
 
-  // log in with email and password
+  // log in with a username (or an email) and a password
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (!supabase) {
@@ -25,10 +25,16 @@ export default function Login() {
     }
     setBusy(true)
     setError('')
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    let email = name.trim()
+    if (!email.includes('@')) {
+      // a username: ask the database which email it belongs to
+      const { data } = await supabase.rpc('email_for_username', { name: email })
+      email = typeof data === 'string' ? data : ''
+    }
+    const { error } = email ? await supabase.auth.signInWithPassword({ email, password }) : { error: true }
     setBusy(false)
     if (error) {
-      setError('Wrong email or password.')
+      setError('Wrong username or password.')
       return
     }
     navigate('/orders')
@@ -39,12 +45,15 @@ export default function Login() {
       <h1>Suki System</h1>
       <form onSubmit={handleSubmit}>
         <div>
-          <label>Email</label>
+          <label>Username</label>
           <br />
           <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="Username or email"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             required
           />
         </div>

@@ -14,6 +14,7 @@ export default function PasswordInput(props: Props) {
       <button
         type="button"
         className="eye-btn"
+        tabIndex={-1} // Tab goes from the password straight to Log in
         aria-label={show ? 'Hide password' : 'Show password'}
         aria-pressed={show}
         onClick={() => setShow(!show)}

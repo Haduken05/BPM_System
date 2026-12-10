@@ -10,6 +10,7 @@ create table profiles (
   id uuid primary key references auth.users on delete cascade,
   first_name text,
   last_name text,
+  username text check (username is null or username ~ '^[a-z0-9_.]{3,20}$'),
   role text not null default 'staff' check (role in ('staff', 'admin'))
 );
 
@@ -207,6 +208,20 @@ create policy "admin profiles"  on profiles for update to authenticated using (i
 -- the update grant is limited to those two columns, so role cannot be changed from the app)
 create policy "update own name" on profiles for update to authenticated
   using (id = auth.uid()) with check (id = auth.uid());
+-- (010_username.sql adds username to the update grant: first_name, last_name, username)
+
+-- the login page calls this BEFORE the user is logged in: username in, email out
+-- (it is like a Postgres function that skips row security, "security definer")
+create or replace function email_for_username(name text) returns text
+language sql security definer set search_path = public, auth stable as $$
+  select u.email::text
+  from profiles p
+  join auth.users u on u.id = p.id
+  where p.username = lower(trim(name))
+$$;
+
+revoke all on function email_for_username(text) from public;
+grant execute on function email_for_username(text) to anon, authenticated;
 
 -- anonymous visitors (not logged in) get NO table access at all.
 
