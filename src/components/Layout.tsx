@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/AuthContext'
 import { useIsPhone } from '../lib/useIsPhone'
 import { useSwipe } from '../lib/useSwipe'
@@ -11,8 +11,6 @@ import Drawer from './ui/Drawer'
 import Icon from './ui/Icon'
 import type { IconName } from './ui/Icon'
 import IconButton from './ui/IconButton'
-
-const ADMIN_PILL_LINK = 'https://q.me-qr.com/4sfiez0u'
 
 // sidebar links
 // (the icon shows when the sidebar is collapsed)
@@ -27,6 +25,7 @@ const NAV: { to: string; label: string; icon: IconName; adminOnly?: boolean }[] 
 ]
 
 export default function Layout() {
+  const navigate = useNavigate()
   const { session, role, displayName, signOut } = useAuth()
   const [open, setOpen] = useState(false) // the menu on a phone
   // the sidebar on a wide screen (remembered)
@@ -77,7 +76,11 @@ export default function Layout() {
         {role && (
           <span
             onClick={() => {
-              if (role === 'admin' && ADMIN_PILL_LINK) window.open(ADMIN_PILL_LINK, '_blank', 'noopener,noreferrer')
+              // easter egg: the Admin badge opens the hidden minigame
+              if (role === 'admin') {
+                setOpen(false)
+                navigate('/minigame', { state: { egg: true } }) // the mark that lets the game open
+              }
             }}
           >
             <Badge kind={'role-' + role}>{role === 'admin' ? 'Admin' : 'Staff'}</Badge>

@@ -1,0 +1,154 @@
+/* Catch a Veggie */
+
+.minigame-field {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.minigame-field canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none; /* para di mag-scroll ang page pag daliri ang gumagalaw ng basket */
+  cursor: none;
+}
+
+.minigame-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.667rem;
+}
+
+.minigame-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.556rem;
+  background: rgba(250, 248, 242, 0.88);
+  text-align: center;
+}
+
+.minigame-cover h2,
+.minigame-cover p {
+  margin: 0;
+}
+
+.minigame-page {
+  width: 95%;
+  height: calc(95vh - 4rem); /* 4rem = padding ng main */
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.minigame-page h1 {
+  margin: 0 0 0.667rem;
+}
+
+.minigame-page .minigame-board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  background: #b9c0b5;
+  border: 2px solid var(--ink);
+}
+
+.minigame-page .minigame-field {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 2 / 3;
+  max-width: 100%;
+  border: 2px solid var(--ink);
+  border-width: 0 2px;
+  box-sizing: content-box;
+}
+
+.minigame-page .minigame-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 0.556rem 0.778rem;
+  background: var(--cream);
+  border-bottom: 2px solid var(--ink);
+  z-index: 1;
+}
+
+.minigame-full {
+  position: fixed;
+  inset: 0;
+  z-index: 120; /* nasa ibabaw ng top bar, nasa ilalim ng mga modal */
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+  padding: env(safe-area-inset-top) 0 0;
+}
+
+.minigame-full .minigame-bar {
+  padding: 0.556rem 0.667rem;
+}
+
+.minigame-full .minigame-board {
+  flex: 1;
+  min-height: 0;
+  border-top: 2px solid var(--ink);
+}
+
+.hearts {
+  display: inline-flex;
+  gap: 0.111rem;
+  min-width: 1em;
+}
+
+.heart {
+  display: inline-block;
+  color: #d6403a;
+}
+
+.heart-pop {
+  animation: heart-pop 0.5s ease-out forwards;
+}
+
+.heart-new {
+  animation: heart-in 0.5s ease-out;
+}
+
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  40% {
+    transform: scale(1.9) rotate(-12deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.6) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes heart-in {
+  0% {
+    transform: scale(0.2);
+  }
+  60% {
+    transform: scale(1.6);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.minigame-bar button.btn {
+  min-height: 0;
+  margin: 0;
+  padding: 0.222rem 0.778rem;
+}

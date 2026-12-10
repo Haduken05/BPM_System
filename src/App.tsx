@@ -15,6 +15,8 @@ import HarvestLog from './pages/HarvestLog'
 import Stock from './pages/Stock'
 import Analytics from './pages/Analytics'
 import Track from './pages/Track'
+import CatchAVeggie from './minigame/CatchAVeggie'
+import EasterEggGate from './minigame/EasterEggGate'
 
 const SKETCH_UI = true
 document.documentElement.classList.toggle('sketch', SKETCH_UI)
@@ -68,6 +70,14 @@ export default function App() {
               <Route path="/supplies" element={<Navigate to="/stock" replace />} />
               <Route path="/analytics" element={<Analytics />} />
               <Route path="/settings" element={<Settings />} />
+              <Route
+                path="/minigame"
+                element={
+                  <EasterEggGate>
+                    <CatchAVeggie />
+                  </EasterEggGate>
+                }
+              />
 
               {/* any other address: go to orders (login first if needed) */}
               <Route path="*" element={<Navigate to="/orders" replace />} />
