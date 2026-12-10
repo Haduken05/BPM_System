@@ -52,7 +52,7 @@ function QtyField({
   onChange: (qty: number) => void
 }) {
   const [text, setText] = useState(qty ? (whole ? String(qty) : kgText(qty)) : '')
-  // kilos are typed as whole numbers and fractions (4 3/4), never with a decimal point
+  // kilos: whole numbers, fractions (4 3/4) or decimals (1.25)
   if (!whole) {
     const shownKg = parseKg(text) === qty ? text : kgText(qty)
     return (
@@ -60,6 +60,7 @@ function QtyField({
         aria-label="Quantity"
         placeholder="Qty"
         suffix={unit}
+        decimals
         disabled={disabled}
         value={shownKg}
         onChange={(t) => {
