@@ -5,7 +5,7 @@ import { useVariants } from '../lib/queries'
 import type { Vegetable } from '../types'
 import { useIsPhone } from '../lib/useIsPhone'
 import { veggieIcon } from '../lib/veggieIcon'
-import { money, titleCase, variantLabel } from '../lib/format'
+import { money, titleCase, unitLabel, variantLabel } from '../lib/format'
 import Button from './ui/Button'
 import ConfirmModal from './ui/ConfirmModal'
 import Icon from './ui/Icon'
@@ -220,9 +220,9 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
       key={v.id + ':' + v.price}
       price={v.price}
       disabled={!v.active}
-      suffix={phone ? 'per ' + v.unit : undefined} // the table has its own Unit column
+      suffix={phone ? 'per ' + unitLabel(v.unit) : undefined} // the table has its own Unit column
       veggie={veggie.name}
-      detail={variantLabel(v.size, v.quality) + ', per ' + v.unit}
+      detail={variantLabel(v.size, v.quality) + ', per ' + unitLabel(v.unit)}
       onSave={(value) => savePrice(v.id, value)}
     />
   )
@@ -268,7 +268,7 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
         {target && (
           <p>
             Remove <strong>{variantLabel(target.size, target.quality)}</strong> ({money(Number(target.price))} per{' '}
-            {target.unit}) of {veggie.name}? Old orders keep their price, and you can restore it later.
+            {unitLabel(target.unit)}) of {veggie.name}? Old orders keep their price, and you can restore it later.
           </p>
         )}
       </ConfirmModal>
@@ -393,7 +393,7 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
                 <tr key={v.id} className={v.active ? '' : 'hidden-item'}>
                   <td>{v.size ? titleCase(v.size) : 'Any'}</td>
                   <td>{v.quality ? titleCase(v.quality) : 'Any'}</td>
-                  <td>{v.unit}</td>
+                  <td>{unitLabel(v.unit)}</td>
                   <td>{priceBox(v)}</td>
                   <td>{priceButton(v)}</td>
                 </tr>
@@ -485,9 +485,8 @@ export default function VeggiePanel({ veggie, onClose }: Props) {
           {/* line 2: per (unit) under size, price and Add under quality */}
           <div className="add-price-row">
             <select value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Per">
-              <option value="1 kg">Per 1 kg</option>
-              <option value="0.5 kg">Per 0.5 kg</option>
-              <option value="1 bundle">Per 1 bundle (tali)</option>
+              <option value="1 kg">Per kg</option>
+              <option value="1 pack">Per pack</option>
             </select>
             {/* the price and Add share the right column, so its edges match the quality box */}
             <div className="add-price-end">

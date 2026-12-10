@@ -145,9 +145,8 @@ export default function VegetablesSettings() {
           />
         )}
 
-        {/* unselect card: closes the settings of the chosen veggie
-            (on a phone it only shows after a veggie is chosen) */}
-        {(!phone || selected) && (
+        {/* unselect card: closes the settings of the chosen veggie (only shows after a veggie is chosen) */}
+        {selected && (
           <VeggieTile
             className="unselect"
             icon="x"

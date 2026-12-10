@@ -17,6 +17,7 @@ export default function DemandSummary({ orders }: { orders: OrderFull[] }) {
   const totals: Record<string, { name: string; unit: string; qty: number; kg: number }> = {}
   orders.forEach((o) =>
     o.order_items.forEach((i) => {
+      if (i.by_piece) return // pieces have no known kg until they are weighed
       const name = i.variants.vegetables.name
       const unit = i.variants.unit
       const key = name + '|' + unit

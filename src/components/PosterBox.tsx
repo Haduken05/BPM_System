@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import Button from './ui/Button'
 import Card from './ui/Card'
 import { toPng } from 'html-to-image'
-import { money } from '../lib/format'
+import { money, unitLabel } from '../lib/format'
 import { useIsPhone } from '../lib/useIsPhone'
 
 export type PosterItem = { name: string; label: string; unit: string; price: number }
@@ -32,7 +32,7 @@ export default function PosterBox({ weekStart, items }: Props) {
 
   // the poster text for Messenger (made from the prices, until the user changes it)
   const lines = Object.entries(groups).map(([name, list]) => {
-    const prices = list.map((i) => `${i.label}: ${money(i.price)} per ${i.unit}`).join(', ')
+    const prices = list.map((i) => `${i.label}: ${money(i.price)} per ${unitLabel(i.unit)}`).join(', ')
     return `${name} - ${prices}`
   })
   const made = `${title}\n\n${lines.join('\n')}\n\nOrder until Saturday 4:00 PM. Message us to order!`

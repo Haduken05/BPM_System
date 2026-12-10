@@ -3,8 +3,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useCustomers, useCycle, useVeggiesWithPrices } from '../lib/queries'
 import type { Suki } from '../types'
-import { money, titleCase } from '../lib/format'
+import { fractionQty, money, qtyText, titleCase, unitSuffix } from '../lib/format'
 import { trackLink } from '../lib/site'
+import { addedLines } from '../lib/units'
 import CustomerPicker from '../components/CustomerPicker'
 import PastePad from '../components/PastePad'
 import ProduceEncoder from '../components/ProduceEncoder'
@@ -126,23 +127,29 @@ export default function NewOrder() {
     setQuantities({ ...quantities, [variantId]: qty })
   }
 
-  // lines of the order (only amounts above 0)
+  // lines of the order (only amounts above 0). A per-piece line has no price until it is weighed.
   const lines = veggies.flatMap((v) =>
-    v.variants
-      .filter((x) => (quantities[x.id] ?? 0) > 0)
-      .map((x) => ({
-        variantId: x.id,
+    addedLines(v, quantities).map((l) => {
+      const byPiece = l.mode === 'piece'
+      return {
+        key: l.key,
+        variantId: l.variant.id,
+        byPiece,
         name: v.name,
-        quality: titleCase(x.quality),
-        size: titleCase(x.size),
-        label: titleCase(x.size) + ' ' + titleCase(x.quality),
-        unit: x.unit,
-        qty: quantities[x.id],
-        price: x.price,
-        total: quantities[x.id] * x.price,
-      }))
+        quality: titleCase(l.variant.quality),
+        size: titleCase(l.variant.size),
+        label: titleCase(l.variant.size) + ' ' + titleCase(l.variant.quality),
+        unit: l.mode, // "1 kg", "1 pack", "piece"...
+        qty: quantities[l.key],
+        price: l.variant.price,
+        total: byPiece ? 0 : quantities[l.key] * l.variant.price,
+      }
+    })
   )
   const total = lines.reduce((sum, l) => sum + l.total, 0)
+  const hasPieces = lines.some((l) => l.byPiece)
+  // the words for a price: a per-piece line is priced after weighing
+  const priceText = (l: (typeof lines)[number]) => (l.byPiece ? 'after weighing' : money(l.total))
   const customer = customers.find((c) => c.id === sukiId)
 
   // save the order
@@ -170,6 +177,7 @@ export default function NewOrder() {
         variant_id: l.variantId,
         ordered_qty: l.qty,
         unit_price: l.price,
+        by_piece: l.byPiece,
       }))
     )
     if (itemsError) {
@@ -181,11 +189,15 @@ export default function NewOrder() {
 
     // 3. message to paste back in Messenger
     const itemText = lines
-      .map((l) => `- ${l.name} (${l.label}): ${l.qty} x ${l.unit} = ${money(l.total)}`)
+      .map((l) =>
+        l.byPiece
+          ? `- ${l.name} (${l.label}): ${l.qty} piece = price after weighing (${money(l.price)} per kg)`
+          : `- ${l.name} (${l.label}): ${qtyText(l.qty, l.unit)} = ${money(l.total)}`
+      )
       .join('\n')
     setMessage(
       `Hi ${customer?.full_name}! Your order is confirmed.\n\n${itemText}\n\n` +
-        `Total: ${money(total)}\n` +
+        `Total: ${money(total)}${hasPieces ? ' (not counting the per-piece items)' : ''}\n` +
         `(Final amount may change after weighing.)\n\n` +
         `Order code: ${order.code}\n` +
         `Track your order: ${trackLink(order.code)}\n\n` +
@@ -400,14 +412,12 @@ export default function NewOrder() {
           <div className="compact-list">
             {lines.map((l) => (
               <CompactCard
-                key={l.variantId}
+                key={l.key}
                 className="summary-card"
                 title={l.name}
-                aside={<strong>{money(l.total)}</strong>}
+                aside={<strong>{priceText(l)}</strong>}
               >
-                <span>
-                  {l.qty} x {l.unit}
-                </span>
+                <span>{qtyText(l.qty, l.unit)}</span>
                 <span>
                   {l.quality} | {l.size}
                 </span>
@@ -418,18 +428,18 @@ export default function NewOrder() {
         // one row per veggie in columns: (circle) qty - unit name variant size = price
           <div className="summary-lines">
             {lines.map((l) => (
-              <div className="summary-line" key={l.variantId}>
+              <div className="summary-line" key={l.key}>
                 <span className="col-dot">
                   <Icon name="circle" size={14} />
                 </span>
-                <span className="col-qty">{l.qty}</span>
+                <span className="col-qty">{unitSuffix(l.unit) === 'kg' ? fractionQty(l.qty) : l.qty}</span>
                 <span className="col-sep">-</span>
-                <span className="col-unit">{l.unit}</span>
+                <span className="col-unit">{unitSuffix(l.unit)}</span>
                 <strong className="col-veggie">{l.name}</strong>
                 <span className="col-variant">{l.quality}</span>
                 <span className="col-size">{l.size}</span>
                 <span className="col-sep">=</span>
-                <span className="col-price">{money(l.total)}</span>
+                <span className="col-price">{priceText(l)}</span>
               </div>
             ))}
           </div>
@@ -439,7 +449,10 @@ export default function NewOrder() {
 
         {/* total on the left, buttons on the right */}
         <div className="summary-foot">
-          <div className="summary-total">Total: {money(total)}</div>
+          <div className="summary-total">
+            Total: {money(total)}
+            {hasPieces && <small className="hint">Per-piece items are priced after weighing.</small>}
+          </div>
           <div className="modal-actions">
             <Button variant="danger" onClick={() => setShowSummary(false)}>
               {phone ? 'Back' : 'Back to Selecting Veggies'}

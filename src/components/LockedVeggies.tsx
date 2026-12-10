@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { titleCase, unitName } from '../lib/format'
+import { qtyText, titleCase } from '../lib/format'
+import { addedLines } from '../lib/units'
 import type { VegetableWithVariants } from '../types'
 import Card from './ui/Card'
 import CompactCard from './ui/CompactCard'
@@ -19,7 +20,7 @@ export default function LockedVeggies({ veggies, quantities, locked, footer }: P
   const rows = veggies.filter((v) => locked.includes(v.id))
   // one line per size and quality that has an amount
   const lines = rows.flatMap((v) =>
-    v.variants.filter((x) => (quantities[x.id] ?? 0) > 0).map((x) => ({ ...x, name: v.name, qty: quantities[x.id] }))
+    addedLines(v, quantities).map((l) => ({ ...l.variant, id: l.key, unit: l.mode, name: v.name, qty: quantities[l.key] }))
   )
 
   return (
@@ -37,10 +38,7 @@ export default function LockedVeggies({ veggies, quantities, locked, footer }: P
               className="locked-compact"
               title={l.name}
               aside={
-                <strong>
-                  {l.qty}
-                  {unitName(l.unit)}
-                </strong>
+                <strong>{qtyText(l.qty, l.unit)}</strong>
               }
             >
               <span>
@@ -57,10 +55,7 @@ export default function LockedVeggies({ veggies, quantities, locked, footer }: P
               <span>{l.name}</span>
               <span>{titleCase(l.quality)}</span>
               <span>| {titleCase(l.size)}</span>
-              <strong>
-                - {l.qty}
-                {unitName(l.unit)}
-              </strong>
+              <strong>- {qtyText(l.qty, l.unit)}</strong>
             </div>
           ))}
         </div>

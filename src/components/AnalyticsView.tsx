@@ -15,11 +15,12 @@ import Tooltip from './ui/Tooltip'
 import WeekPicker from './ui/WeekPicker'
 import { formatCycle } from '../lib/cycleDates'
 import PageSkeleton from './ui/Skeleton'
+import { billedQty } from '../lib/orders'
 import type { AnalyticsIntake, AnalyticsOrder } from '../types'
 
 // money of one order line: packed weight if packed, else ordered
 function lineTotal(i: AnalyticsOrder['order_items'][number]) {
-  return (i.packed_qty ?? i.ordered_qty) * i.unit_price
+  return billedQty(i) * i.unit_price
 }
 
 // numbers for one cycle
@@ -108,7 +109,7 @@ export default function AnalyticsView() {
       const name = i.variants.vegetables.name
       const key = name + '|' + i.variants.unit
       if (!selling[key]) selling[key] = { name, unit: i.variants.unit, qty: 0, revenue: 0 }
-      selling[key].qty += i.packed_qty ?? i.ordered_qty
+      selling[key].qty += billedQty(i)
       selling[key].revenue += lineTotal(i)
     })
   )

@@ -56,6 +56,7 @@ export type OrderFull = {
     ordered_qty: number
     packed_qty: number | null
     unit_price: number
+    by_piece: boolean // true: ordered_qty = pieces, packed_qty = kg weighed, unit_price = per kg
     variants: {
       unit: string
       size: string | null
@@ -118,6 +119,7 @@ export type AnalyticsOrder = {
     ordered_qty: number
     packed_qty: number | null
     unit_price: number
+    by_piece: boolean
     variants: { unit: string; vegetables: { name: string } }
   }[]
 }

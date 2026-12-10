@@ -42,7 +42,7 @@ create table variants (
   vegetable_id uuid not null references vegetables on delete cascade,
   size text check (size in ('small', 'medium', 'large')),
   quality text check (quality in ('young', 'regular', 'mature')),
-  unit text not null default '1 kg',   -- '1 kg', '0.5 kg', '1 bundle'
+  unit text not null default '1 kg',   -- '1 kg', '0.5 kg', '0.25 kg', '1 piece', '1 pack', '1 bundle'
   price numeric(10,2) not null check (price >= 0),
   active boolean not null default true
 );
@@ -78,7 +78,8 @@ create table order_items (
   variant_id uuid not null references variants,
   ordered_qty numeric(8,2) not null check (ordered_qty > 0),
   packed_qty numeric(8,2),              -- filled in on Sunday when weighed
-  unit_price numeric(10,2) not null     -- price saved at order time, old bills never change
+  unit_price numeric(10,2) not null,    -- price saved at order time, old bills never change
+  by_piece boolean not null default false  -- true: ordered_qty = pieces, packed_qty = kg weighed, unit_price = per-kg price (see changes/011)
 );
 
 -- what farmers actually harvested (supplier intake)
@@ -148,7 +149,7 @@ begin
       raise exception 'Weigh every item first.';
     end if;
     if coalesce(trim(new.pack_reason), '') = '' and exists (
-      select 1 from order_items i where i.order_id = new.id and i.packed_qty <> i.ordered_qty
+      select 1 from order_items i where i.order_id = new.id and not i.by_piece and i.packed_qty <> i.ordered_qty
     ) then
       raise exception 'The packed weight is not the same as ordered. A reason is needed.';
     end if;
@@ -236,14 +237,20 @@ language sql security definer set search_path = public stable as $$
     'is_pahabol', o.is_pahabol,
     'items', coalesce(jsonb_agg(jsonb_build_object(
         'name', v.name,
-        'unit', va.unit,
-        'qty', coalesce(i.packed_qty, i.ordered_qty),   -- ASSUMPTION: bill uses packed weight
-        'price', i.unit_price
+        'unit', case when p.pending then 'piece' else va.unit end,
+        'qty', case when p.pending then i.ordered_qty else coalesce(i.packed_qty, i.ordered_qty) end,
+        'price', i.unit_price,
+        'pending', p.pending
     )) filter (where i.id is not null), '[]'::jsonb),
-    'total', coalesce(sum(coalesce(i.packed_qty, i.ordered_qty) * i.unit_price), 0)
+    'total', coalesce(sum(
+      case when p.pending then 0 else coalesce(i.packed_qty, i.ordered_qty) * i.unit_price end
+    ), 0)
   )
   from orders o
   left join order_items i on i.order_id = o.id
+  left join lateral (
+    select i.by_piece and (i.packed_qty is null or o.status in ('confirmed', 'sourcing')) as pending
+  ) p on true
   left join variants va on va.id = i.variant_id
   left join vegetables v on v.id = va.vegetable_id
   where o.code = upper(trim(order_code))

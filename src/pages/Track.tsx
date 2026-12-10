@@ -11,7 +11,7 @@ import { useIsPhone } from '../lib/useIsPhone'
 type TrackedOrder = {
   code: string
   status: string
-  items: { name: string; unit: string; qty: number; price: number }[]
+  items: { name: string; unit: string; qty: number; price: number; pending?: boolean }[]
   total: number
 }
 
@@ -129,7 +129,7 @@ export default function Track() {
                       key={i}
                       className="track-item"
                       title={item.name}
-                      aside={<strong>{money(item.qty * item.price)}</strong>}
+                      aside={<strong>{item.pending ? 'After weighing' : money(item.qty * item.price)}</strong>}
                     >
                       <span>{amountText(item.qty, item.unit)}</span>
                     </CompactCard>
@@ -154,7 +154,7 @@ export default function Track() {
                     <tr key={i}>
                       <td>{item.name}</td>
                       <td>{amountText(item.qty, item.unit)}</td>
-                      <td>{money(item.qty * item.price)}</td>
+                      <td>{item.pending ? 'After weighing' : money(item.qty * item.price)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -172,6 +172,9 @@ export default function Track() {
               </table>
             )}
             <p className="hint">The final amount can change a little after we weigh your order.</p>
+            {order.items.some((item) => item.pending) && (
+              <p className="hint">Items ordered by piece are priced by their weight, so they are not in the total yet.</p>
+            )}
           </Card>
         </div>
       )}

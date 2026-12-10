@@ -6,13 +6,14 @@ import Badge from './ui/Badge'
 import CompactCard from './ui/CompactCard'
 import PageSkeleton from './ui/Skeleton'
 import { money } from '../lib/format'
+import { billedQty } from '../lib/orders'
 
 type OrderRow = {
   id: string
   code: string
   status: string
   is_pahabol: boolean
-  order_items: { ordered_qty: number; packed_qty: number | null; unit_price: number }[]
+  order_items: { ordered_qty: number; packed_qty: number | null; unit_price: number; by_piece: boolean }[]
 }
 
 // orders of one customer in the current weekly cycle
@@ -28,7 +29,7 @@ export default function CustomerOrders({ sukiId }: { sukiId: string }) {
     queryFn: async () => {
       const { data, error } = await getDb()
         .from('orders')
-        .select('id, code, status, is_pahabol, order_items(ordered_qty, packed_qty, unit_price)')
+        .select('id, code, status, is_pahabol, order_items(ordered_qty, packed_qty, unit_price, by_piece)')
         .eq('suki_id', sukiId)
         .eq('cycle_id', cycleId!)
         .order('created_at')
@@ -41,7 +42,7 @@ export default function CustomerOrders({ sukiId }: { sukiId: string }) {
   // bill = packed weight if packed, else ordered weight, times price
   function getBill(order: OrderRow) {
     return order.order_items.reduce(
-      (sum, i) => sum + (i.packed_qty ?? i.ordered_qty) * i.unit_price,
+      (sum, i) => sum + billedQty(i) * i.unit_price,
       0
     )
   }

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { STATUS_LABELS } from '../lib/status'
-import { money, titleCase } from '../lib/format'
-import { orderTotal, packStatus, PACK_STATUS_TEXT } from '../lib/orders'
+import { fractionQty, kgText, money, parseWeight, qtyText, titleCase, unitLabel, unitSuffix } from '../lib/format'
+import { billedQty, isPending, orderTotal, packStatus, PACK_STATUS_TEXT } from '../lib/orders'
 import type { PackStatus } from '../lib/orders'
 import type { OrderFull } from '../types'
 import Badge from './ui/Badge'
@@ -18,6 +18,7 @@ import ProgressStepper from './ProgressStepper'
 import CustomerDetailsModal from './CustomerDetailsModal'
 import PackReasonModal, { offLines } from './PackReasonModal'
 import type { PackLine } from './PackReasonModal'
+import KgInput from './ui/KgInput'
 import NumberInput from './ui/NumberInput'
 
 // lines shown at once (the height of 5 lines is in index.css)
@@ -53,7 +54,7 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
   function startEditing() {
     const start: Record<string, string> = {}
     order.order_items.forEach((i) => {
-      start[i.id] = i.packed_qty === null ? '' : String(i.packed_qty)
+      start[i.id] = i.packed_qty === null ? '' : kgText(Number(i.packed_qty))
     })
     setWeights(start)
     setError('')
@@ -67,7 +68,7 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
     // check the numbers first
     for (const i of order.order_items) {
       const value = weights[i.id]
-      if (value !== '' && !(Number(value) >= 0)) {
+      if (value !== '' && !(parseWeight(value) >= 0)) {
         setError('Weights must be 0 or more.')
         return
       }
@@ -79,7 +80,7 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
       order.order_items.map((i) =>
         supabase!
           .from('order_items')
-          .update({ packed_qty: weights[i.id] === '' ? null : Number(weights[i.id]) })
+          .update({ packed_qty: weights[i.id] === '' ? null : parseWeight(weights[i.id]) })
           .eq('id', i.id)
       )
     )
@@ -91,10 +92,10 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
       return
     }
     // every line weighed: an order that is still confirmed or sourcing becomes "Packed"
-    const allWeighed = order.order_items.every((i) => Number(weights[i.id]) > 0)
+    const allWeighed = order.order_items.every((i) => parseWeight(weights[i.id] ?? '') > 0)
     if (allWeighed && (order.status === 'confirmed' || order.status === 'sourcing')) {
       // not exact: ask why first (the weights are already saved)
-      const off = offLines(order.order_items, (id) => Number(weights[id]))
+      const off = offLines(order.order_items, (id) => parseWeight(weights[id] ?? ''))
       if (off.length > 0) {
         setPackAsk(off)
         onChanged()
@@ -157,15 +158,15 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
     <Tooltip
       content={
         <>
-          <div className="tip-title">{PACK_STATUS_TEXT[packStatus(i.ordered_qty, i.packed_qty)]}</div>
+          <div className="tip-title">{PACK_STATUS_TEXT[packStatus(i.ordered_qty, i.packed_qty, i.by_piece)]}</div>
           <div className="tip-row">
             <span>Packed:</span>
-            <span>{i.packed_qty === null ? 'not yet' : i.packed_qty + ' x ' + i.variants.unit}</span>
+            <span>{i.packed_qty === null ? 'not yet' : i.by_piece ? i.packed_qty + ' kg' : i.packed_qty + ' x ' + unitLabel(i.variants.unit)}</span>
           </div>
           <div className="tip-row">
             <span>Ordered:</span>
             <span>
-              {i.ordered_qty} x {i.variants.unit}
+              {i.by_piece ? i.ordered_qty + ' piece' : i.ordered_qty + ' x ' + unitLabel(i.variants.unit)}
             </span>
           </div>
           {/* the order's reason, on every mark */}
@@ -173,12 +174,37 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
         </>
       }
     >
-      <span className={'col-check check-' + packStatus(i.ordered_qty, i.packed_qty)}>
-        <Icon name={PACK_ICONS[packStatus(i.ordered_qty, i.packed_qty)]} size={20} />
+      <span className={'col-check check-' + packStatus(i.ordered_qty, i.packed_qty, i.by_piece)}>
+        <Icon name={PACK_ICONS[packStatus(i.ordered_qty, i.packed_qty, i.by_piece)]} size={20} />
       </span>
     </Tooltip>
     )
   }
+
+  // the words of a line: a per-piece line is "3 piece" until it is weighed, then its kg and pieces
+  // kilos are written as fractions (4¾, ½), other numbers as they are
+  const isKg = (i: (typeof items)[number]) => (i.by_piece ? i.packed_qty !== null : unitSuffix(i.variants.unit) === 'kg')
+  const lineQty = (i: (typeof items)[number]) => (isKg(i) ? fractionQty(Number(i.packed_qty ?? i.ordered_qty)) : i.packed_qty ?? i.ordered_qty)
+  const lineUnit = (i: (typeof items)[number]) =>
+    !i.by_piece ? (isKg(i) ? 'kg' : unitLabel(i.variants.unit)) : i.packed_qty === null ? 'piece' : 'kg (' + i.ordered_qty + ' pcs)'
+  // a per-piece line has no price until it is weighed
+  const linePrice = (i: (typeof items)[number]) => (isPending(i) ? 'after weighing' : money(billedQty(i) * i.unit_price))
+  const hasPending = order.order_items.some((i) => isPending(i))
+
+  // the box for the packed weight of one line (the same box on a phone and a wide screen)
+  function weightBox(i: (typeof items)[number]) {
+    const props = {
+      'aria-label': 'Packed weight of ' + i.variants.vegetables.name,
+      placeholder: i.by_piece ? 'Total weight' : 'packed', // a piece line: the weight of ALL its pieces together
+      value: weights[i.id] ?? '',
+      onChange: (value: string) => setWeights({ ...weights, [i.id]: value }),
+    }
+    // kilos: type 3/4 or 4 1/2 or a scale reading like 1.2. Other units: a number.
+    if (i.by_piece || unitSuffix(i.variants.unit) === 'kg') return <KgInput {...props} decimals suffix="kg" />
+    return <NumberInput {...props} suffix={unitSuffix(i.variants.unit)} />
+  }
+  // what was ordered, written next to the box
+  const orderedText = (i: (typeof items)[number]) => (i.by_piece ? i.ordered_qty + ' pcs' : qtyText(Number(i.ordered_qty), i.variants.unit))
 
   // one line of the order: check, qty, unit, veggie, variant, size
   function renderLine(i: (typeof items)[number]) {
@@ -193,10 +219,10 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
               {packCheck(i)} {i.variants.vegetables.name}
             </>
           }
-          aside={<strong>{money((i.packed_qty ?? i.ordered_qty) * i.unit_price)}</strong>}
+          aside={<strong>{linePrice(i)}</strong>}
         >
           <span>
-            {i.packed_qty ?? i.ordered_qty} x {i.variants.unit}
+            {i.by_piece || isKg(i) ? lineQty(i) + ' ' + lineUnit(i) : lineQty(i) + ' x ' + lineUnit(i)}
           </span>
           <span>
             {titleCase(i.variants.quality)} | {titleCase(i.variants.size)}
@@ -208,15 +234,15 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
     return (
         <div className="order-line" key={i.id}>
           {packCheck(i)}
-          <span className="col-qty">{i.packed_qty ?? i.ordered_qty}</span>
+          <span className="col-qty">{lineQty(i)}</span>
           <span className="col-sep">-</span>
-          <span className="col-unit">{i.variants.unit}</span>
+          <span className="col-unit">{lineUnit(i)}</span>
           <strong className="col-veggie">{i.variants.vegetables.name}</strong>
           <span className="col-variant">{titleCase(i.variants.quality)}</span>
           <span className="col-sep">|</span>
           <span className="col-size">{titleCase(i.variants.size)}</span>
           <span className="col-sep">-</span>
-          <span className="col-price">{money((i.packed_qty ?? i.ordered_qty) * i.unit_price)}</span>
+          <span className="col-price">{linePrice(i)}</span>
         </div>
     )
   }
@@ -255,6 +281,7 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
         <span>Total</span>
         <strong>{money(orderTotal(order))}</strong>
       </div>
+      {hasPending && <p className="hint pending-note">Per-piece items are priced after weighing, so they are not in the total yet.</p>}
 
       {/* progress dropdown and packed weights on one row */}
       <div className={'order-actions' + (editing ? ' editing' : order.status === 'packed' ? ' two' : '')}>
@@ -325,7 +352,46 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
             <div className="order-code">{order.code}</div>
             <h3>{order.suki?.full_name}</h3>
           </div>
-          <Badge kind="status-packed">Packing Weights</Badge>
+          <div className="packed-badges">
+            {/* a hint box (not an "i") that says how to type kilos */}
+            <Tooltip
+              content={
+                <>
+                  <div className="tip-title">How to type kilos</div>
+                  <div className="tip-head">
+                    <span>You type</span>
+                    <span>It means</span>
+                  </div>
+                  <div className="tip-row">
+                    <span>1/4</span>
+                    <span>¼ kg</span>
+                  </div>
+                  <div className="tip-row">
+                    <span>1/2</span>
+                    <span>½ kg</span>
+                  </div>
+                  <div className="tip-row">
+                    <span>3/4</span>
+                    <span>¾ kg</span>
+                  </div>
+                  <div className="tip-row">
+                    <span>2 1/2</span>
+                    <span>2½ kg</span>
+                  </div>
+                  <div className="tip-row">
+                    <span>1.2</span>
+                    <span>1.2 kg</span>
+                  </div>
+                  <div className="tip-note">Whole number and fraction together? Leave a space: 2 1/2</div>
+                </>
+              }
+            >
+              <span className="kg-hint" role="img" aria-label="How to type kilos">
+                ½
+              </span>
+            </Tooltip>
+            <Badge kind="status-packed">Packing Weights</Badge>
+          </div>
         </div>
 
         {phone ? (
@@ -338,32 +404,19 @@ export default function OrderCard({ order, packing, onPacking, onStatus, onChang
                 title={i.variants.vegetables.name}
                 aside={titleCase(i.variants.quality) + ' | ' + titleCase(i.variants.size)}
               >
-                <span>Ordered: {i.ordered_qty}</span>
-                <NumberInput
-                  aria-label={'Packed weight of ' + i.variants.vegetables.name}
-                  placeholder="packed"
-                  suffix={'x ' + i.variants.unit}
-                  value={weights[i.id] ?? ''}
-                  onChange={(value) => setWeights({ ...weights, [i.id]: value })}
-                />
+                <span>Ordered: {orderedText(i)}</span>
+                {weightBox(i)}
               </CompactCard>
             ))}
           </div>
         ) : (
-          // one row per veggie: [box] x unit - veggie variant | size
+          // one row per veggie: [box] ordered - veggie variant | size
           <div className="packed-lines">
             {items.map((i) => (
               <div className="packed-line" key={i.id}>
-                <span className="packed-box">
-                  <NumberInput
-                    aria-label={'Packed weight of ' + i.variants.vegetables.name}
-                    placeholder="packed"
-                    value={weights[i.id] ?? ''}
-                    onChange={(value) => setWeights({ ...weights, [i.id]: value })}
-                  />
-                </span>
-                <span className="col-sep">x</span>
-                <span className="col-unit">{i.variants.unit}</span>
+                <span className="packed-box">{weightBox(i)}</span>
+                <span className="col-sep" /> {/* keeps the 8 columns of the grid */}
+                <span className="col-unit">{i.by_piece ? 'of ' + orderedText(i) : orderedText(i)}</span>
                 <span className="col-sep">-</span>
                 <strong className="col-veggie">{i.variants.vegetables.name}</strong>
                 <span className="col-variant">{titleCase(i.variants.quality)}</span>

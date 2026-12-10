@@ -109,7 +109,7 @@ export function useOrders(cycleId: string | undefined) {
         .select(
           `*,
            suki(full_name, messenger_name, address, contact, delivery_notes),
-           order_items(id, ordered_qty, packed_qty, unit_price,
+           order_items(id, ordered_qty, packed_qty, unit_price, by_piece,
              variants(unit, size, quality, vegetables(name)))`
         )
         .eq('cycle_id', cycleId!)
@@ -163,6 +163,7 @@ export function useOrderedLines(cycleId: string | undefined) {
       const { data, error } = await getDb()
         .from('order_items')
         .select('ordered_qty, variants(unit, vegetables(id, name)), orders!inner(cycle_id)')
+        .eq('by_piece', false) // pieces have no known kg yet
         .eq('orders.cycle_id', cycleId!)
       if (error) throw error
       return data as unknown as OrderedRow[]
@@ -182,7 +183,7 @@ export function useAnalytics() {
           .from('orders')
           .select(
             `id, cycle_id, suki(full_name),
-             order_items(ordered_qty, packed_qty, unit_price, variants(unit, vegetables(name)))`
+             order_items(ordered_qty, packed_qty, unit_price, by_piece, variants(unit, vegetables(name)))`
           ),
         db.from('supplier_intake').select('cycle_id, qty, cost, variants(unit, vegetables(name))'),
       ])

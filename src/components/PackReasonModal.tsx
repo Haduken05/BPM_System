@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { OrderFull } from '../types'
 import { packStatus } from '../lib/orders'
+import { unitLabel } from '../lib/format'
 import { useIsPhone } from '../lib/useIsPhone'
 import Badge from './ui/Badge'
 import CompactCard from './ui/CompactCard'
@@ -20,7 +21,7 @@ export type PackLine = { id: string; name: string; ordered: number; packed: numb
 // the lines that were not packed exactly as ordered
 export function offLines(items: OrderFull['order_items'], packedOf: (id: string) => number): PackLine[] {
   return items
-    .filter((i) => packStatus(i.ordered_qty, packedOf(i.id)) !== 'same')
+    .filter((i) => packStatus(i.ordered_qty, packedOf(i.id), i.by_piece) !== 'same')
     .map((i) => ({
       id: i.id,
       name: i.variants.vegetables.name,
@@ -69,7 +70,7 @@ export default function PackReasonModal({ code, lines, onConfirm, onCancel }: Pr
               <span>
                 Packed <strong>{l.packed}</strong>
               </span>
-              <span>x {l.unit}</span>
+              <span>x {unitLabel(l.unit)}</span>
             </CompactCard>
           ))}
         </div>
@@ -77,7 +78,7 @@ export default function PackReasonModal({ code, lines, onConfirm, onCancel }: Pr
         <ul className="pack-diffs">
           {lines.map((l) => (
             <li key={l.id}>
-              <strong>{l.name}</strong>: packed {l.packed}, ordered {l.ordered} (x {l.unit}),{' '}
+              <strong>{l.name}</strong>: packed {l.packed}, ordered {l.ordered} (x {unitLabel(l.unit)}),{' '}
               <span className={l.packed > l.ordered ? 'check-more' : 'check-none'}>
                 {l.packed > l.ordered ? 'MORE' : 'LESS'}
               </span>
