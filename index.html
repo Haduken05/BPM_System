@@ -5,8 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
     <title>Suki Prototype</title>
-    <!-- the styles of the first loading screen are here (not in index.css), because index.css
-         is not loaded yet when this screen shows (especially in npm run dev) -->
+
     <style>
       body {
         margin: 0;
@@ -87,7 +86,7 @@
     </style>
   </head>
   <body>
-    <!-- hand-drawn wobble for borders (used in index.css) -->
+
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
       <filter id="wobble" x="-2%" y="-2%" width="104%" height="104%">
         <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="noise" />
@@ -98,8 +97,7 @@
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="2" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </svg>
-    <!-- React replaces what is inside #root. Until then the loading cat shows (same as components/ui/Loading.tsx).
-         It only appears if loading takes longer than half a second (class "late"). -->
+    
     <div id="root">
       <div class="loading fullscreen late" role="status">
         <div class="loading-cat"><img src="/src/assets/loading_cat.gif" alt="" /></div>
