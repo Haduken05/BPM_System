@@ -18,7 +18,7 @@ import Track from './pages/Track'
 import CatchAVeggie from './minigame/CatchAVeggie'
 import EasterEggGate from './minigame/EasterEggGate'
 
-const SKETCH_UI = false
+const SKETCH_UI = true
 document.documentElement.classList.toggle('sketch', SKETCH_UI)
 
 const ONE_DAY = 1000 * 60 * 60 * 24
